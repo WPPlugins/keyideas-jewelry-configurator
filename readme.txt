@@ -4,15 +4,15 @@ Tags: jewelry configurator, product configurator
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Custom jewelry configurator plugin by KeyIdeas.
+Custom jewelry configurator plugin by Keyideas.
 
 == Description ==
 
-KeyIdeas Jewelry Configurator creates a dedicated configurator page on activation and provides an admin settings panel to manage it.
+Keyideas Jewelry Configurator creates a dedicated configurator page on activation and provides an admin settings panel to manage it.
 
 Features:
 - Automatic page creation on activation
@@ -38,4 +38,6 @@ The configurator page is created automatically after activation.
 
 = 1.0.0 =
 Initial release.
+
+
 

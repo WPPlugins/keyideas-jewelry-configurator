@@ -89,7 +89,7 @@ class KIJS_Admin {
                         <th>Contact</th>
                         <td>
                             <a href="https://www.keyideasinfotech.com/contact-us/" target="_blank">
-                                Contact KeyIdeas
+                                Contact Keyideas
                             </a>
                         </td>
                     </tr>
@@ -102,3 +102,4 @@ class KIJS_Admin {
         <?php
     }
 }
+
