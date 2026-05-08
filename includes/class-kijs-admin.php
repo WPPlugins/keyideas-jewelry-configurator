@@ -25,7 +25,7 @@ class KIJS_Admin {
             'kijs_page_slug',
             [
                 'type'              => 'string',
-                'sanitize_callback' => [$this, 'sanitize_page_slug'],
+                'sanitize_callback' => [$this, 'update_page_slug'],
                 'show_in_rest'      => false,
             ]
         );
@@ -44,6 +44,42 @@ class KIJS_Admin {
         $sanitized = preg_replace('/[^a-z0-9_-]/', '', $sanitized);
         
         return !empty($sanitized) ? $sanitized : 'kijs_jewelry_configurator';
+    }
+
+    public function update_page_slug($input) {
+        $slug = $this->sanitize_page_slug($input);
+        $page_id = (int) get_option('kijs_page_id');
+
+        if (!$page_id) {
+            return $slug;
+        }
+
+        $page = get_post($page_id);
+        if (!$page || $page->post_type !== 'page') {
+            return $slug;
+        }
+
+        $unique_slug = wp_unique_post_slug($slug, $page_id, $page->post_status, $page->post_type, (int) $page->post_parent);
+
+        $result = wp_update_post([
+            'ID'        => $page_id,
+            'post_name' => $unique_slug,
+        ], true);
+
+        if (is_wp_error($result)) {
+            add_settings_error(
+                'kijs_page_slug',
+                'kijs_page_slug_update_failed',
+                __('Could not update the configurator page slug.', 'keyideas-jewelry-configurator'),
+                'error'
+            );
+
+            return get_option('kijs_page_slug', 'kijs_jewelry_configurator');
+        }
+
+        flush_rewrite_rules(false);
+
+        return $unique_slug;
     }
 
     public function page() {
