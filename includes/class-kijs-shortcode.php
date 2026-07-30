@@ -32,7 +32,7 @@ class KIJS_Shortcode {
             $query_args['config'] = sanitize_text_field(wp_unslash($_GET['config']));
         }
 
-        return add_query_arg($query_args, 'https://jewelry-configurator-app-44j3g.kinsta.app/');
+        return add_query_arg($query_args, 'https://web-design-company.site/apps/jewelry/jewelith/');
     }
 
     private function get_iframe_markup() {

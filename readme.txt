@@ -5,32 +5,35 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-3D jewelry configurator for WordPress and WooCommerce with ring and bracelet customization.
+3D jewelry configurator for WordPress and WooCommerce with ring, bracelet, and necklace customization.
 
 == Description ==
 
+https://www.youtube.com/playlist?list=PLxIkMlb2za2WwQvcRj_2zDxdKms_QFlSV
+
 == Keyideas Jewelith - 3D Jewelry Configurator Plugin Overview ==
 
-Elevate your jewelry store with Jewelith, the 3D Jewelry Configurator for WordPress and WooCommerce. It enables customers to design and personalize rings and bracelets through an interactive, step-by-step configuration experience with real-time 3D previews - all without leaving your website.
+Elevate your jewelry store with Jewelith, the 3D Jewelry Configurator for WordPress and WooCommerce. It enables customers to design and personalize rings, bracelets, and necklaces through an interactive, step-by-step configuration experience with real-time 3D previews - all without leaving your website.
 
-The plugin integrates seamlessly with your WooCommerce store, allowing you to offer fully custom jewelry products with flexible configuration options including engraving, metal selection, stone choice, and ring sizing. Designed to enhance customer engagement, Jewelith creates a modern bespoke shopping experience that improves conversions and drives higher Average Order Value.
+The plugin integrates seamlessly with your WooCommerce store, allowing you to offer fully custom jewelry products with flexible configuration options including engraving, metal selection, stone choice, chain and charm options, pendant selection, and ring sizing. Designed to enhance customer engagement, Jewelith creates a modern bespoke shopping experience that improves conversions and drives higher Average Order Value.
 
 **View the Demo:**
 
-- [Rings](https://jewelry-configurator-app-44j3g.kinsta.app/)
-- [Bracelets](https://jewelry-configurator-app-44j3g.kinsta.app/bracelet-configurator)
+- [Rings](https://web-design-company.site/apps/jewelry/jewelith/)
+- [Bracelets](https://web-design-company.site/apps/jewelry/bracelet/)
+- [Necklace](https://web-design-company.site/apps/jewelry/necklace-configurator/)
 
 == What Makes Our 3D Jewelry Configurator Unique ==
 
-Complete jewelry customization experience with real-time 3D visualization, dynamic pricing updates, and seamless WordPress & WooCommerce integration - no coding required. Customers rotate, zoom, and inspect every design detail in a lifelike 3D render before placing their order. The configurator supports both a guided concierge mode (where your team walks the customer through their design choices) and an independent self-serve mode (where customers complete the full design on their own). Both paths result in a fully specified, purchasable custom piece. Fully responsive and optimized for all mobile devices, and supports multiple languages and currencies for jewelry stores serving customers worldwide.
+Complete jewelry customization experience with real-time 3D visualization, dynamic pricing updates, and seamless WordPress & WooCommerce integration - no coding required. Customers can design rings, bracelets, and necklaces, then rotate, zoom, and inspect every detail in a lifelike 3D preview before placing their order. The configurator supports both a guided concierge mode, where your team assists customers throughout the personalization process, and an independent self-serve mode, where shoppers complete their own creations. Both workflows generate a fully configured, ready-to-purchase jewelry piece. Fully responsive and optimized for all devices, with multilingual and multi-currency support for jewelry businesses serving customers worldwide.
 
 == Free Version Features ==
 
-The free version includes access to the Jewelith 3D Configurator with pre-loaded ring and bracelet models, an interactive step-by-step customization experience, real-time 3D product preview (rotate and zoom), multilingual and multi-currency support, customizable design to match your brand, and a fully mobile-optimized interface.
+The free version includes access to the Jewelith 3D Configurator with pre-loaded ring, bracelet, and necklace models, an interactive step-by-step customization experience, real-time 3D product preview, multilingual and multi-currency support, customizable branding, and a fully mobile-optimized experience.
 
 **Note:** The Add to Cart functionality and advanced configuration features are only available in the paid version.
 
@@ -38,10 +41,10 @@ The free version includes access to the Jewelith 3D Configurator with pre-loaded
 
 The paid version includes everything in the free version, plus:
 
-- Add to Cart functionality so customers can purchase configured jewelry directly
-- Ability to update and manage placeholder pricing for configured products
-- Option to upload your own custom ring and bracelet models (GLB format required)
-- Enhanced customization capabilities for complex jewelry configurations
+- Add to Cart functionality for customer purchases
+- Configure pricing for styles, metals, and stone variations
+- Upload your own ring, bracelet, and necklace models (GLB files required)
+- Advanced customization for personalized jewelry collections
 - Priority support from the Jewelith team
 
 == Pricing ==
@@ -56,9 +59,9 @@ The setup fee includes complete plugin installation and configuration, theme com
 
 == Available Paid Add-ons ==
 
-**Custom 3D Model Preparation:** Our team can prepare and optimize your existing ring or bracelet designs for use in the configurator. 3D models must be in GLB format. Pricing based on complexity.
+**Custom 3D Model Preparation:** Our team can prepare and optimize your existing ring, bracelet, or necklace designs for use in the configurator. 3D models must be in GLB format. Pricing based on complexity.
 
-**Product Library:** Access a library of ready-to-use ring and bracelet 3D models that can be immediately deployed in your configurator, so you can launch a custom design experience without creating your own models. Yearly fee.
+**Product Library:** Access a library of ready-to-use ring, bracelet, and necklace 3D models that can be instantly deployed in your configurator, helping you launch a personalized jewelry experience without creating models from scratch.
 
 **Custom Platform Integration:** Deploy Jewelith on BigCommerce, Magento (Adobe Commerce), or PrestaShop as a hosted configurator studio. One-time setup fee.
 
@@ -67,7 +70,7 @@ Contact our sales team through the plugin interface for pricing and custom featu
 == Screenshots ==
 
 1. Plugin dashboard and configurator access screen.
-2. Ring and bracelet 3D configuration experience.
+2. Ring, bracelet, and necklace 3D configuration experience.
 3. Product customization workflow with guided selection steps.
 4. Jewelry configurator interface in use on the storefront.
 
@@ -75,14 +78,14 @@ Contact our sales team through the plugin interface for pricing and custom featu
 
 **What's the Difference Between the Free and Paid Versions?**
 
-The free version provides access to the Jewelith 3D Configurator with pre-loaded ring and bracelet models, interactive step-by-step customization, real-time 3D product preview, multilingual and multi-currency support, customizable branding, and a fully mobile-optimized experience.
+The free version provides access to the Jewelith 3D Configurator with pre-loaded ring, bracelet, and necklace models, interactive step-by-step customization, real-time 3D product preview, multilingual and multi-currency support, customizable branding, and a fully mobile-optimized experience.
 
 The paid version includes everything in the free version, plus:
 
 - Add to Cart functionality for customer purchases
-- Ability to update placeholder pricing for configured products
-- Option to upload your own ring and bracelet models (GLB files required)
-- Enhanced customization capabilities for complex jewelry configurations
+- Configure pricing for styles, metals, and stone variations
+- Upload your own ring, bracelet, and necklace models (GLB files required)
+- Advanced customization for personalized jewelry collections
 - Priority support from the Jewelith team
 
 **Do you offer refunds?**
@@ -95,7 +98,7 @@ We review pricing periodically to reflect new features and improvements. Any pri
 
 **What jewelry types can customers configure?**
 
-Jewelith currently covers rings and bracelets as its primary design categories. Customers design rings from the setting outward, specifying every component through to size and personalization. Bracelet customers select their chain design, add charms or pendant attachments, and choose length and clasp style. Both jewelry types generate a fully specified, purchasable custom product at the end of the design session. Additional jewelry categories can be added to the configurator through your admin panel as your custom offering expands.
+Jewelith currently supports rings, bracelets, and necklaces as its primary design categories. Customers personalize rings by selecting settings, metals, gemstones, sizes, and engravings. Bracelet shoppers choose chain styles, add charms, select clasps, and define bracelet length. Necklace buyers customize chains, pendants, gemstones, and lengths to create unique designs. Each configuration results in a fully specified, purchasable custom jewelry product. As your business grows, additional jewelry categories can be added and managed through the admin panel to expand your personalized product offerings.
 
 **What components and customization options are available?**
 
@@ -111,13 +114,20 @@ For rings, customers can configure:
 For bracelets, customers can configure:
 
 - Chain style
-- Charms and pendant attachments
+- Charms attachments
 - Bracelet length
-- Clasp style and finish
+- Metal type
+
+For necklaces, customers can configure:
+
+- Create initial or name necklaces
+- Chain style
+- Metal type
+- Add pendant charms
 
 **Can I import my own jewelry models or components?**
 
-Yes, with the paid version you can upload your own ring and bracelet models to the configurator. 3D models must be provided in GLB format for compatibility. If your models need preparation or optimization, our team can assist with the setup. Custom model preparation involves a separate charge depending on complexity.
+Yes, with the paid version you can upload your own ring, bracelet, and necklace models to the configurator. All 3D models must be provided in GLB format for compatibility. If your models require preparation or optimization, our team can assist with setup and integration. Custom 3D model preparation is available as an additional service and is priced based on the complexity of the models.
 
 **What placeholder prices are set during the free trial?**
 
@@ -127,19 +137,19 @@ During the trial, placeholder pricing is used for configured jewelry products so
 
 When a customer completes the customization process and adds the configured piece to the cart, the item appears in the order details with all selected configuration options (setting style, metal, stone, size, engraving, etc.). This allows you to review the customer's exact specifications and process the order without any back-and-forth to clarify what they wanted.
 
-**What if I don't have my own ring or bracelet models?**
+**What if I don't have my own ring, bracelet, or necklace models?**
 
-You can start immediately with the sample ring and bracelet models included in the configurator. When you're ready to use your own designs, you can replace them with your models in GLB format. We also offer a Product Library of ready-to-use 3D ring and bracelet models available as a paid add-on, so you can launch a custom design experience quickly without creating your own 3D assets.
+You can get started immediately with the sample ring, bracelet, and necklace models included in the configurator. When you're ready to showcase your own collections, simply replace the sample models with your GLB files. We also offer a Product Library of ready-to-use 3D ring, bracelet, and necklace models as a paid add-on, helping you launch a personalized jewelry experience quickly without creating your own 3D assets.
 
-Important: Keyideas provides the configurator platform and digital assets only. Product design, manufacturing, and order fulfillment remain the responsibility of the store owner.
+Important: Keyideas provides the configurator platform and digital assets only. Product design, manufacturing, inventory management, and order fulfillment remain the responsibility of the store owner.
 
 **How does the 3D Jewelry Configurator help increase sales?**
 
-Online retailers offering product customization experiences consistently see higher engagement and improved conversion rates compared to stores without personalization features. Interactive tools like the Jewelith 3D Configurator allow customers to design rings and bracelets to their exact preferences, which leads to higher purchase intent and an increased Average Order Value (AOV). Customers who invest time in designing a custom piece are significantly more likely to complete their purchase than those browsing a static catalog, and the ability to share a saved design with a partner before ordering further reduces drop-off.
+Online retailers offering product customization experiences consistently see higher engagement and improved conversion rates compared to stores without personalization features. Interactive tools like the Jewelith 3D Configurator allow customers to personalize rings, bracelets, and necklaces to their exact preferences, resulting in greater purchase confidence, higher purchase intent, and increased Average Order Value (AOV). Customers who invest time in creating a unique jewelry piece are significantly more likely to complete their purchase than those browsing a static catalog. The ability to save and share personalized designs with family, friends, or partners before ordering further enhances confidence and reduces cart abandonment.
 
 **How can I customize the Jewelith Configurator?**
 
-You can add navigation menu links such as `Design Your Own Ring in 3D` or `Customize Your Bracelet` to guide customers directly to the configurator experience. You can also adjust configuration steps, update placeholder pricing, manage which models appear in the studio, and control how products are added to the cart. Customers preview their selected design in real time before completing their purchase, and can share a unique link to their design with a partner or family member before placing the order.
+You can add navigation menu links such as `Design Your Own Ring`, `Create Your Bracelet`, or `Create Your Necklace` to guide customers directly to the configurator experience. Easily manage configuration steps, configure pricing rules, control which collections appear in the studio, and customize how configured products are added to the cart. Customers can view every change in real time, save and share a unique link to their personalized creation with family, friends, or partners, and complete their purchase with confidence.
 
 **What is the Concierge Mode?**
 
@@ -229,15 +239,17 @@ Easily integrate luxury timepieces into your jewelry store with our powerful Wat
 
 **What is Keyideas Vizora - Virtual Try-On?**
 
-Our Virtual Try-On technology allows customers to try on jewelry rings and bracelets from home. This plugin integrates seamlessly with WooCommerce to provide an immersive shopping experience, helping customers visualize how rings and bracelets look on their hand before purchasing.
+Our Virtual Try-On technology allows customers to try on jewelry rings, bracelets, and necklaces from home. This plugin integrates seamlessly with WooCommerce to provide an immersive shopping experience, helping customers visualize how their selected jewelry looks before purchasing.
 
 **Learn More:** [Keyideas Vizora - 3D Try-On](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-ar-virtual-try-on-vto-jewellery/)
 
 **Where can I find video tutorials?**
 
-Video tutorials are available within the plugin interface under Help and Support -> Video Tutorials. These videos cover topics like configurator setup, model management, design mode configuration, and managing orders from configured products.
+Video tutorials are available within the plugin interface under Guides and Faqs -> Video Tutorials. These videos cover topics like configurator setup, model management, design mode configuration, and managing orders from configured products.
 
-**Learn More:** [YouTube Playlist](https://www.youtube.com/playlist?list=PLxIkMlb2za2WH1qNYoa6Y4iwoAzQn-VC6)
+**Learn More:**
+
+https://www.youtube.com/playlist?list=PLxIkMlb2za2WwQvcRj_2zDxdKms_QFlSV
 
 **How do I get support?**
 
@@ -271,11 +283,16 @@ After activation, click Jewelry Configurator from the WordPress left-side menu. 
 
 **Plugin Configuration:**
 
-Jewelith includes built-in 3D ring and bracelet models with stone, shank, and setting combinations ready to use out of the box. You can use these default models or add your own custom products (GLB models required) by contacting our team.
+Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use out of the box. You can use these default models or add your own custom products (GLB models required) by contacting our team.
 
 **Note:** Custom product configuration involves additional charges.
 
 == Changelog ==
+
+= 1.0.5 =
+* Add YouTube tutorial playlist to the WordPress.org description.
+* Refresh live listing content for the latest stable release.
+* Expand current listing content to include necklace customization across the plugin page.
 
 = 1.0.3 =
 * Improve plugin description and installation content for the WordPress.org listing.
@@ -292,8 +309,8 @@ Jewelith includes built-in 3D ring and bracelet models with stone, shank, and se
 
 == Upgrade Notice ==
 
-= 1.0.3 =
-Improved WordPress.org listing content and asset presentation.
+= 1.0.5 =
+Adds the tutorial playlist and refreshes the live WordPress.org listing with necklace-ready copy updates.
 
 
 
