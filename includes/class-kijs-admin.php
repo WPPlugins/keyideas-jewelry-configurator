@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 class KIJS_Admin {
 
-    const DEFAULT_API_BASE_URL = 'https://web-design-company.site';
+    const DEFAULT_API_BASE_URL = 'https://jewelry-configurator-app-44j3g.kinsta.app';
     const NOTICE_TRANSIENT_PREFIX = 'kijs_admin_notice_';
     const RING_PRICING_SAMPLE_CSV = "Category,Key/Carat,Quality,Price\n"
         . "metalPrices,14K Yellow Gold,,450\n"
