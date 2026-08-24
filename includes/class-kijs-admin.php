@@ -5,11 +5,41 @@ class KIJS_Admin {
 
     const DEFAULT_API_BASE_URL = 'https://web-design-company.site';
     const NOTICE_TRANSIENT_PREFIX = 'kijs_admin_notice_';
+    const RING_PRICING_SAMPLE_CSV = "Category,Key/Carat,Quality,Price\n"
+        . "metalPrices,14K Yellow Gold,,450\n"
+        . "metalPrices,14K White Gold,,450\n"
+        . "metalPrices,18K Yellow Gold,,650\n"
+        . "metalPrices,Platinum,,900\n"
+        . "shankPrices,Plain,,700\n"
+        . "shankPrices,Pave,,950\n"
+        . "headPrices,Classic 4 Prong,,250\n"
+        . "headPrices,Classic 6 Prong,,320\n"
+        . "matchingBandPrices,None,,0\n"
+        . "matchingBandPrices,Plain Matching Band,,400\n"
+        . "coloredDiamondExtraPrices,Blue,,300\n"
+        . "gemstoneExtraPrices,Sapphire,,280\n"
+        . "ringSizePrices,US 5,,0\n"
+        . "ringSizePrices,US 6,,0\n"
+        . "ringSizePrices,US 7,,25\n"
+        . "labDiamondPrices,1,Standard,600\n"
+        . "labDiamondPrices,1,Premium,750\n"
+        . "labDiamondPrices,1,High-End,1100\n"
+        . "labDiamondPrices,2,Standard,1500\n"
+        . "labDiamondPrices,2,Premium,1700\n"
+        . "labDiamondPrices,2,High-End,2400\n"
+        . "naturalDiamondPrices,1,Standard,900\n"
+        . "naturalDiamondPrices,1,Premium,1200\n"
+        . "naturalDiamondPrices,1,High-End,1800\n"
+        . "naturalDiamondPrices,2,Standard,2400\n"
+        . "naturalDiamondPrices,2,Premium,2900\n"
+        . "naturalDiamondPrices,2,High-End,4200\n"
+        . "engravingPrice,default,,80\n";
 
     public function __construct() {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'settings']);
         add_action('admin_post_kijs_pricing_action', [$this, 'handle_pricing_action']);
+        add_action('admin_post_kijs_download_sample_csv', [$this, 'download_sample_csv']);
     }
 
     public function menu() {
@@ -241,6 +271,20 @@ class KIJS_Admin {
         exit;
     }
 
+    public function download_sample_csv() {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You are not allowed to perform this action.', 'keyideas-jewelry-configurator'));
+        }
+
+        check_admin_referer('kijs_download_sample_csv', 'kijs_sample_csv_nonce');
+
+        nocache_headers();
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="ring-pricing-sample.csv"');
+        echo self::RING_PRICING_SAMPLE_CSV;
+        exit;
+    }
+
     public function handle_pricing_action() {
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('You are not allowed to perform this action.', 'keyideas-jewelry-configurator'));
@@ -383,7 +427,11 @@ class KIJS_Admin {
         $store_key = $this->get_store_key();
         $saved_token = $this->get_saved_token();
         $pricing_url = trim((string) get_option('kijs_ring_pricing_url', ''));
-        $sample_csv_url = $this->get_api_url('/api/common-admin/settings/sample-csv?type=ring');
+        $sample_csv_url = wp_nonce_url(
+            admin_url('admin-post.php?action=kijs_download_sample_csv'),
+            'kijs_download_sample_csv',
+            'kijs_sample_csv_nonce'
+        );
         $notice = $this->consume_admin_notice();
         ?>
 

@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.9 =
+* Serve the ring pricing sample CSV directly from the WordPress plugin to avoid remote 404 errors.
+
 = 1.0.8 =
 * Point the WordPress ring configurator iframe to the new standalone Jewelith app URL.
 * Reduce the chance of loading the older hosted app experience inside WordPress.
@@ -321,6 +324,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.9 =
+Fixes the sample CSV download by serving it directly from the plugin.
 
 = 1.0.8 =
 Updates the WordPress ring configurator iframe to the new standalone app URL.
