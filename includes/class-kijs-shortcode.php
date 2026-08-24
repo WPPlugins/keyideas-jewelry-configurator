@@ -15,8 +15,21 @@ class KIJS_Shortcode {
         }
 
         $page_id = (int) get_option('kijs_page_id');
+        if ($page_id > 0 && is_page($page_id)) {
+            return true;
+        }
 
-        return $page_id > 0 && is_page($page_id);
+        $post = get_post(get_queried_object_id());
+        if (!$post || $post->post_type !== 'page') {
+            return false;
+        }
+
+        $saved_slug = sanitize_title((string) get_option('kijs_page_slug', ''));
+        if ($saved_slug !== '' && $post->post_name === $saved_slug) {
+            return true;
+        }
+
+        return has_shortcode((string) $post->post_content, 'kijs_configurator');
     }
 
     private function get_iframe_url() {

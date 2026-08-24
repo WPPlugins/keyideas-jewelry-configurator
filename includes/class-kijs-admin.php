@@ -33,16 +33,6 @@ class KIJS_Admin {
                 'show_in_rest'      => false,
             ]
         );
-
-        register_setting(
-            'kijs_settings',
-            'kijs_api_base_url',
-            [
-                'type'              => 'string',
-                'sanitize_callback' => [$this, 'sanitize_api_base_url'],
-                'show_in_rest'      => false,
-            ]
-        );
     }
 
     public function sanitize_page_slug($input) {
@@ -55,26 +45,6 @@ class KIJS_Admin {
         $sanitized = preg_replace('/[^a-z0-9_-]/', '', $sanitized);
 
         return !empty($sanitized) ? $sanitized : 'kijs_jewelry_configurator';
-    }
-
-    public function sanitize_api_base_url($input) {
-        $value = esc_url_raw(trim((string) $input));
-
-        if (!$value) {
-            return self::DEFAULT_API_BASE_URL;
-        }
-
-        $parts = wp_parse_url($value);
-        if (empty($parts['scheme']) || empty($parts['host'])) {
-            return self::DEFAULT_API_BASE_URL;
-        }
-
-        $origin = $parts['scheme'] . '://' . $parts['host'];
-        if (!empty($parts['port'])) {
-            $origin .= ':' . $parts['port'];
-        }
-
-        return untrailingslashit($origin);
     }
 
     public function update_page_slug($input) {
@@ -148,8 +118,7 @@ class KIJS_Admin {
     }
 
     private function get_api_base_url() {
-        $saved = get_option('kijs_api_base_url', self::DEFAULT_API_BASE_URL);
-        return $this->sanitize_api_base_url($saved);
+        return untrailingslashit(self::DEFAULT_API_BASE_URL);
     }
 
     private function get_api_url($path) {
@@ -411,7 +380,6 @@ class KIJS_Admin {
         $page_id = get_option('kijs_page_id');
         $page_slug = get_option('kijs_page_slug', 'kijs_jewelry_configurator');
         $page_url = $page_id ? get_permalink($page_id) : '#';
-        $api_base_url = $this->get_api_base_url();
         $store_key = $this->get_store_key();
         $saved_token = $this->get_saved_token();
         $pricing_url = trim((string) get_option('kijs_ring_pricing_url', ''));
@@ -448,18 +416,6 @@ class KIJS_Admin {
                             <a href="<?php echo esc_url($page_url); ?>" target="_blank" rel="noreferrer">
                                 Open Page
                             </a>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Pricing API URL</th>
-                        <td>
-                            <input type="url"
-                                   name="kijs_api_base_url"
-                                   value="<?php echo esc_attr($api_base_url); ?>"
-                                   class="regular-text"
-                                   placeholder="https://web-design-company.site">
-                            <p class="description">Used for WordPress pricing sync, CSV validation, export, and import.</p>
                         </td>
                     </tr>
 
