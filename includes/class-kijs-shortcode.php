@@ -45,7 +45,7 @@ class KIJS_Shortcode {
             $query_args['config'] = sanitize_text_field(wp_unslash($_GET['config']));
         }
 
-        return add_query_arg($query_args, 'https://web-design-company.site/apps/jewelry/jewelith/');
+        return add_query_arg($query_args, 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/');
     }
 
     private function get_iframe_markup() {
