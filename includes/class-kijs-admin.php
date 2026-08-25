@@ -181,76 +181,17 @@ class KIJS_Admin {
 
         $existing_page = $this->find_existing_page_by_slug($slug);
         if ($existing_page && (int) $existing_page->ID !== $current_page_id) {
-            if ($current_page) {
-                $unique_slug = wp_unique_post_slug(
-                    $slug,
-                    $current_page_id,
-                    $current_page->post_status,
-                    $current_page->post_type,
-                    (int) $current_page->post_parent
-                );
-
-                $result = wp_update_post([
-                    'ID'        => $current_page_id,
-                    'post_name' => $unique_slug,
-                ], true);
-
-                if (is_wp_error($result)) {
-                    add_settings_error(
-                        'kijs_page_slug',
-                        'kijs_page_slug_update_failed',
-                        __('Could not update the configurator page slug.', 'keyideas-jewelry-configurator'),
-                        'error'
-                    );
-
-                    return $current_slug;
-                }
-
-                flush_rewrite_rules(false);
-
-                add_settings_error(
-                    'kijs_page_slug',
-                    'kijs_page_slug_collision_resolved',
-                    sprintf(
-                        __('A page with the slug "%1$s" already exists. The configurator page slug was changed to "%2$s" without modifying the existing page content.', 'keyideas-jewelry-configurator'),
-                        $slug,
-                        $unique_slug
-                    ),
-                    'updated'
-                );
-
-                return $unique_slug;
-            }
-
-            $unique_slug = wp_unique_post_slug($slug, 0, 'publish', 'page', 0);
-            $new_page_id = self::create_configurator_page($unique_slug);
-
-            if (is_wp_error($new_page_id)) {
-                add_settings_error(
-                    'kijs_page_slug',
-                    'kijs_page_slug_create_failed',
-                    __('Could not create the configurator page. Please try again.', 'keyideas-jewelry-configurator'),
-                    'error'
-                );
-
-                return $current_slug;
-            }
-
-            update_option('kijs_page_id', $new_page_id);
-            flush_rewrite_rules(false);
-
             add_settings_error(
                 'kijs_page_slug',
-                'kijs_page_slug_collision_created',
+                'kijs_page_slug_collision_saved',
                 sprintf(
-                    __('A page with the slug "%1$s" already exists. A new configurator page was created with the slug "%2$s".', 'keyideas-jewelry-configurator'),
-                    $slug,
-                    $unique_slug
+                    __('A page with the slug "%1$s" already exists. The slug was saved without changing that page content.', 'keyideas-jewelry-configurator'),
+                    $slug
                 ),
                 'updated'
             );
 
-            return $unique_slug;
+            return $slug;
         }
 
         $new_page_id = self::create_configurator_page($slug);
@@ -698,7 +639,7 @@ class KIJS_Admin {
                                    value="<?php echo esc_attr($page_slug); ?>"
                                    class="regular-text"
                                    placeholder="<?php echo esc_attr(self::DEFAULT_PAGE_SLUG); ?>">
-                            <p class="description">Default slug is <code><?php echo esc_html(self::DEFAULT_PAGE_SLUG); ?></code>. Saving a free slug creates a new configurator page with the shortcode. If that slug is already taken, the configurator page keeps its current content and moves to a safe unique slug instead.</p>
+                            <p class="description">Default slug is <code><?php echo esc_html(self::DEFAULT_PAGE_SLUG); ?></code>. Saving a free slug creates a new configurator page with the shortcode. If that slug is already taken, the plugin saves that same slug without changing the existing page content.</p>
                         </td>
                     </tr>
 
