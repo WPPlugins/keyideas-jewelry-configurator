@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,10 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.17 =
+* Add a WooCommerce add-to-cart bridge for the WordPress iframe experience so ring configurations can be created and pushed into the store cart.
+* Preserve configuration details in cart and order item meta, and attach the captured preview image when available.
+
 = 1.0.16 =
 * When a requested configurator slug is already used by another page, save that slug as requested without creating a `-2` page or renaming any existing page.
 * Keep creating a fresh shortcode-backed configurator page only when the requested slug is free.
@@ -350,6 +354,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.17 =
+Adds WooCommerce add-to-cart support for the WordPress iframe-based configurator, including configuration details in cart and order data.
 
 = 1.0.16 =
 Saves an already-used configurator slug exactly as entered, without creating a duplicate `-2` page or renaming existing pages.
