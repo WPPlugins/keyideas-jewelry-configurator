@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.11 =
+* Keep the WordPress theme header and footer visible for jdemo364.wpenginepowered.com while preserving standalone mode for other stores.
+
 = 1.0.10 =
 * Point WordPress pricing actions to the live Kinsta backend host used by the Jewelith app.
 
@@ -327,6 +330,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Keeps the theme header and footer visible for the jdemo364.wpenginepowered.com WordPress storefront.
 
 = 1.0.10 =
 Connect Pricing and related pricing actions now target the live Kinsta Jewelith backend.
