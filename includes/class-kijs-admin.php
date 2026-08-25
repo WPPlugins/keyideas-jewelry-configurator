@@ -4,7 +4,10 @@ if (!defined('ABSPATH')) exit;
 class KIJS_Admin {
 
     const DEFAULT_API_BASE_URL = 'https://jewelry-configurator-app-44j3g.kinsta.app';
+    const DEFAULT_PAGE_SLUG = 'ring-customizer';
+    const DEFAULT_PAGE_TITLE = 'Ring Customizer';
     const NOTICE_TRANSIENT_PREFIX = 'kijs_admin_notice_';
+    const MAX_CSV_UPLOAD_SIZE = 2097152;
     const RING_PRICING_SAMPLE_CSV = "Category,Key/Carat,Quality,Price\n"
         . "metalPrices,14K Yellow Gold,,450\n"
         . "metalPrices,14K White Gold,,450\n"
@@ -61,56 +64,170 @@ class KIJS_Admin {
                 'type'              => 'string',
                 'sanitize_callback' => [$this, 'update_page_slug'],
                 'show_in_rest'      => false,
+                'default'           => self::DEFAULT_PAGE_SLUG,
             ]
         );
     }
 
-    public function sanitize_page_slug($input) {
-        if (!is_string($input)) {
-            return 'kijs_jewelry_configurator';
-        }
-
-        $sanitized = sanitize_text_field($input);
-        $sanitized = strtolower($sanitized);
-        $sanitized = preg_replace('/[^a-z0-9_-]/', '', $sanitized);
-
-        return !empty($sanitized) ? $sanitized : 'kijs_jewelry_configurator';
+    public static function get_default_page_slug() {
+        return self::DEFAULT_PAGE_SLUG;
     }
 
-    public function update_page_slug($input) {
-        $slug = $this->sanitize_page_slug($input);
-        $page_id = (int) get_option('kijs_page_id');
+    public static function get_default_page_title() {
+        return self::DEFAULT_PAGE_TITLE;
+    }
 
-        if (!$page_id) {
-            return $slug;
+    public static function build_page_title_from_slug($slug) {
+        $normalized = trim(str_replace(['-', '_'], ' ', (string) $slug));
+        if ($normalized === '') {
+            return self::DEFAULT_PAGE_TITLE;
+        }
+
+        return ucwords($normalized);
+    }
+
+    public static function build_configurator_page_args($slug) {
+        $slug = sanitize_title((string) $slug);
+        if ($slug === '') {
+            $slug = self::DEFAULT_PAGE_SLUG;
+        }
+
+        return [
+            'post_title'   => self::build_page_title_from_slug($slug),
+            'post_name'    => $slug,
+            'post_content' => '[kijs_configurator]',
+            'post_status'  => 'publish',
+            'post_type'    => 'page',
+        ];
+    }
+
+    public static function create_configurator_page($slug) {
+        $page_args = self::build_configurator_page_args($slug);
+        $page_id = wp_insert_post($page_args, true);
+
+        if (is_wp_error($page_id)) {
+            return $page_id;
+        }
+
+        update_post_meta((int) $page_id, '_kijs_managed_page', 1);
+
+        return (int) $page_id;
+    }
+
+    public function sanitize_page_slug($input) {
+        if (!is_string($input)) {
+            return self::DEFAULT_PAGE_SLUG;
+        }
+
+        $sanitized = sanitize_title($input);
+
+        return $sanitized !== '' ? $sanitized : self::DEFAULT_PAGE_SLUG;
+    }
+
+    private function get_configurator_page() {
+        $page_id = (int) get_option('kijs_page_id');
+        if ($page_id <= 0) {
+            return null;
         }
 
         $page = get_post($page_id);
         if (!$page || $page->post_type !== 'page') {
+            return null;
+        }
+
+        return $page;
+    }
+
+    private function get_saved_page_slug() {
+        $saved_slug = trim((string) get_option('kijs_page_slug', ''));
+
+        if ($saved_slug !== '') {
+            return $saved_slug;
+        }
+
+        $page = $this->get_configurator_page();
+        if ($page) {
+            return (string) $page->post_name;
+        }
+
+        return self::DEFAULT_PAGE_SLUG;
+    }
+
+    private function get_page_status_label($page) {
+        if (!$page) {
+            return 'Missing';
+        }
+
+        $status = isset($page->post_status) ? (string) $page->post_status : 'unknown';
+
+        return ucfirst($status);
+    }
+
+    private function find_existing_page_by_slug($slug) {
+        $page = get_page_by_path($slug, OBJECT, 'page');
+
+        return ($page && $page->post_type === 'page') ? $page : null;
+    }
+
+    public function update_page_slug($input) {
+        $slug = $this->sanitize_page_slug($input);
+        $current_slug = $this->get_saved_page_slug();
+        $current_page = $this->get_configurator_page();
+        $current_page_id = $current_page ? (int) $current_page->ID : 0;
+
+        if ($current_page && $current_page->post_name === $slug) {
             return $slug;
         }
 
-        $unique_slug = wp_unique_post_slug($slug, $page_id, $page->post_status, $page->post_type, (int) $page->post_parent);
-
-        $result = wp_update_post([
-            'ID'        => $page_id,
-            'post_name' => $unique_slug,
-        ], true);
-
-        if (is_wp_error($result)) {
+        $existing_page = $this->find_existing_page_by_slug($slug);
+        if ($existing_page && (int) $existing_page->ID !== $current_page_id) {
             add_settings_error(
                 'kijs_page_slug',
-                'kijs_page_slug_update_failed',
-                __('Could not update the configurator page slug.', 'keyideas-jewelry-configurator'),
+                'kijs_page_slug_exists',
+                sprintf(
+                    __('A page with the slug "%s" already exists. Please choose a different slug.', 'keyideas-jewelry-configurator'),
+                    $slug
+                ),
                 'error'
             );
 
-            return get_option('kijs_page_slug', 'kijs_jewelry_configurator');
+            return $current_slug;
         }
 
+        $new_page_id = self::create_configurator_page($slug);
+        if (is_wp_error($new_page_id)) {
+            add_settings_error(
+                'kijs_page_slug',
+                'kijs_page_slug_create_failed',
+                __('Could not create the configurator page. Please try again.', 'keyideas-jewelry-configurator'),
+                'error'
+            );
+
+            return $current_slug;
+        }
+
+        update_option('kijs_page_id', $new_page_id);
         flush_rewrite_rules(false);
 
-        return $unique_slug;
+        if ($current_page) {
+            add_settings_error(
+                'kijs_page_slug',
+                'kijs_page_slug_created',
+                sprintf(
+                    __('New configurator page created successfully. The previous page was kept unchanged.', 'keyideas-jewelry-configurator')
+                ),
+                'updated'
+            );
+        } else {
+            add_settings_error(
+                'kijs_page_slug',
+                'kijs_page_slug_restored',
+                __('Configurator page created successfully.', 'keyideas-jewelry-configurator'),
+                'updated'
+            );
+        }
+
+        return $slug;
     }
 
     private function get_notice_transient_key() {
@@ -271,6 +388,81 @@ class KIJS_Admin {
         exit;
     }
 
+    private function validate_pricing_url($pricing_url) {
+        $pricing_url = esc_url_raw(trim((string) $pricing_url));
+
+        if ($pricing_url === '') {
+            throw new Exception('Pricing CSV URL is required.');
+        }
+
+        if (!wp_http_validate_url($pricing_url)) {
+            throw new Exception('Please enter a valid http or https pricing CSV URL.');
+        }
+
+        return $pricing_url;
+    }
+
+    private function validate_uploaded_csv_file() {
+        if (empty($_FILES['kijs_pricing_csv']['tmp_name'])) {
+            throw new Exception('Please choose a CSV file to import.');
+        }
+
+        $error_code = isset($_FILES['kijs_pricing_csv']['error']) ? (int) $_FILES['kijs_pricing_csv']['error'] : UPLOAD_ERR_OK;
+        if ($error_code !== UPLOAD_ERR_OK) {
+            throw new Exception('The CSV file upload failed. Please try again.');
+        }
+
+        $tmp_file = (string) $_FILES['kijs_pricing_csv']['tmp_name'];
+        $file_name = isset($_FILES['kijs_pricing_csv']['name'])
+            ? sanitize_file_name(wp_unslash($_FILES['kijs_pricing_csv']['name']))
+            : 'pricing.csv';
+        $file_size = isset($_FILES['kijs_pricing_csv']['size']) ? (int) $_FILES['kijs_pricing_csv']['size'] : 0;
+
+        if ($file_size <= 0) {
+            throw new Exception('The uploaded CSV file is empty.');
+        }
+
+        if ($file_size > self::MAX_CSV_UPLOAD_SIZE) {
+            throw new Exception('The uploaded CSV file is too large. Please keep it under 2 MB.');
+        }
+
+        $file_type = wp_check_filetype_and_ext($tmp_file, $file_name);
+        $extension = !empty($file_type['ext']) ? strtolower((string) $file_type['ext']) : strtolower((string) pathinfo($file_name, PATHINFO_EXTENSION));
+        if ($extension !== 'csv') {
+            throw new Exception('Only CSV files are allowed for pricing import.');
+        }
+
+        $csv_text = file_get_contents($tmp_file);
+        if ($csv_text === false || trim($csv_text) === '') {
+            throw new Exception('Unable to read the uploaded CSV file.');
+        }
+
+        return [
+            'fileName' => $file_name,
+            'csvText'  => $csv_text,
+        ];
+    }
+
+    private function build_preview_summary_message($summary) {
+        if (!is_array($summary) || empty($summary)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($summary as $key => $value) {
+            if (is_scalar($value) && $value !== '') {
+                $label = ucwords(str_replace(['_', '-'], ' ', (string) $key));
+                $parts[] = $label . ': ' . $value;
+            }
+        }
+
+        if (empty($parts)) {
+            return '';
+        }
+
+        return ' Summary: ' . implode(', ', $parts) . '.';
+    }
+
     public function download_sample_csv() {
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('You are not allowed to perform this action.', 'keyideas-jewelry-configurator'));
@@ -312,12 +504,8 @@ class KIJS_Admin {
 
             if ($pricing_action === 'save_pricing_url') {
                 $pricing_url = isset($_POST['kijs_ring_pricing_url'])
-                    ? esc_url_raw(wp_unslash($_POST['kijs_ring_pricing_url']))
+                    ? $this->validate_pricing_url(wp_unslash($_POST['kijs_ring_pricing_url']))
                     : '';
-
-                if ($pricing_url === '') {
-                    throw new Exception('Pricing CSV URL is required.');
-                }
 
                 $store = $this->get_store_key();
                 $token = $this->ensure_remote_token();
@@ -332,43 +520,36 @@ class KIJS_Admin {
                 }
 
                 $this->remote_post_json('/api/wordpress/pricing/save', [
-                    'store'      => $store,
-                    'token'      => $token,
-                    'pricingUrl' => $pricing_url,
-                    'pricingData'=> $preview['pricing'],
+                    'store'       => $store,
+                    'token'       => $token,
+                    'pricingUrl'  => $pricing_url,
+                    'pricingData' => $preview['pricing'],
                 ]);
 
                 update_option('kijs_ring_pricing_url', $pricing_url);
-                $this->set_admin_notice('success', 'Pricing URL validated and saved successfully.');
+                $message = 'Pricing URL validated and saved successfully.';
+                $message .= $this->build_preview_summary_message(isset($preview['summary']) ? $preview['summary'] : []);
+                $this->set_admin_notice('success', $message);
                 $this->redirect_to_settings();
             }
 
             if ($pricing_action === 'import_csv') {
-                if (empty($_FILES['kijs_pricing_csv']['tmp_name'])) {
-                    throw new Exception('Please choose a CSV file to import.');
-                }
-
-                $tmp_file = (string) $_FILES['kijs_pricing_csv']['tmp_name'];
-                $file_name = isset($_FILES['kijs_pricing_csv']['name'])
-                    ? sanitize_file_name(wp_unslash($_FILES['kijs_pricing_csv']['name']))
-                    : 'pricing.csv';
-
-                $csv_text = file_get_contents($tmp_file);
-                if ($csv_text === false || trim($csv_text) === '') {
-                    throw new Exception('Unable to read the uploaded CSV file.');
-                }
-
+                $upload = $this->validate_uploaded_csv_file();
                 $store = $this->get_store_key();
                 $token = $this->ensure_remote_token();
-                $pricing_url = isset($_POST['kijs_ring_pricing_url'])
-                    ? esc_url_raw(wp_unslash($_POST['kijs_ring_pricing_url']))
-                    : trim((string) get_option('kijs_ring_pricing_url', ''));
+                $pricing_url = '';
+
+                if (isset($_POST['kijs_ring_pricing_url']) && trim((string) wp_unslash($_POST['kijs_ring_pricing_url'])) !== '') {
+                    $pricing_url = $this->validate_pricing_url(wp_unslash($_POST['kijs_ring_pricing_url']));
+                } else {
+                    $pricing_url = trim((string) get_option('kijs_ring_pricing_url', ''));
+                }
 
                 $preview = $this->remote_post_json('/api/wordpress/pricing/preview', [
                     'store'    => $store,
                     'token'    => $token,
-                    'csvText'  => $csv_text,
-                    'fileName' => $file_name,
+                    'csvText'  => $upload['csvText'],
+                    'fileName' => $upload['fileName'],
                 ]);
 
                 if (empty($preview['pricing'])) {
@@ -376,10 +557,10 @@ class KIJS_Admin {
                 }
 
                 $this->remote_post_json('/api/wordpress/pricing/save', [
-                    'store'      => $store,
-                    'token'      => $token,
-                    'pricingUrl' => $pricing_url,
-                    'pricingData'=> $preview['pricing'],
+                    'store'       => $store,
+                    'token'       => $token,
+                    'pricingUrl'  => $pricing_url,
+                    'pricingData' => $preview['pricing'],
                 ]);
 
                 if ($pricing_url !== '') {
@@ -387,10 +568,7 @@ class KIJS_Admin {
                 }
 
                 $message = 'CSV pricing imported successfully.';
-                if (!empty($preview['summary']) && is_array($preview['summary'])) {
-                    $message .= ' Preview generated and pricing synced to the configurator.';
-                }
-
+                $message .= $this->build_preview_summary_message(isset($preview['summary']) ? $preview['summary'] : []);
                 $this->set_admin_notice('success', $message);
                 $this->redirect_to_settings();
             }
@@ -421,9 +599,12 @@ class KIJS_Admin {
     }
 
     public function page() {
-        $page_id = get_option('kijs_page_id');
-        $page_slug = get_option('kijs_page_slug', 'kijs_jewelry_configurator');
-        $page_url = $page_id ? get_permalink($page_id) : '#';
+        $page = $this->get_configurator_page();
+        $page_id = $page ? (int) $page->ID : 0;
+        $page_slug = $page ? (string) $page->post_name : $this->get_saved_page_slug();
+        $page_url = $page_id ? get_permalink($page_id) : '';
+        $page_title = $page ? get_the_title($page_id) : self::build_page_title_from_slug($page_slug);
+        $page_status = $this->get_page_status_label($page);
         $store_key = $this->get_store_key();
         $saved_token = $this->get_saved_token();
         $pricing_url = trim((string) get_option('kijs_ring_pricing_url', ''));
@@ -444,6 +625,8 @@ class KIJS_Admin {
                 </div>
             <?php endif; ?>
 
+            <?php settings_errors('kijs_page_slug'); ?>
+
             <form method="post" action="options.php">
                 <?php settings_fields('kijs_settings'); ?>
 
@@ -454,16 +637,37 @@ class KIJS_Admin {
                             <input type="text"
                                    name="kijs_page_slug"
                                    value="<?php echo esc_attr($page_slug); ?>"
-                                   class="regular-text">
+                                   class="regular-text"
+                                   placeholder="<?php echo esc_attr(self::DEFAULT_PAGE_SLUG); ?>">
+                            <p class="description">Default slug is <code><?php echo esc_html(self::DEFAULT_PAGE_SLUG); ?></code>. Saving a new slug creates a new configurator page if that slug is free.</p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Active Page</th>
+                        <td>
+                            <strong><?php echo esc_html($page_title); ?></strong>
+                            <?php if ($page_id > 0) : ?>
+                                <p class="description">
+                                    ID: <?php echo esc_html((string) $page_id); ?> |
+                                    Status: <?php echo esc_html($page_status); ?>
+                                </p>
+                            <?php else : ?>
+                                <p class="description">No active configurator page found yet. Saving the slug will create one.</p>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
                     <tr>
                         <th>Configurator Page</th>
                         <td>
-                            <a href="<?php echo esc_url($page_url); ?>" target="_blank" rel="noreferrer">
-                                Open Page
-                            </a>
+                            <?php if ($page_url !== '') : ?>
+                                <a href="<?php echo esc_url($page_url); ?>" target="_blank" rel="noreferrer">
+                                    Open Page
+                                </a>
+                            <?php else : ?>
+                                <span>No page available yet.</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -506,9 +710,9 @@ class KIJS_Admin {
                         <th>Connection Status</th>
                         <td>
                             <strong><?php echo esc_html($saved_token !== '' ? 'Connected' : 'Not Connected'); ?></strong>
-                            <?php if ($saved_token !== '') : ?>
-                                <p class="description">Pricing token saved for this WordPress store.</p>
-                            <?php endif; ?>
+                            <p class="description">
+                                <?php echo esc_html($saved_token !== '' ? 'Pricing token is already saved for this WordPress store.' : 'Connect once before managing store-wise pricing data.'); ?>
+                            </p>
                         </td>
                     </tr>
 
@@ -520,7 +724,7 @@ class KIJS_Admin {
                                    value="<?php echo esc_attr($pricing_url); ?>"
                                    class="regular-text"
                                    placeholder="https://docs.google.com/... or https://example.com/ring-pricing.csv">
-                            <p class="description">Paste the live CSV or Google Sheet export URL used for ring pricing.</p>
+                            <p class="description">Paste a direct CSV or Google Sheet export URL. It will be validated before saving.</p>
                         </td>
                     </tr>
 
@@ -528,7 +732,7 @@ class KIJS_Admin {
                         <th>Import CSV</th>
                         <td>
                             <input type="file" name="kijs_pricing_csv" accept=".csv,text/csv">
-                            <p class="description">Upload a CSV file to preview and save pricing directly for this WordPress store.</p>
+                            <p class="description">Upload a CSV file to preview and save pricing directly for this WordPress store. CSV only, up to 2 MB.</p>
                         </td>
                     </tr>
 
