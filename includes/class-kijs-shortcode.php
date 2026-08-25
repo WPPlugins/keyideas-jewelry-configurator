@@ -63,20 +63,38 @@ class KIJS_Shortcode {
 
                 var bridge = window.KIJSBridgeConfig || {};
                 var pending = false;
+                var bridgeReady = false;
 
                 function postParentUrl() {
                     var frame = document.getElementById("kijs-configurator-frame");
-                    if (!frame || !frame.contentWindow || !bridge.origin) {
+                    if (!frame || !frame.contentWindow) {
                         return;
                     }
 
                     try {
                         frame.contentWindow.postMessage({
-                            parentUrl: bridge.parentUrl || window.location.href
-                        }, bridge.origin);
+                            parentUrl: bridge.parentUrl || window.location.href,
+                            site: window.location.origin,
+                            platform: "woocommerce"
+                        }, "*");
+                        bridgeReady = true;
                     } catch (error) {
                         console.warn("KIJS parentUrl postMessage failed", error);
                     }
+                }
+
+                function bindFrameLoad() {
+                    var frame = document.getElementById("kijs-configurator-frame");
+                    if (!frame) {
+                        return false;
+                    }
+
+                    frame.addEventListener("load", function () {
+                        postParentUrl();
+                        window.setTimeout(postParentUrl, 1000);
+                    });
+
+                    return true;
                 }
 
                 async function handleAddToCart(payload) {
@@ -121,8 +139,18 @@ class KIJS_Shortcode {
                     handleAddToCart(event.data);
                 });
 
-                window.addEventListener("load", postParentUrl);
-                document.addEventListener("DOMContentLoaded", postParentUrl);
+                if (!bindFrameLoad()) {
+                    document.addEventListener("DOMContentLoaded", function () {
+                        bindFrameLoad();
+                        postParentUrl();
+                    });
+                }
+
+                window.addEventListener("load", function () {
+                    if (!bridgeReady) {
+                        postParentUrl();
+                    }
+                });
             })();
         </script>';
     }

@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.17
+Stable tag: 1.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,10 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.18 =
+* Send the WordPress parent-to-iframe `parentUrl` handshake after the configurator iframe loads, matching the Shopify flow so iframe add-to-cart messages reach the WooCommerce bridge reliably.
+* Keep the WooCommerce add-to-cart bridge and cart redirect behavior introduced in 1.0.17.
+
 = 1.0.17 =
 * Add a WooCommerce add-to-cart bridge for the WordPress iframe experience so ring configurations can be created and pushed into the store cart.
 * Preserve configuration details in cart and order item meta, and attach the captured preview image when available.
@@ -354,6 +358,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.18 =
+Fixes the WordPress iframe handshake timing so add-to-cart messages from the live configurator reliably reach WooCommerce.
 
 = 1.0.17 =
 Adds WooCommerce add-to-cart support for the WordPress iframe-based configurator, including configuration details in cart and order data.
