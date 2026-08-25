@@ -5,31 +5,6 @@ class KIJS_Shortcode {
 
     public function __construct() {
         add_shortcode('kijs_configurator', [$this, 'render']);
-        add_action('template_redirect', [$this, 'maybe_render_standalone_page']);
-        add_filter('show_admin_bar', [$this, 'maybe_hide_admin_bar']);
-    }
-
-    private function is_plugin_page() {
-        if (is_admin() || !is_page()) {
-            return false;
-        }
-
-        $page_id = (int) get_option('kijs_page_id');
-        if ($page_id > 0 && is_page($page_id)) {
-            return true;
-        }
-
-        $post = get_post(get_queried_object_id());
-        if (!$post || $post->post_type !== 'page') {
-            return false;
-        }
-
-        $saved_slug = sanitize_title((string) get_option('kijs_page_slug', ''));
-        if ($saved_slug !== '' && $post->post_name === $saved_slug) {
-            return true;
-        }
-
-        return has_shortcode((string) $post->post_content, 'kijs_configurator');
     }
 
     private function get_iframe_url() {
@@ -88,63 +63,5 @@ class KIJS_Shortcode {
                 }
             }
         </style>' . $this->get_iframe_markup();
-    }
-
-    public function maybe_render_standalone_page() {
-        if (!$this->is_plugin_page()) {
-            return;
-        }
-
-        $page_id = (int) get_option('kijs_page_id');
-
-        status_header(200);
-        nocache_headers();
-        ?>
-        <!DOCTYPE html>
-        <html <?php language_attributes(); ?>>
-        <head>
-            <meta charset="<?php bloginfo('charset'); ?>">
-            <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-            <title><?php echo esc_html(get_the_title($page_id)); ?></title>
-            <style>
-                html, body{
-                    margin:0;
-                    padding:0;
-                    width:100%;
-                    min-height:100%;
-                    background:#fff;
-                }
-                body{
-                    overflow:hidden;
-                }
-                .kijs-standalone-page{
-                    width:100%;
-                    height:100dvh;
-                    height:100vh;
-                }
-                .kijs-standalone-page .kijs-configurator-shell,
-                .kijs-standalone-page .kijs-configurator-frame{
-                    width:100%;
-                    height:100%;
-                    min-height:100%;
-                }
-            </style>
-        </head>
-        <body>
-            <main class="kijs-standalone-page">
-                <?php echo $this->get_iframe_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-            </main>
-        </body>
-        </html>
-        <?php
-        exit;
-    }
-
-    public function maybe_hide_admin_bar($show) {
-        if ($this->is_plugin_page()) {
-            return false;
-        }
-
-        return $show;
     }
 }
