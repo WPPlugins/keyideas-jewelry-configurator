@@ -3,10 +3,6 @@ if (!defined('ABSPATH')) exit;
 
 class KIJS_Shortcode {
 
-    const THEME_CHROME_VISIBLE_SITES = [
-        'jdemo364.wpenginepowered.com',
-    ];
-
     public function __construct() {
         add_shortcode('kijs_configurator', [$this, 'render']);
         add_action('template_redirect', [$this, 'maybe_render_standalone_page']);
@@ -34,19 +30,6 @@ class KIJS_Shortcode {
         }
 
         return has_shortcode((string) $post->post_content, 'kijs_configurator');
-    }
-
-    private function get_site_host() {
-        $host = wp_parse_url(home_url(), PHP_URL_HOST);
-        $host = is_string($host) ? strtolower(trim($host)) : '';
-
-        return preg_replace('/^www\./', '', $host);
-    }
-
-    private function should_render_with_theme_chrome() {
-        $host = $this->get_site_host();
-
-        return $host !== '' && in_array($host, self::THEME_CHROME_VISIBLE_SITES, true);
     }
 
     private function get_iframe_url() {
@@ -108,7 +91,7 @@ class KIJS_Shortcode {
     }
 
     public function maybe_render_standalone_page() {
-        if (!$this->is_plugin_page() || $this->should_render_with_theme_chrome()) {
+        if (!$this->is_plugin_page()) {
             return;
         }
 
@@ -158,7 +141,7 @@ class KIJS_Shortcode {
     }
 
     public function maybe_hide_admin_bar($show) {
-        if ($this->is_plugin_page() && !$this->should_render_with_theme_chrome()) {
+        if ($this->is_plugin_page()) {
             return false;
         }
 

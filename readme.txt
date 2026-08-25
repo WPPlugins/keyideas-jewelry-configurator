@@ -1,11 +1,11 @@
-﻿=== Keyideas Jewelry Configurator ===
+=== Keyideas Jewelry Configurator ===
 
 Contributors: keyideas
 Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurator, 3d product configurator
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.12 =
+* Restore standalone iframe-only rendering for WordPress configurator pages so theme header and footer stay hidden again.
+
 = 1.0.11 =
 * Keep the WordPress theme header and footer visible for jdemo364.wpenginepowered.com while preserving standalone mode for other stores.
 
@@ -331,6 +334,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Upgrade Notice ==
 
+= 1.0.12 =
+Restores standalone iframe-only rendering so the theme header and footer are hidden again on configurator pages.
+
 = 1.0.11 =
 Keeps the theme header and footer visible for the jdemo364.wpenginepowered.com WordPress storefront.
 
@@ -351,9 +357,3 @@ Adds WordPress-side ring pricing controls with CSV import/export support and sec
 
 = 1.0.5 =
 Adds the tutorial playlist and refreshes the live WordPress.org listing with necklace-ready copy updates.
-
-
-
-
-
-
