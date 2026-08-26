@@ -289,7 +289,9 @@ class KIJS_Shortcode {
         $product->set_name($payload['Title'] !== '' ? $payload['Title'] : 'Jewelith Configured Ring');
         $product->set_status('publish');
         $product->set_catalog_visibility('hidden');
-        $product->set_virtual(true);
+        $product->set_virtual(false);
+        $product->set_downloadable(false);
+        $product->set_stock_status('instock');
         $product->set_sold_individually(false);
         $product->set_regular_price((string) $payload['Price']);
         $product->set_price((string) $payload['Price']);
