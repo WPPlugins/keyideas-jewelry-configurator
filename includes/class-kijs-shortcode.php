@@ -3,16 +3,19 @@ if (!defined('ABSPATH')) exit;
 
 class KIJS_Shortcode {
     const APP_ORIGIN = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com';
+    const RING_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/';
+    const NECKLACE_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/necklace-configurator';
 
     public function __construct() {
         add_shortcode('kijs_configurator', [$this, 'render']);
+        add_shortcode('kijs_necklace_configurator', [$this, 'render_necklace']);
         add_action('wp_ajax_kijs_add_to_cart', [$this, 'handle_add_to_cart']);
         add_action('wp_ajax_nopriv_kijs_add_to_cart', [$this, 'handle_add_to_cart']);
         add_filter('woocommerce_get_item_data', [$this, 'render_cart_item_data'], 10, 2);
         add_action('woocommerce_checkout_create_order_line_item', [$this, 'save_order_item_meta'], 10, 4);
     }
 
-    private function get_iframe_url() {
+    private function get_iframe_url($base_url = self::RING_APP_URL) {
 
         $token = wp_create_nonce('kijs_access');
 
@@ -25,18 +28,18 @@ class KIJS_Shortcode {
             $query_args['config'] = sanitize_text_field(wp_unslash($_GET['config']));
         }
 
-        return add_query_arg($query_args, 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/');
+        return add_query_arg($query_args, $base_url);
     }
 
-    private function get_iframe_markup() {
-        $iframe_url = $this->get_iframe_url();
+    private function get_iframe_markup($base_url = self::RING_APP_URL, $frame_id = 'kijs-configurator-frame', $title = 'Jewelry Configurator') {
+        $iframe_url = $this->get_iframe_url($base_url);
 
         return '<div class="kijs-configurator-shell">
             <iframe
-                id="kijs-configurator-frame"
+                id="' . esc_attr($frame_id) . '"
                 class="kijs-configurator-frame"
                 src="' . esc_url($iframe_url) . '"
-                title="Jewelry Configurator"
+                title="' . esc_attr($title) . '"
                 loading="lazy"
                 referrerpolicy="strict-origin"
                 sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
@@ -65,8 +68,13 @@ class KIJS_Shortcode {
                 var pending = false;
                 var bridgeReady = false;
 
+                function getBridgeFrame() {
+                    return document.getElementById("kijs-configurator-frame")
+                        || document.getElementById("kijs-necklace-configurator-frame");
+                }
+
                 function postParentUrl() {
-                    var frame = document.getElementById("kijs-configurator-frame");
+                    var frame = getBridgeFrame();
                     if (!frame || !frame.contentWindow) {
                         return;
                     }
@@ -84,7 +92,7 @@ class KIJS_Shortcode {
                 }
 
                 function bindFrameLoad() {
-                    var frame = document.getElementById("kijs-configurator-frame");
+                    var frame = getBridgeFrame();
                     if (!frame) {
                         return false;
                     }
@@ -444,5 +452,31 @@ class KIJS_Shortcode {
                 }
             }
         </style>' . $this->get_iframe_markup() . $this->get_bridge_script();
+    }
+
+    public function render_necklace() {
+        return '<style>
+            .kijs-configurator-shell{
+                position:relative;
+                width:100%;
+                min-height:100dvh;
+                overflow:hidden;
+                isolation:isolate;
+                z-index:1;
+            }
+            .kijs-configurator-frame{
+                display:block;
+                width:100%;
+                min-height:100dvh;
+                border:0;
+                background:#fff;
+            }
+            @supports not (height: 100dvh){
+                .kijs-configurator-shell,
+                .kijs-configurator-frame{
+                    min-height:100vh;
+                }
+            }
+        </style>' . $this->get_iframe_markup(self::NECKLACE_APP_URL, 'kijs-necklace-configurator-frame', 'Necklace Configurator') . $this->get_bridge_script();
     }
 }

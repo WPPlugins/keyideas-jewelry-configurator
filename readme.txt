@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.19
+Stable tag: 1.0.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,10 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 
 == Changelog ==
 
+= 1.0.20 =
+* Add a new WordPress shortcode `[kijs_necklace_configurator]` that loads the hosted necklace configurator iframe.
+* Keep the existing ring shortcode and WooCommerce add-to-cart flow unchanged.
+
 = 1.0.19 =
 * Create WordPress builder cart items as physical WooCommerce products instead of virtual items so checkout continues to allow shipping details such as a separate shipping address.
 * Keep the existing WooCommerce builder add-to-cart bridge and iframe handshake behavior unchanged.
@@ -362,6 +366,9 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.20 =
+Adds a dedicated WordPress necklace configurator shortcode while preserving the existing ring configurator behavior.
 
 = 1.0.19 =
 Makes WordPress builder products shippable at checkout by creating them as physical WooCommerce items instead of virtual products.
