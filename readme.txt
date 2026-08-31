@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.20
+Stable tag: 1.0.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -288,6 +288,10 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 **Note:** Custom product configuration involves additional charges.
 
 == Changelog ==
+
+= 1.0.21 =
+* Render cart and order preview URLs as a short `View Preview` link instead of printing the full raw URL.
+* Forward `config` and `preview` query parameters into the WordPress iframe and rely on the live browser URL for the parent bridge so share and preview links match the Shopify flow.
 
 = 1.0.20 =
 * Add a new WordPress shortcode `[kijs_necklace_configurator]` that loads the hosted necklace configurator iframe.

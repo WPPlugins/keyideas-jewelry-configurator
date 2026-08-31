@@ -13,20 +13,38 @@ class KIJS_Shortcode {
         add_action('wp_ajax_nopriv_kijs_add_to_cart', [$this, 'handle_add_to_cart']);
         add_filter('woocommerce_get_item_data', [$this, 'render_cart_item_data'], 10, 2);
         add_action('woocommerce_checkout_create_order_line_item', [$this, 'save_order_item_meta'], 10, 4);
+        add_filter('woocommerce_order_item_display_meta_value', [$this, 'render_order_item_meta_value'], 10, 3);
+    }
+
+    private function get_preview_link_markup($url) {
+        $validated_url = esc_url_raw((string) $url);
+
+        if ($validated_url === '') {
+            return '';
+        }
+
+        return sprintf(
+            '<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+            esc_url($validated_url),
+            esc_html__('View Preview', 'keyideas-jewelry-configurator')
+        );
     }
 
     private function get_iframe_url($base_url = self::RING_APP_URL) {
-
         $token = wp_create_nonce('kijs_access');
 
-        $query_args = [
-            'kijs_token' => $token,
-            'site'       => home_url(),
-        ];
+        $query_args = [];
 
-        if (isset($_GET['config']) && $_GET['config'] !== '') {
-            $query_args['config'] = sanitize_text_field(wp_unslash($_GET['config']));
+        foreach (['config', 'preview'] as $key) {
+            if (!isset($_GET[$key]) || $_GET[$key] === '') {
+                continue;
+            }
+
+            $query_args[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
         }
+
+        $query_args['kijs_token'] = $token;
+        $query_args['site'] = home_url();
 
         return add_query_arg($query_args, $base_url);
     }
@@ -53,7 +71,7 @@ class KIJS_Shortcode {
             'ajaxUrl'   => admin_url('admin-ajax.php'),
             'nonce'     => wp_create_nonce('kijs_add_to_cart'),
             'origin'    => self::APP_ORIGIN,
-            'parentUrl' => home_url(add_query_arg([], $GLOBALS['wp']->request ?? '')),
+            'parentUrl' => '',
         ];
 
         return '<script>
@@ -405,9 +423,24 @@ class KIJS_Shortcode {
                 continue;
             }
 
+            $sanitized_label = wc_clean($label);
+            $sanitized_value = (string) $value;
+
+            if ($sanitized_label === 'Model Preview') {
+                $preview_markup = $this->get_preview_link_markup($sanitized_value);
+                if ($preview_markup !== '') {
+                    $item_data[] = [
+                        'key'     => $sanitized_label,
+                        'value'   => esc_html__('View Preview', 'keyideas-jewelry-configurator'),
+                        'display' => wp_kses_post($preview_markup),
+                    ];
+                    continue;
+                }
+            }
+
             $item_data[] = [
-                'key'   => wc_clean($label),
-                'value' => wc_clean((string) $value),
+                'key'   => $sanitized_label,
+                'value' => wc_clean($sanitized_value),
             ];
         }
 
@@ -426,6 +459,18 @@ class KIJS_Shortcode {
 
             $item->add_meta_data(wc_clean($label), wc_clean((string) $value), true);
         }
+    }
+
+    public function render_order_item_meta_value($display_value, $meta, $item) {
+        unset($item);
+
+        if (!is_object($meta) || !isset($meta->key) || $meta->key !== 'Model Preview') {
+            return $display_value;
+        }
+
+        $preview_markup = $this->get_preview_link_markup($meta->value ?? '');
+
+        return $preview_markup !== '' ? wp_kses_post($preview_markup) : $display_value;
     }
 
     public function render() {
