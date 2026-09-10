@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 class KIJS_Shortcode {
     const APP_ORIGIN = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com';
     const RING_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/';
-    const NECKLACE_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/necklace-configurator';
+    const NECKLACE_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/Jewelery-customizer';
 
     public function __construct() {
         add_shortcode('kijs_configurator', [$this, 'render']);
