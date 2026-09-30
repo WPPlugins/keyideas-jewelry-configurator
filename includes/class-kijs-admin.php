@@ -402,21 +402,21 @@ class KIJS_Admin {
         return $pricing_url;
     }
 
-    private function validate_uploaded_csv_file() {
-        if (empty($_FILES['kijs_pricing_csv']['tmp_name'])) {
-            throw new Exception('Please choose a CSV file to import.');
+    private function validate_uploaded_csv_file($field_name, $label) {
+        if (empty($_FILES[$field_name]['tmp_name'])) {
+            throw new Exception('Please choose the ' . $label . ' CSV file.');
         }
 
-        $error_code = isset($_FILES['kijs_pricing_csv']['error']) ? (int) $_FILES['kijs_pricing_csv']['error'] : UPLOAD_ERR_OK;
+        $error_code = isset($_FILES[$field_name]['error']) ? (int) $_FILES[$field_name]['error'] : UPLOAD_ERR_OK;
         if ($error_code !== UPLOAD_ERR_OK) {
-            throw new Exception('The CSV file upload failed. Please try again.');
+            throw new Exception('The ' . $label . ' CSV upload failed. Please try again.');
         }
 
-        $tmp_file = (string) $_FILES['kijs_pricing_csv']['tmp_name'];
-        $file_name = isset($_FILES['kijs_pricing_csv']['name'])
-            ? sanitize_file_name(wp_unslash($_FILES['kijs_pricing_csv']['name']))
-            : 'pricing.csv';
-        $file_size = isset($_FILES['kijs_pricing_csv']['size']) ? (int) $_FILES['kijs_pricing_csv']['size'] : 0;
+        $tmp_file = (string) $_FILES[$field_name]['tmp_name'];
+        $file_name = isset($_FILES[$field_name]['name'])
+            ? sanitize_file_name(wp_unslash($_FILES[$field_name]['name']))
+            : strtolower($label) . '.csv';
+        $file_size = isset($_FILES[$field_name]['size']) ? (int) $_FILES[$field_name]['size'] : 0;
 
         if ($file_size <= 0) {
             throw new Exception('The uploaded CSV file is empty.');
@@ -502,7 +502,7 @@ class KIJS_Admin {
                 $this->redirect_to_settings();
             }
 
-            if ($pricing_action === 'save_pricing_url') {
+            if (false && $pricing_action === 'save_pricing_url') {
                 $pricing_url = isset($_POST['kijs_ring_pricing_url'])
                     ? $this->validate_pricing_url(wp_unslash($_POST['kijs_ring_pricing_url']))
                     : '';
@@ -533,7 +533,7 @@ class KIJS_Admin {
                 $this->redirect_to_settings();
             }
 
-            if ($pricing_action === 'import_csv') {
+            if (false && $pricing_action === 'import_csv') {
                 $upload = $this->validate_uploaded_csv_file();
                 $store = $this->get_store_key();
                 $token = $this->ensure_remote_token();
@@ -573,7 +573,36 @@ class KIJS_Admin {
                 $this->redirect_to_settings();
             }
 
-            if ($pricing_action === 'export_csv') {
+            if ($pricing_action === 'import_v2_csv') {
+                $products = $this->validate_uploaded_csv_file('kijs_products_csv', 'products');
+                $stones = $this->validate_uploaded_csv_file('kijs_stones_csv', 'stones');
+                $store = $this->get_store_key();
+                $token = $this->ensure_remote_token();
+
+                $preview = $this->remote_post_json('/api/wordpress/pricing-v2/preview', [
+                    'store'           => $store,
+                    'token'           => $token,
+                    'productsCsvText' => $products['csvText'],
+                    'stonesCsvText'   => $stones['csvText'],
+                ]);
+
+                if (empty($preview['complete']) || empty($preview['pricingData'])) {
+                    throw new Exception(!empty($preview['message']) ? (string) $preview['message'] : 'Both V2 CSV files must pass validation.');
+                }
+
+                $this->remote_post_json('/api/wordpress/pricing-v2/save', [
+                    'store'       => $store,
+                    'token'       => $token,
+                    'pricingData' => $preview['pricingData'],
+                ]);
+
+                $message = 'Products and stones pricing imported successfully.';
+                $message .= $this->build_preview_summary_message(isset($preview['summary']) ? $preview['summary'] : []);
+                $this->set_admin_notice('success', $message);
+                $this->redirect_to_settings();
+            }
+
+            if (false && $pricing_action === 'export_csv') {
                 $store = $this->get_store_key();
                 $token = $this->ensure_remote_token();
                 $response = $this->remote_get('/api/wordpress/pricing/export', [
@@ -607,12 +636,6 @@ class KIJS_Admin {
         $page_status = $this->get_page_status_label($page);
         $store_key = $this->get_store_key();
         $saved_token = $this->get_saved_token();
-        $pricing_url = trim((string) get_option('kijs_ring_pricing_url', ''));
-        $sample_csv_url = wp_nonce_url(
-            admin_url('admin-post.php?action=kijs_download_sample_csv'),
-            'kijs_download_sample_csv',
-            'kijs_sample_csv_nonce'
-        );
         $notice = $this->consume_admin_notice();
         ?>
 
@@ -717,38 +740,22 @@ class KIJS_Admin {
                     </tr>
 
                     <tr>
-                        <th>Pricing CSV URL</th>
+                        <th>Pricing Import</th>
                         <td>
-                            <input type="url"
-                                   name="kijs_ring_pricing_url"
-                                   value="<?php echo esc_attr($pricing_url); ?>"
-                                   class="regular-text"
-                                   placeholder="https://docs.google.com/... or https://example.com/ring-pricing.csv">
-                            <p class="description">Paste a direct CSV or Google Sheet export URL. It will be validated before saving.</p>
-                        </td>
-                    </tr>
+                            <p><strong>Products CSV</strong></p>
+                            <input type="file" name="kijs_products_csv" accept=".csv,text/csv">
+                            <p class="description">Upload the product pricing CSV for this store.</p>
 
-                    <tr>
-                        <th>Import CSV</th>
-                        <td>
-                            <input type="file" name="kijs_pricing_csv" accept=".csv,text/csv">
-                            <p class="description">Upload a CSV file to preview and save pricing directly for this WordPress store. CSV only, up to 2 MB.</p>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Sample CSV</th>
-                        <td>
-                            <a href="<?php echo esc_url($sample_csv_url); ?>" target="_blank" rel="noreferrer">Download sample CSV</a>
+                            <p><strong>Stones CSV</strong></p>
+                            <input type="file" name="kijs_stones_csv" accept=".csv,text/csv">
+                            <p class="description">Upload the stone pricing CSV for this store. Both files are validated before anything is saved.</p>
                         </td>
                     </tr>
                 </table>
 
                 <p class="submit">
-                    <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="connect">Connect Pricing</button>
-                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="save_pricing_url">Save Pricing URL</button>
-                    <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="import_csv">Import CSV</button>
-                    <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="export_csv">Export Current CSV</button>
+                    <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="connect">Connect Store</button>
+                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_csv">Import Products + Stones</button>
                 </p>
             </form>
         </div>
