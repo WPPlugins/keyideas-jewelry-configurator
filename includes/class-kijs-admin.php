@@ -839,7 +839,6 @@ class KIJS_Admin {
 
                 <p class="submit">
                     <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="connect">Connect Store</button>
-                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_csv">Import both</button>
                 </p>
             </form>
         </div>
