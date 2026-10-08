@@ -577,7 +577,10 @@ class KIJS_Admin {
                 $this->redirect_to_settings();
             }
 
-            if ($pricing_action === 'import_v2_csv') {
+            if ($pricing_action === 'import_v2_csv' || $pricing_action === 'import_v2_products' || $pricing_action === 'import_v2_stones') {
+                $import_type = $pricing_action === 'import_v2_products'
+                    ? 'products'
+                    : ($pricing_action === 'import_v2_stones' ? 'stones' : 'both');
                 $products_url_input = isset($_POST['kijs_products_csv_url'])
                     ? trim((string) wp_unslash($_POST['kijs_products_csv_url']))
                     : '';
@@ -590,6 +593,11 @@ class KIJS_Admin {
                 $stones_url = $stones_url_input !== ''
                     ? $this->validate_pricing_url($stones_url_input)
                     : '';
+                if ($import_type === 'products') {
+                    $stones_url = '';
+                } elseif ($import_type === 'stones') {
+                    $products_url = '';
+                }
                 $products = $this->has_uploaded_csv_file('kijs_products_csv')
                     ? $this->validate_uploaded_csv_file('kijs_products_csv', 'products')
                     : null;
@@ -597,11 +605,17 @@ class KIJS_Admin {
                     ? $this->validate_uploaded_csv_file('kijs_stones_csv', 'stones')
                     : null;
 
-                if (!$products && $products_url === '') {
+                if ($import_type === 'products') {
+                    $stones = null;
+                } elseif ($import_type === 'stones') {
+                    $products = null;
+                }
+
+                if ($import_type !== 'stones' && !$products && $products_url === '') {
                     throw new Exception('Provide a products CSV URL or upload the products CSV file.');
                 }
 
-                if (!$stones && $stones_url === '') {
+                if ($import_type !== 'products' && !$stones && $stones_url === '') {
                     throw new Exception('Provide a stones CSV URL or upload the stones CSV file.');
                 }
 
@@ -807,32 +821,25 @@ class KIJS_Admin {
                         <th>Pricing Import</th>
                         <td>
                             <p><strong>Products CSV</strong></p>
-                            <p>
-                                <a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=products'); ?>">Download sample</a>
-                                <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="export_v2_products">Export current products</button>
-                            </p>
+                            <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=products'); ?>">Download sample</a></p>
                             <label for="kijs_products_csv_url"><strong>Products CSV URL</strong></label>
                             <input type="url" id="kijs_products_csv_url" name="kijs_products_csv_url" class="regular-text" value="<?php echo esc_attr($saved_products_url); ?>" placeholder="https://example.com/products-pricing.csv">
-                            <p class="description">Use a public CSV URL or upload a file below.</p>
-                            <input type="file" name="kijs_products_csv" accept=".csv,text/csv">
+                            <p class="description">The URL is checked against the Products CSV format before saving.</p>
+                            <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_products">Import products</button>
 
                             <p><strong>Stones CSV</strong></p>
-                            <p>
-                                <a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=stones'); ?>">Download sample</a>
-                                <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="export_v2_stones">Export current stones</button>
-                            </p>
+                            <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=stones'); ?>">Download sample</a></p>
                             <label for="kijs_stones_csv_url"><strong>Stones CSV URL</strong></label>
                             <input type="url" id="kijs_stones_csv_url" name="kijs_stones_csv_url" class="regular-text" value="<?php echo esc_attr($saved_stones_url); ?>" placeholder="https://example.com/stones-pricing.csv">
-                            <p class="description">Use a public CSV URL or upload a file below.</p>
-                            <input type="file" name="kijs_stones_csv" accept=".csv,text/csv">
-                            <p class="description">Both products and stones sources are validated before anything is saved. Maximum upload size: 2 MB per file.</p>
+                            <p class="description">The URL is checked against the Stones CSV format before saving.</p>
+                            <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_stones">Import stones</button>
                         </td>
                     </tr>
                 </table>
 
                 <p class="submit">
                     <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="connect">Connect Store</button>
-                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_csv">Import Products + Stones</button>
+                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_csv">Import both</button>
                 </p>
             </form>
         </div>

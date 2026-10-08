@@ -5,7 +5,7 @@ Tags: jewelry configurator, woocommerce, ring configurator, bracelet configurato
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.24
+Stable tag: 1.0.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -288,6 +288,10 @@ Jewelith includes built-in 3D ring, bracelet, and necklace models ready to use o
 **Note:** Custom product configuration involves additional charges.
 
 == Changelog ==
+
+= 1.0.25 =
+* Simplify V2 pricing settings to hosted CSV URLs with separate Products and Stones imports.
+* Validate each URL against its V2 CSV schema and preserve the other dataset when importing separately.
 
 = 1.0.24 =
 * Add V2 products and stones sample downloads, hosted CSV URL inputs, and current pricing exports to the WordPress settings page.
