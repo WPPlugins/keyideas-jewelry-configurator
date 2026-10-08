@@ -793,9 +793,21 @@ class KIJS_Admin {
             <hr>
 
             <h2>Ring Pricing</h2>
-            <p>Manage ring pricing for this WordPress store using the same backend pricing logic as the app.</p>
+            <p>Import Products and Stones pricing separately. Each CSV URL is checked against the required V2 format before it is saved.</p>
 
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" enctype="multipart/form-data">
+            <style>
+                .kijs-pricing-import-grid { display: flex; gap: 20px; max-width: 900px; margin-top: 20px; }
+                .kijs-pricing-import-card { flex: 1 1 0; min-width: 320px; padding: 22px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; box-sizing: border-box; }
+                .kijs-pricing-import-card h3 { margin: 0 0 8px; font-size: 16px; }
+                .kijs-pricing-import-card p { margin: 0 0 14px; }
+                .kijs-pricing-import-card .kijs-pricing-step { color: #50575e; font-size: 13px; }
+                .kijs-pricing-import-card label { display: block; margin: 18px 0 6px; font-weight: 600; }
+                .kijs-pricing-import-card input[type="url"] { width: 100%; }
+                .kijs-pricing-import-card .description { margin-top: 7px; margin-bottom: 16px; }
+                @media (max-width: 782px) { .kijs-pricing-import-grid { display: block; } .kijs-pricing-import-card { margin-bottom: 16px; } }
+            </style>
+
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="kijs_pricing_action">
                 <?php wp_nonce_field('kijs_pricing_action', 'kijs_pricing_nonce'); ?>
 
@@ -820,19 +832,27 @@ class KIJS_Admin {
                     <tr>
                         <th>Pricing Import</th>
                         <td>
-                            <p><strong>Products CSV</strong></p>
-                            <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=products'); ?>">Download sample</a></p>
-                            <label for="kijs_products_csv_url"><strong>Products CSV URL</strong></label>
-                            <input type="url" id="kijs_products_csv_url" name="kijs_products_csv_url" class="regular-text" value="<?php echo esc_attr($saved_products_url); ?>" placeholder="https://example.com/products-pricing.csv">
-                            <p class="description">The URL is checked against the Products CSV format before saving.</p>
-                            <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_products">Import products</button>
+                            <div class="kijs-pricing-import-grid">
+                                <section class="kijs-pricing-import-card" aria-labelledby="kijs-products-pricing-title">
+                                    <h3 id="kijs-products-pricing-title">Products pricing</h3>
+                                    <p class="kijs-pricing-step">1. Download the sample. 2. Host your completed CSV. 3. Paste its public URL.</p>
+                                    <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=products'); ?>">Download sample CSV</a></p>
+                                    <label for="kijs_products_csv_url">Products CSV URL</label>
+                                    <input type="url" id="kijs_products_csv_url" name="kijs_products_csv_url" value="<?php echo esc_attr($saved_products_url); ?>" placeholder="https://example.com/products.csv">
+                                    <p class="description">The URL and Products CSV columns are validated before import.</p>
+                                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_products">Import products</button>
+                                </section>
 
-                            <p><strong>Stones CSV</strong></p>
-                            <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=stones'); ?>">Download sample</a></p>
-                            <label for="kijs_stones_csv_url"><strong>Stones CSV URL</strong></label>
-                            <input type="url" id="kijs_stones_csv_url" name="kijs_stones_csv_url" class="regular-text" value="<?php echo esc_attr($saved_stones_url); ?>" placeholder="https://example.com/stones-pricing.csv">
-                            <p class="description">The URL is checked against the Stones CSV format before saving.</p>
-                            <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_stones">Import stones</button>
+                                <section class="kijs-pricing-import-card" aria-labelledby="kijs-stones-pricing-title">
+                                    <h3 id="kijs-stones-pricing-title">Stones pricing</h3>
+                                    <p class="kijs-pricing-step">1. Download the sample. 2. Host your completed CSV. 3. Paste its public URL.</p>
+                                    <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=stones'); ?>">Download sample CSV</a></p>
+                                    <label for="kijs_stones_csv_url">Stones CSV URL</label>
+                                    <input type="url" id="kijs_stones_csv_url" name="kijs_stones_csv_url" value="<?php echo esc_attr($saved_stones_url); ?>" placeholder="https://example.com/stones.csv">
+                                    <p class="description">The URL and Stones CSV columns are validated before import.</p>
+                                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_stones">Import stones</button>
+                                </section>
+                            </div>
                         </td>
                     </tr>
                 </table>

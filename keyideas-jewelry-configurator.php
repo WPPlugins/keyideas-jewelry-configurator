@@ -3,7 +3,7 @@
 * Plugin Name: Keyideas Jewelry Configurator
 * Author URI: https://www.keyideasinfotech.com/
 * Description: 3D jewelry configurator for WordPress and WooCommerce with ring and bracelet customization.
-* Version: 1.0.26
+* Version: 1.0.27
 * Author:      Keyideas
 * License: GPL v2 or later
 * License URI: https://www.gnu.org/licenses/gpl-2.0.html
