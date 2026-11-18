@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 class KIJS_Admin {
 
+    const MENU_SLUG = 'kijs-overview';
     const DEFAULT_API_BASE_URL = 'https://jewelry-configurator-app-44j3g.kinsta.app';
     const DEFAULT_PAGE_SLUG = 'ring-customizer';
     const DEFAULT_PAGE_TITLE = 'Ring Customizer';
@@ -40,20 +41,1142 @@ class KIJS_Admin {
 
     public function __construct() {
         add_action('admin_menu', [$this, 'menu']);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
         add_action('admin_init', [$this, 'settings']);
+        add_action('admin_init', [$this, 'maybe_switch_api_base'], 5);
         add_action('admin_post_kijs_pricing_action', [$this, 'handle_pricing_action']);
         add_action('admin_post_kijs_download_sample_csv', [$this, 'download_sample_csv']);
+        add_action('wp_ajax_kijs_fp_load', [$this, 'ajax_fp_load']);
+        add_action('wp_ajax_kijs_fp_save', [$this, 'ajax_fp_save']);
+        add_action('wp_ajax_kijs_ap_load', [$this, 'ajax_ap_load']);
+        add_action('wp_ajax_kijs_ap_save', [$this, 'ajax_ap_save']);
+        add_action('wp_ajax_kijs_ap_language', [$this, 'ajax_ap_language']);
+        add_action('wp_ajax_kijs_ap_upload', [$this, 'ajax_ap_upload']);
+        add_action('wp_ajax_kijs_ap_fonts', [$this, 'ajax_ap_fonts']);
+        add_action('wp_ajax_kijs_ap_sync', [$this, 'ajax_ap_sync']);
+        add_action('wp_ajax_kijs_ap_viewer', [$this, 'ajax_ap_viewer']);
+        add_action('wp_ajax_kijs_ap_step_done', [$this, 'ajax_ap_step_done']);
+    }
+
+    /**
+     * Menu icon: a faceted gem with a 360° orbit arrow, as a base64 SVG data URI.
+     * WordPress recolors the fill to match the admin color scheme.
+     */
+    private function menu_icon() {
+        $svg = file_get_contents(KIJS_PATH . 'assets/kijs-menu-icon.svg'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        if (false === $svg) {
+            return 'dashicons-admin-customizer';
+        }
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+    }
+
+    /**
+     * Dashboard pages, in menu order: key => [label, admin page slug].
+     * The first page is the top-level menu. Settings keeps its original kijs-settings slug.
+     */
+    public static function pages() {
+        return [
+            'overview'         => ['label' => __('App Overview', 'keyideas-jewelry-configurator'), 'slug' => self::MENU_SLUG],
+            'plan'             => ['label' => __('Plan', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-plan'],
+            'settings'         => ['label' => __('Settings', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-settings'],
+            'appearance'       => ['label' => __('Appearance', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-appearance'],
+            'premium-features' => ['label' => __('Premium Features', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-premium-features'],
+            'contact-us'       => ['label' => __('Contact Us', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-contact-us'],
+        ];
     }
 
     public function menu() {
         add_menu_page(
-            'Jewelry Configurator',
-            'Jewelry Configurator',
+            'Keyideas Jewelry Configurator',
+            'Keyideas Jewelry Configurator',
             'manage_options',
-            'kijs-settings',
-            [$this, 'page'],
-            'dashicons-admin-customizer'
+            self::MENU_SLUG,
+            $this->page_callback('overview'),
+            $this->menu_icon(),
+            '2.1' // Right after Dashboard (position 2), above the first separator (4).
         );
+
+        foreach (self::pages() as $key => $item) {
+            add_submenu_page(
+                self::MENU_SLUG,
+                $item['label'],
+                $item['label'],
+                'manage_options',
+                $item['slug'],
+                // The first submenu shares the top-level slug, whose page is already hooked by add_menu_page().
+                $item['slug'] === self::MENU_SLUG ? '' : $this->page_callback($key)
+            );
+        }
+    }
+
+    /**
+     * Render callback of a dashboard page. Pages without content yet use the placeholder.
+     */
+    private function page_callback($key) {
+        $callbacks = [
+            'overview'         => [$this, 'render_overview_page'],
+            'plan'             => [$this, 'render_plan_page'],
+            'premium-features' => [$this, 'render_premium_page'],
+            'appearance'       => [$this, 'render_appearance_page'],
+            'settings'         => [$this, 'page'],
+            'contact-us'       => [$this, 'render_contact_page'],
+        ];
+        $callback = isset($callbacks[$key]) ? $callbacks[$key] : [$this, 'render_placeholder_page'];
+
+        // Every page starts with the plugin header, printed before the page's own markup.
+        return function () use ($callback) {
+            $this->render_plugin_header();
+            call_user_func($callback);
+        };
+    }
+
+    /**
+     * Plugin header shown on top of every dashboard page: icon, name, version, short description
+     * and the pricing service connection status.
+     */
+    public function render_plugin_header() {
+        if (!function_exists('get_plugin_data')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+
+        $plugin_info = get_plugin_data(KIJS_HOME_FILE, false, true);
+        $is_connected = $this->get_saved_token() !== '';
+        ?>
+        <header class="kijs-plugin-header">
+            <span class="kijs-plugin-header-icon"><img src="<?php echo esc_url(KIJS_URL . 'assets/kijs-header-icon.svg'); ?>" alt=""></span>
+            <div class="kijs-plugin-header-text">
+                <h2 class="kijs-plugin-header-title">
+                    <?php echo esc_html($plugin_info['Name']); ?>
+                    <?php /* translators: %s: plugin version number */ ?>
+                    <span class="kijs-plugin-header-version"><?php echo esc_html(sprintf(__('Version %s', 'keyideas-jewelry-configurator'), $plugin_info['Version'])); ?></span>
+                </h2>
+                <p><?php esc_html_e('Let shoppers design their own rings, bracelets, and necklaces in a real-time 3D preview, then add the configured piece to the WooCommerce cart.', 'keyideas-jewelry-configurator'); ?></p>
+            </div>
+            <span class="kijs-plugin-header-status <?php echo $is_connected ? 'is-active' : ''; ?>">
+                <?php echo $is_connected ? esc_html__('Connected', 'keyideas-jewelry-configurator') : esc_html__('Not connected', 'keyideas-jewelry-configurator'); ?>
+            </span>
+        </header>
+        <?php
+    }
+
+    /**
+     * Key of the dashboard page shown in the current admin request, or '' on other screens.
+     */
+    public static function current_page() {
+        $slug = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+        foreach (self::pages() as $key => $item) {
+            if ($item['slug'] === $slug) {
+                return $key;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Styles and scripts of the dashboard pages.
+     *
+     * Every page gets the plugin styles (kijs-admin.css, scoped to .kijs-admin). App Overview, Plan,
+     * Settings, Premium Features and Contact Us also get the icon font; Overview, Plan and Settings get
+     * their page script; Contact Us gets the forms service loader.
+     */
+    public function enqueue_assets() {
+        $current_page = self::current_page();
+        if ($current_page === '') {
+            return;
+        }
+
+        wp_enqueue_style('kijs-admin-font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], null); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts URL must not get a ?ver= suffix
+        wp_enqueue_style('kijs-admin', KIJS_URL . 'assets/kijs-admin.css', ['kijs-admin-font'], KIJS_VERSION);
+
+        if (!in_array($current_page, ['overview', 'plan', 'settings', 'appearance', 'premium-features', 'contact-us'], true)) {
+            return;
+        }
+
+        wp_enqueue_style('kijs-remixicon', KIJS_URL . 'assets/libs/remixicon.min.css', [], '4.3.0');
+
+        // Toast messages (saved / error notices) on every dashboard page; loaded before the page scripts.
+        wp_enqueue_script('kijs-toast', KIJS_URL . 'assets/kijs-toast.js', [], KIJS_VERSION, true);
+        wp_localize_script('kijs-toast', 'kijsToastI18n', [
+            'success' => __('Success', 'keyideas-jewelry-configurator'),
+            'error'   => __('Error', 'keyideas-jewelry-configurator'),
+            'warning' => __('Warning', 'keyideas-jewelry-configurator'),
+            'info'    => __('Info', 'keyideas-jewelry-configurator'),
+            'dismiss' => __('Dismiss', 'keyideas-jewelry-configurator'),
+        ]);
+
+        if ($current_page === 'overview') {
+            wp_enqueue_script('kijs-overview', KIJS_URL . 'assets/kijs-overview.js', [], KIJS_VERSION, true);
+            wp_enqueue_script('kijs-filter-pricing', KIJS_URL . 'assets/kijs-filter-pricing.js', [], KIJS_VERSION, true);
+            wp_localize_script('kijs-filter-pricing', 'kijsFilterPricing', [
+                'ajaxUrl'  => admin_url('admin-ajax.php'),
+                'nonce'    => wp_create_nonce('kijs_fp'),
+                'iconBase' => KIJS_URL . 'assets/images/catalog/',
+                'meta'     => KIJS_Filter_Pricing::meta(),
+                'i18n'     => [
+                    'loading'     => __('Loading your catalog…', 'keyideas-jewelry-configurator'),
+                    'loadFailed'  => __('The catalog could not be loaded.', 'keyideas-jewelry-configurator'),
+                    'retry'       => __('Retry', 'keyideas-jewelry-configurator'),
+                    'selected'    => __('%d selected', 'keyideas-jewelry-configurator'),
+                    'saving'      => __('Saving…', 'keyideas-jewelry-configurator'),
+                    'saveContinue' => __('Save & Continue', 'keyideas-jewelry-configurator'),
+                    'continue'    => __('Continue', 'keyideas-jewelry-configurator'),
+                    'savedBanner' => __('Configurator pricing saved successfully (Ring).', 'keyideas-jewelry-configurator'),
+                    'keepOneType' => __('Keep at least one ring type.', 'keyideas-jewelry-configurator'),
+                    'ringTypes'   => __('Ring Types', 'keyideas-jewelry-configurator'),
+                    'engagement'  => __('Engagement rings', 'keyideas-jewelry-configurator'),
+                    'wedding'     => __('Wedding bands', 'keyideas-jewelry-configurator'),
+                    'jewelryFailed' => __('The jewelry catalog could not be loaded.', 'keyideas-jewelry-configurator'),
+                    // Jewelry groups by the CSV's product_type, named as in the Pro app; other types show their own name.
+                    'jewelryGroups' => [
+                        'chain'          => [__('Chains', 'keyideas-jewelry-configurator'), __('chains', 'keyideas-jewelry-configurator')],
+                        'metal'          => [__('Metals', 'keyideas-jewelry-configurator'), __('metals', 'keyideas-jewelry-configurator')],
+                        'chain_length'   => [__('Chain Lengths', 'keyideas-jewelry-configurator'), __('chain lengths', 'keyideas-jewelry-configurator')],
+                        'birthstone'     => [__('Birthstones', 'keyideas-jewelry-configurator'), __('birthstones', 'keyideas-jewelry-configurator')],
+                        'charm'          => [__('Charms', 'keyideas-jewelry-configurator'), __('charms', 'keyideas-jewelry-configurator')],
+                        'initial'        => [__('Initials', 'keyideas-jewelry-configurator'), __('initials', 'keyideas-jewelry-configurator')],
+                        'name_pendant'   => [__('Name Pendants', 'keyideas-jewelry-configurator'), __('name pendants', 'keyideas-jewelry-configurator')],
+                        'font'           => [__('Fonts', 'keyideas-jewelry-configurator'), __('fonts', 'keyideas-jewelry-configurator')],
+                        'charm2d'        => [__('2D Charms', 'keyideas-jewelry-configurator'), __('2d charms', 'keyideas-jewelry-configurator')],
+                        'charm3d'        => [__('3D Charms', 'keyideas-jewelry-configurator'), __('3d charms', 'keyideas-jewelry-configurator')],
+                        'pendant_charm'  => [__('Pendant Charms', 'keyideas-jewelry-configurator'), __('pendant charms', 'keyideas-jewelry-configurator')],
+                        'bracelet_size'  => [__('Bracelet Sizes', 'keyideas-jewelry-configurator'), __('bracelet sizes', 'keyideas-jewelry-configurator')],
+                        'string_length'  => [__('String Lengths', 'keyideas-jewelry-configurator'), __('string lengths', 'keyideas-jewelry-configurator')],
+                        'style'          => [__('Styles', 'keyideas-jewelry-configurator'), __('styles', 'keyideas-jewelry-configurator')],
+                        'bead'           => [__('Beads', 'keyideas-jewelry-configurator'), __('beads', 'keyideas-jewelry-configurator')],
+                        'bead_size'      => [__('Bead Sizes', 'keyideas-jewelry-configurator'), __('bead sizes', 'keyideas-jewelry-configurator')],
+                        'spacer'         => [__('Spacers', 'keyideas-jewelry-configurator'), __('spacers', 'keyideas-jewelry-configurator')],
+                        'metalic_spacer' => [__('Metallic Spacers', 'keyideas-jewelry-configurator'), __('metallic spacers', 'keyideas-jewelry-configurator')],
+                        'thread_color'   => [__('Thread Colors', 'keyideas-jewelry-configurator'), __('thread colors', 'keyideas-jewelry-configurator')],
+                    ],
+                    'catalogs'    => [
+                        'necklace' => __('Necklace', 'keyideas-jewelry-configurator'),
+                        'bracelet' => __('Bracelet', 'keyideas-jewelry-configurator'),
+                        'beaded'   => __('Beaded', 'keyideas-jewelry-configurator'),
+                    ],
+                    // Pricing URL card of each jewelry catalog, as in the Pro app
+                    'catalogUrl'  => [
+                        'necklace' => __('Necklace pricing URL', 'keyideas-jewelry-configurator'),
+                        'bracelet' => __('Bracelet pricing URL', 'keyideas-jewelry-configurator'),
+                        'beaded'   => __('Bead bracelet pricing URL', 'keyideas-jewelry-configurator'),
+                    ],
+                    'saved'       => __('Saved', 'keyideas-jewelry-configurator'),
+                    'unsaved'     => __('Unsaved changes', 'keyideas-jewelry-configurator'),
+                    'saveFailed'  => __('Could not save:', 'keyideas-jewelry-configurator'),
+                    'discard'     => __('Discard', 'keyideas-jewelry-configurator'),
+                    'save'        => __('Save', 'keyideas-jewelry-configurator'),
+                    'showAll'     => __('Show all %1$d %2$s', 'keyideas-jewelry-configurator'),
+                    'showFewer'   => __('Show fewer %s', 'keyideas-jewelry-configurator'),
+                    'shoppersSee' => __('Shoppers see %s', 'keyideas-jewelry-configurator'),
+                    /* translators: 1: price shoppers pay for the 18 inch chain, 2: its extra over the 16 inch chain. */
+                    'lengthHint'  => __('Shoppers see %1$s (16 inch + %2$s)', 'keyideas-jewelry-configurator'),
+                    'lengthAlways' => __('The storefront always offers both chain lengths.', 'keyideas-jewelry-configurator'),
+                    'offer'       => __('Offer %s', 'keyideas-jewelry-configurator'),
+                    'priceOf'     => __('%s price', 'keyideas-jewelry-configurator'),
+                    'priceLocked' => __('Prices follow 1, 2, 3 in order in every section.', 'keyideas-jewelry-configurator'),
+                    'show'        => __('Show %s', 'keyideas-jewelry-configurator'),
+                    'dragHint'    => __('Drag to reorder', 'keyideas-jewelry-configurator'),
+                    'noMatch'     => __('No options match your search.', 'keyideas-jewelry-configurator'),
+                    'start'       => __('Start', 'keyideas-jewelry-configurator'),
+                    'end'         => __('End', 'keyideas-jewelry-configurator'),
+                    'gap'         => __('Gap', 'keyideas-jewelry-configurator'),
+                    'rangeHelp'   => __('Lab carat sizes run from Start to End in steps of Gap.', 'keyideas-jewelry-configurator'),
+                    'sourceSample' => __('Showing the default catalog. Save to make it your store’s pricing.', 'keyideas-jewelry-configurator'),
+                    'sourceStore'  => __('Showing the pricing imported for your store.', 'keyideas-jewelry-configurator'),
+                    'sourceSaved'  => __('Showing the filters and prices you saved.', 'keyideas-jewelry-configurator'),
+                    'groups'      => [
+                        'head'       => [__('Head Styles', 'keyideas-jewelry-configurator'), __('head styles', 'keyideas-jewelry-configurator')],
+                        'shank'      => [__('Shank Styles', 'keyideas-jewelry-configurator'), __('shank styles', 'keyideas-jewelry-configurator')],
+                        'metal'      => [__('Metals', 'keyideas-jewelry-configurator'), __('metals', 'keyideas-jewelry-configurator')],
+                        'labCarat'   => [__('Lab Carat', 'keyideas-jewelry-configurator'), __('lab carats', 'keyideas-jewelry-configurator')],
+                        'natCarat'   => [__('Natural Carat', 'keyideas-jewelry-configurator'), __('natural carats', 'keyideas-jewelry-configurator')],
+                        'quality'    => [__('Quality Pricing', 'keyideas-jewelry-configurator'), __('quality grades', 'keyideas-jewelry-configurator')],
+                        'shape'      => [__('Stone Shapes', 'keyideas-jewelry-configurator'), __('stone shapes', 'keyideas-jewelry-configurator')],
+                        'band'       => [__('Bands', 'keyideas-jewelry-configurator'), __('bands', 'keyideas-jewelry-configurator')],
+                        'bandWidth'  => [__('Band Widths', 'keyideas-jewelry-configurator'), __('band widths', 'keyideas-jewelry-configurator')],
+                        'colored'    => [__('Colored Diamonds', 'keyideas-jewelry-configurator'), __('colored diamonds', 'keyideas-jewelry-configurator')],
+                        'gemstone'   => [__('Gemstones', 'keyideas-jewelry-configurator'), __('gemstones', 'keyideas-jewelry-configurator')],
+                        'sidestone'  => [__('Side Stones', 'keyideas-jewelry-configurator'), __('side stones', 'keyideas-jewelry-configurator')],
+                    ],
+                ],
+            ]);
+
+            // Appearance step: same settings as the Appearance page, with a live preview (kijs-overview-appearance.js).
+            $config_page = $this->get_configurator_page();
+            wp_enqueue_script('kijs-overview-appearance', KIJS_URL . 'assets/kijs-overview-appearance.js', [], KIJS_VERSION, true);
+            wp_localize_script('kijs-overview-appearance', 'kijsOverviewAppearance', [
+                'ajaxUrl'       => admin_url('admin-ajax.php'),
+                'nonce'         => wp_create_nonce('kijs_ap'),
+                'stringsUrl'    => KIJS_URL . 'assets/data/storefront-strings.json',
+                'imageBase'     => KIJS_URL . 'assets/images/preview/',
+                'flagBase'      => KIJS_URL . 'assets/images/flags/',
+                'appearanceUrl' => admin_url('admin.php?page=kijs-appearance'),
+                'languages'     => KIJS_Appearance::languages(),
+                'regions'       => KIJS_Appearance::regions(),
+                'presets'       => KIJS_Appearance::presets(),
+                'weights'       => KIJS_Appearance::weights(),
+                'underlines'    => KIJS_Appearance::underline_styles(),
+                'systemFonts'   => KIJS_Appearance::system_fonts(),
+                'fields'        => KIJS_Appearance::typography_fields(),
+                'viewer'        => KIJS_Appearance::viewer_buttons(),
+                'maxCsv'        => KIJS_Appearance::MAX_CSV,
+                'previewUrl'    => $config_page ? get_permalink($config_page->ID) : '',
+                'i18n'          => [
+                    'loading'       => __('Loading your appearance settings…', 'keyideas-jewelry-configurator'),
+                    'loadFailed'    => __('The appearance settings could not be loaded.', 'keyideas-jewelry-configurator'),
+                    'retry'         => __('Retry', 'keyideas-jewelry-configurator'),
+                    'saveFailed'    => __('Could not save:', 'keyideas-jewelry-configurator'),
+                    'applied'       => __('%s applied to your configurator.', 'keyideas-jewelry-configurator'),
+                    'customTheme'   => __('Custom theme', 'keyideas-jewelry-configurator'),
+                    'custom'        => __('Custom', 'keyideas-jewelry-configurator'),
+                    'applying'      => __('Applying…', 'keyideas-jewelry-configurator'),
+                    'saving'        => __('Saving…', 'keyideas-jewelry-configurator'),
+                    'matching'      => __('Matching…', 'keyideas-jewelry-configurator'),
+                    'colorsMatched' => __('Colors matched from your live theme. Apply theme to save them.', 'keyideas-jewelry-configurator'),
+                    'typeMatched'   => __('Typography matched from your live theme. Save typography to keep them.', 'keyideas-jewelry-configurator'),
+                    'noThemeColors' => __('Your theme (%s) has no color palette to match.', 'keyideas-jewelry-configurator'),
+                    'noThemeFonts'  => __('Your theme (%s) has no fonts to match.', 'keyideas-jewelry-configurator'),
+                    'typeSaved'     => __('Typography saved.', 'keyideas-jewelry-configurator'),
+                    'badColor'      => __('Use a hex color such as #262626.', 'keyideas-jewelry-configurator'),
+                    'default'       => __('Default', 'keyideas-jewelry-configurator'),
+                    'setDefault'    => __('Set default', 'keyideas-jewelry-configurator'),
+                    'download'      => __('Download %s', 'keyideas-jewelry-configurator'),
+                    'uploadCsv'     => __('Upload CSV', 'keyideas-jewelry-configurator'),
+                    'uploaded'      => __('Uploaded', 'keyideas-jewelry-configurator'),
+                    'uploadSaved'   => __('Translations uploaded for %s.', 'keyideas-jewelry-configurator'),
+                    'csvTooBig'     => __('Upload a CSV up to 2MB.', 'keyideas-jewelry-configurator'),
+                    'csvEmpty'      => __('The CSV is empty. Download the template and try again.', 'keyideas-jewelry-configurator'),
+                    'csvColumns'    => __('Use the columns String Key, English Text, and %s.', 'keyideas-jewelry-configurator'),
+                    'csvDuplicate'  => __('Duplicate string keys: %s.', 'keyideas-jewelry-configurator'),
+                    'csvEmptyRow'   => __('Translation cannot be empty for: %s.', 'keyideas-jewelry-configurator'),
+                    'csvTooLong'    => __('Translation is too long for: %s.', 'keyideas-jewelry-configurator'),
+                    'csvMissing'    => __('Missing string keys: %s.', 'keyideas-jewelry-configurator'),
+                    'andMore'       => __('%1$s and %2$d more', 'keyideas-jewelry-configurator'),
+                    'edit'          => __('Edit', 'keyideas-jewelry-configurator'),
+                    'done'          => __('Done', 'keyideas-jewelry-configurator'),
+                    'sizesSaved'    => __('Ring sizes saved.', 'keyideas-jewelry-configurator'),
+                    'enable'        => __('Enable %s', 'keyideas-jewelry-configurator'),
+                    'disable'       => __('Disable %s', 'keyideas-jewelry-configurator'),
+                ],
+            ]);
+            return;
+        }
+
+        if ($current_page === 'plan') {
+            wp_enqueue_script('kijs-plan', KIJS_URL . 'assets/kijs-plan.js', [], KIJS_VERSION, true);
+            return;
+        }
+
+        if ($current_page === 'settings') {
+            wp_enqueue_script('kijs-settings', KIJS_URL . 'assets/kijs-settings.js', [], KIJS_VERSION, true);
+            return;
+        }
+
+        if ($current_page === 'appearance') {
+            $page = $this->get_configurator_page();
+            wp_enqueue_script('kijs-appearance', KIJS_URL . 'assets/kijs-appearance.js', [], KIJS_VERSION, true);
+            wp_localize_script('kijs-appearance', 'kijsAppearance', [
+                'ajaxUrl'     => admin_url('admin-ajax.php'),
+                'nonce'       => wp_create_nonce('kijs_ap'),
+                'stringsUrl'  => KIJS_URL . 'assets/data/storefront-strings.json',
+                'previewUrl'  => $page ? get_permalink($page->ID) : '',
+                'languages'   => KIJS_Appearance::languages(),
+                'regions'     => KIJS_Appearance::regions(),
+                'presets'     => KIJS_Appearance::presets(),
+                'weights'     => KIJS_Appearance::weights(),
+                'underlines'  => KIJS_Appearance::underline_styles(),
+                'systemFonts' => KIJS_Appearance::system_fonts(),
+                'defaults'    => KIJS_Appearance::defaults(),
+                'fields'      => KIJS_Appearance::typography_fields(),
+                'maxCsv'      => KIJS_Appearance::MAX_CSV,
+                'i18n'        => [
+                    'loading'      => __('Loading your appearance settings…', 'keyideas-jewelry-configurator'),
+                    'loadFailed'   => __('The appearance settings could not be loaded.', 'keyideas-jewelry-configurator'),
+                    'retry'        => __('Retry', 'keyideas-jewelry-configurator'),
+                    'unsaved'      => __('Unsaved changes', 'keyideas-jewelry-configurator'),
+                    'saving'       => __('Saving…', 'keyideas-jewelry-configurator'),
+                    'saved'        => __('Appearance saved. Your storefront uses it now.', 'keyideas-jewelry-configurator'),
+                    'saveFailed'   => __('Could not save:', 'keyideas-jewelry-configurator'),
+                    'default'      => __('Default', 'keyideas-jewelry-configurator'),
+                    'setDefault'   => __('Set default', 'keyideas-jewelry-configurator'),
+                    'download'     => __('Download %s', 'keyideas-jewelry-configurator'),
+                    'upload'       => __('Upload', 'keyideas-jewelry-configurator'),
+                    'uploaded'     => __('Uploaded', 'keyideas-jewelry-configurator'),
+                    'languageSaved' => __('Language saved.', 'keyideas-jewelry-configurator'),
+                    /* translators: %s: language name, e.g. English (US) */
+                    'defaultLocked' => __('%s is the default language, so it stays on. Set another language as default first to remove it.', 'keyideas-jewelry-configurator'),
+                    'uploadSaved'  => __('Translations uploaded for %s.', 'keyideas-jewelry-configurator'),
+                    'csvTooBig'    => __('Upload a CSV up to 2MB.', 'keyideas-jewelry-configurator'),
+                    'csvEmpty'     => __('The CSV is empty. Download the template and try again.', 'keyideas-jewelry-configurator'),
+                    'csvColumns'   => __('Use the columns String Key, English Text, and %s.', 'keyideas-jewelry-configurator'),
+                    'csvDuplicate' => __('Duplicate string keys: %s.', 'keyideas-jewelry-configurator'),
+                    'csvEmptyRow'  => __('Translation cannot be empty for: %s.', 'keyideas-jewelry-configurator'),
+                    'csvTooLong'   => __('Translation is too long for: %s.', 'keyideas-jewelry-configurator'),
+                    'csvMissing'   => __('Missing string keys: %s.', 'keyideas-jewelry-configurator'),
+                    'andMore'      => __('%1$s and %2$d more', 'keyideas-jewelry-configurator'),
+                    'edit'         => __('Edit', 'keyideas-jewelry-configurator'),
+                    'done'         => __('Done', 'keyideas-jewelry-configurator'),
+                    'synced'       => __('Synced from your theme (%s).', 'keyideas-jewelry-configurator'),
+                    'syncNone'     => __('Your theme has no colors or fonts to sync.', 'keyideas-jewelry-configurator'),
+                    'selectedPreset' => __('Custom', 'keyideas-jewelry-configurator'),
+                ],
+            ]);
+            return;
+        }
+
+        if ($current_page === 'premium-features') {
+            wp_enqueue_script('kijs-premium', KIJS_URL . 'assets/kijs-premium.js', [], KIJS_VERSION, true);
+            return;
+        }
+
+        // Contact Us form, rendered by the Keyideas forms service as a <central-form> element.
+        if (function_exists('wp_enqueue_script_module')) {
+            wp_enqueue_script_module('kijs-central-form', KIJS_FORMS_LOADER_URL, [], null);
+        } else {
+            // WordPress before 6.5 has no script modules API.
+            add_action('admin_print_footer_scripts', function () {
+                printf('<script type="module" src="%s"></script>', esc_url(KIJS_FORMS_LOADER_URL)); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
+            });
+        }
+    }
+
+    /**
+     * Filter & Pricing catalog for the App Overview grid: the copy last saved from the grid, else the
+     * store's imported V2 pricing, else the sample V2 CSVs of the pricing service.
+     *
+     * @return array ['source' => saved|store|sample, 'products' => [header, rows], 'stones' => [header, rows]]
+     * @throws Exception When the pricing service cannot be reached.
+     */
+    private function fp_catalog() {
+        $saved = get_option(KIJS_Filter_Pricing::OPTION);
+        if (is_array($saved) && !empty($saved['products']['rows']) && !empty($saved['stones']['rows'])) {
+            return ['source' => 'saved', 'products' => $saved['products'], 'stones' => $saved['stones']];
+        }
+
+        $cached = get_transient(KIJS_Filter_Pricing::CACHE);
+        if (is_array($cached) && !empty($cached['products']['rows'])) {
+            return $cached;
+        }
+
+        $catalog = null;
+        $token = $this->get_saved_token();
+
+        if ($token !== '') {
+            try {
+                $parts = [];
+                foreach (['products', 'stones'] as $type) {
+                    $response = $this->remote_get('/api/wordpress/pricing-v2/export', [
+                        'store' => $this->get_store_key(),
+                        'token' => $token,
+                        'type'  => $type,
+                    ]);
+                    $parts[$type] = KIJS_Filter_Pricing::parse_csv($response['body']);
+                }
+                if (!empty($parts['products']['rows']) && !empty($parts['stones']['rows'])) {
+                    $catalog = ['source' => 'store'] + $parts;
+                }
+            } catch (Exception $exception) {
+                $catalog = null; // No V2 pricing imported yet: use the samples.
+            }
+        }
+
+        if (!$catalog) {
+            $parts = [];
+            foreach (['products', 'stones'] as $type) {
+                $response = $this->remote_get('/api/common-admin/settings/sample-csv-v2', ['type' => $type]);
+                $parts[$type] = KIJS_Filter_Pricing::parse_csv($response['body']);
+            }
+            $catalog = ['source' => 'sample'] + $parts;
+        }
+
+        set_transient(KIJS_Filter_Pricing::CACHE, $catalog, HOUR_IN_SECONDS);
+
+        return $catalog;
+    }
+
+    /**
+     * One jewelry catalog for the grid (necklace, bracelet or beaded): the copy saved from the grid, else
+     * the catalog's sample products CSV of the pricing service.
+     *
+     * @param string $catalog A key of KIJS_Filter_Pricing::JEWELRY_CATALOGS.
+     * @return array ['source' => saved|sample, 'header' => [...], 'rows' => [...]]
+     * @throws Exception When the pricing service cannot be reached.
+     */
+    private function fp_jewelry_catalog($catalog = 'necklace') {
+        $def = KIJS_Filter_Pricing::JEWELRY_CATALOGS[$catalog];
+
+        $saved = get_option($def['option']);
+        if (is_array($saved) && !empty($saved['rows'])) {
+            return ['source' => 'saved', 'header' => $saved['header'], 'rows' => $saved['rows']];
+        }
+
+        $cached = get_transient($def['cache']);
+        if (is_array($cached) && !empty($cached['rows'])) {
+            return $cached;
+        }
+
+        $response = $this->remote_get('/api/common-admin/settings/sample-csv-v2', ['type' => $def['sample']]);
+        $parsed = KIJS_Filter_Pricing::parse_csv($response['body']);
+        if (empty($parsed['rows'])) {
+            throw new Exception(__('The pricing service sent an empty catalog.', 'keyideas-jewelry-configurator'));
+        }
+        $result = ['source' => 'sample'] + $parsed;
+        set_transient($def['cache'], $result, HOUR_IN_SECONDS);
+
+        return $result;
+    }
+
+    /**
+     * The pricing service's ring-pricing-v2 route, with the store's pricing API key.
+     * Returns null when there is no key yet, so callers keep the WordPress-only flow.
+     */
+    private function pricing_v2_headers() {
+        $key = $this->get_pricing_api_key();
+        return $key !== '' ? ['X-Pricing-Api-Key' => $key] : null;
+    }
+
+    /**
+     * Stores connected before the service sent the pricing API key have none: ask the bootstrap route
+     * again, at most once an hour, so they pick it up without pressing Connect Store.
+     */
+    private function maybe_fetch_pricing_api_key() {
+        if ($this->get_pricing_api_key() !== '' || $this->get_saved_token() === '' || get_transient('kijs_pricing_key_retry')) {
+            return;
+        }
+        set_transient('kijs_pricing_key_retry', 1, HOUR_IN_SECONDS);
+        try {
+            $this->bootstrap_remote_store();
+        } catch (Exception $exception) {
+            // Keep working without it; the next try is in an hour.
+        }
+    }
+
+    /**
+     * Jewelry pricing the store saved in the pricing service (necklace, bracelet, beaded), as grid
+     * catalogs keyed by catalog. Catalogs the service has no rows for are left out. Values become
+     * strings, as in the CSV catalogs, so the grid compares them the same way.
+     *
+     * @return array|null Null without a pricing API key.
+     * @throws Exception When the service cannot be reached or refuses the request.
+     */
+    private function fp_remote_jewelry_catalogs() {
+        $headers = $this->pricing_v2_headers();
+        if (!$headers) {
+            return null;
+        }
+
+        $response = $this->remote_get('/api/common-admin/settings/ring-pricing-v2', ['store' => $this->get_store_key()], $headers);
+        $data = json_decode($response['body'], true);
+        if (!is_array($data)) {
+            throw new Exception(__('Invalid response received from pricing API.', 'keyideas-jewelry-configurator'));
+        }
+
+        $default_header = ['product_type', 'product_id', 'name', 'price', 'currency', 'status'];
+        $out = [];
+        foreach (array_keys(KIJS_Filter_Pricing::JEWELRY_CATALOGS) as $catalog) {
+            $products = isset($data[$catalog]['products']) && is_array($data[$catalog]['products']) ? $data[$catalog]['products'] : [];
+            if (!$products) {
+                continue;
+            }
+            $header = $default_header;
+            $rows = [];
+            foreach ($products as $product) {
+                if (!is_array($product)) {
+                    continue;
+                }
+                $row = [];
+                foreach ($product as $column => $value) {
+                    if (!in_array($column, $header, true)) {
+                        $header[] = $column;
+                    }
+                    $row[$column] = is_scalar($value) ? (string) $value : '';
+                }
+                $rows[] = $row;
+            }
+            if ($rows) {
+                $out[$catalog] = ['source' => 'remote', 'header' => $header, 'rows' => $rows];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Save jewelry catalogs to the pricing service (ring-pricing-v2), the way the Pro app does:
+     * pricingData.necklace / .bracelet / .beaded = { products }.
+     *
+     * @param array $clean_jewelry [catalog => ['header' => [...], 'rows' => [...]]]
+     * @return bool False without a pricing API key (nothing sent).
+     * @throws Exception When the service refuses the save.
+     */
+    private function fp_save_remote_jewelry($clean_jewelry) {
+        $headers = $this->pricing_v2_headers();
+        if (!$headers || !$clean_jewelry) {
+            return false;
+        }
+
+        $pricing_data = [];
+        foreach ($clean_jewelry as $catalog => $data) {
+            $pricing_data[$catalog] = ['products' => KIJS_Filter_Pricing::to_pricing_rows($data['rows'])];
+        }
+
+        $this->remote_post_json('/api/common-admin/settings/ring-pricing-v2', [
+            'store'       => $this->get_store_key(),
+            'pricingData' => $pricing_data,
+        ], $headers);
+
+        return true;
+    }
+
+    /**
+     * Every jewelry catalog for the grid, keyed by catalog: the pricing service's saved pricing when the
+     * store has a pricing API key and pricing there, else the copy saved in WordPress, else the sample.
+     * A catalog that cannot be loaded comes back with source "error" and a message, so the others still load.
+     */
+    private function fp_jewelry_catalogs() {
+        $this->maybe_fetch_pricing_api_key();
+
+        $remote = [];
+        $remote_ok = false;
+        try {
+            $remote_result = $this->fp_remote_jewelry_catalogs();
+            $remote_ok = is_array($remote_result);
+            $remote = (array) $remote_result;
+        } catch (Exception $exception) {
+            $remote = []; // The service is unreachable or refused: use the WordPress copy as before.
+        }
+
+        // Catalogs saved in WordPress before the store had a pricing API key never reached the service.
+        // Send those once (only ones the merchant saved, never the default sample), so the storefront
+        // gets them without the catalog having to be edited again.
+        if ($remote_ok) {
+            $missing = [];
+            foreach (KIJS_Filter_Pricing::JEWELRY_CATALOGS as $catalog => $def) {
+                $saved = get_option($def['option']);
+                if (!isset($remote[$catalog]) && is_array($saved) && !empty($saved['rows']) && !empty($saved['header'])) {
+                    $missing[$catalog] = ['header' => $saved['header'], 'rows' => $saved['rows']];
+                }
+            }
+            if ($missing) {
+                try {
+                    $this->fp_save_remote_jewelry($missing);
+                } catch (Exception $exception) {
+                    // Try again on the next load; the grid still shows the WordPress copy.
+                }
+            }
+        }
+
+        $out = [];
+        foreach (array_keys(KIJS_Filter_Pricing::JEWELRY_CATALOGS) as $catalog) {
+            if (isset($remote[$catalog])) {
+                $out[$catalog] = $remote[$catalog];
+                continue;
+            }
+            try {
+                $out[$catalog] = $this->fp_jewelry_catalog($catalog);
+            } catch (Exception $exception) {
+                $out[$catalog] = ['source' => 'error', 'header' => [], 'rows' => [], 'message' => $exception->getMessage()];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Ring types the configurator offers (engagement rings, wedding bands): a store setting of the
+     * pricing service (settings.appearancePage.ringCategories), the same one the Pro app saves.
+     * Both are on when the setting cannot be read.
+     */
+    private function fp_ring_types() {
+        $types = ['engagement' => true, 'wedding' => true];
+
+        try {
+            $response = $this->remote_get('/api/common-admin/settings', ['store' => $this->get_store_key()]);
+            $data = json_decode($response['body'], true);
+            $saved = isset($data['settings']['appearancePage']['ringCategories']) ? $data['settings']['appearancePage']['ringCategories'] : null;
+            if (is_array($saved)) {
+                foreach ($types as $key => $default) {
+                    if (array_key_exists($key, $saved)) {
+                        $types[$key] = (bool) $saved[$key];
+                    }
+                }
+            }
+        } catch (Exception $exception) {
+            // Keep the defaults; the grid still loads.
+        }
+
+        return $types;
+    }
+
+    /**
+     * AJAX: the catalog for the Filter & Pricing grid.
+     */
+    public function ajax_fp_load() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You are not allowed to do this.', 'keyideas-jewelry-configurator')], 403);
+        }
+        check_ajax_referer('kijs_fp', 'nonce');
+
+        try {
+            $catalog = $this->fp_catalog();
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()], 502);
+        }
+
+        $saved = get_option(KIJS_Filter_Pricing::OPTION);
+
+        wp_send_json_success([
+            'jewelry'   => $this->fp_jewelry_catalogs(), // necklace, bracelet, beaded
+            'source'    => $catalog['source'],
+            'products'  => $catalog['products'],
+            'stones'    => $catalog['stones'],
+            'ringTypes' => $this->fp_ring_types(),
+            'connected' => $this->get_saved_token() !== '',
+            'savedAt'   => is_array($saved) && !empty($saved['saved']) ? (int) $saved['saved'] : 0,
+        ]);
+    }
+
+    /**
+     * AJAX: save the Filter & Pricing grid, as the Pro app does: ring types through the store setting
+     * (action appearancePageRingCategories), then the catalog, each only when it changed. The catalog
+     * becomes the store's products and stones CSVs, sent through pricing-v2/preview and pricing-v2/save
+     * like a CSV import.
+     */
+    public function ajax_fp_save() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You are not allowed to do this.', 'keyideas-jewelry-configurator')], 403);
+        }
+        check_ajax_referer('kijs_fp', 'nonce');
+
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, decoded and checked below.
+        $ring_types = isset($_POST['ringTypes']) ? json_decode(wp_unslash($_POST['ringTypes']), true) : null;
+        $has_catalog = isset($_POST['products'], $_POST['stones']);
+        // Jewelry: {catalog: rows} for each catalog that changed (necklace, bracelet, beaded).
+        $jewelry_posted = isset($_POST['jewelry']) ? json_decode(wp_unslash($_POST['jewelry']), true) : null;
+        // phpcs:enable
+
+        $jewelry_rows = [];
+        if (is_array($jewelry_posted)) {
+            foreach (array_keys(KIJS_Filter_Pricing::JEWELRY_CATALOGS) as $catalog) {
+                if (isset($jewelry_posted[$catalog]) && is_array($jewelry_posted[$catalog])) {
+                    $jewelry_rows[$catalog] = $jewelry_posted[$catalog];
+                }
+            }
+        }
+
+        if (!is_array($ring_types) && !$has_catalog && !$jewelry_rows) {
+            wp_send_json_error(['message' => __('There is nothing to save.', 'keyideas-jewelry-configurator')], 400);
+        }
+
+        $store = $this->get_store_key();
+        $saved_parts = [];
+        $preview = [];
+
+        try {
+            // Jewelry: checked first, kept in WordPress (the pricing service does not store it yet).
+            $clean_jewelry = [];
+            foreach ($jewelry_rows as $catalog => $rows) {
+                $jewelry_catalog = $this->fp_jewelry_catalog($catalog);
+                $rows = KIJS_Filter_Pricing::sanitize_rows('products', $jewelry_catalog['header'], $rows);
+                if (is_wp_error($rows)) {
+                    throw new Exception($rows->get_error_message());
+                }
+                $clean_jewelry[$catalog] = ['header' => $jewelry_catalog['header'], 'rows' => $rows];
+            }
+
+            // Necklace goes along with the ring pricing (pricingData.necklace), as before.
+            $jewelry = null;
+            if (isset($clean_jewelry['necklace'])) {
+                $jewelry = $clean_jewelry['necklace'];
+            } else {
+                $stored = get_option(KIJS_Filter_Pricing::JEWELRY_OPTION);
+                $jewelry = is_array($stored) && !empty($stored['rows']) ? $stored : null;
+            }
+
+            if (is_array($ring_types)) {
+                $engagement = !empty($ring_types['engagement']);
+                $wedding = !empty($ring_types['wedding']);
+                if (!$engagement && !$wedding) {
+                    throw new Exception(__('Keep at least one ring type.', 'keyideas-jewelry-configurator'));
+                }
+
+                $this->remote_post_json('/api/common-admin/settings', [
+                    'store'      => $store,
+                    'action'     => 'appearancePageRingCategories',
+                    'engagement' => $engagement,
+                    'wedding'    => $wedding,
+                ]);
+                $saved_parts[] = 'ringTypes';
+            }
+
+            if ($has_catalog) {
+                $catalog = $this->fp_catalog();
+                $csv = [];
+                $clean = [];
+
+                foreach (['products', 'stones'] as $type) {
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, sanitized row by row below.
+                    $rows = json_decode(wp_unslash($_POST[$type]), true);
+                    $header = $catalog[$type]['header'];
+                    $rows = KIJS_Filter_Pricing::sanitize_rows($type, $header, $rows);
+                    if (is_wp_error($rows)) {
+                        throw new Exception($rows->get_error_message());
+                    }
+                    $clean[$type] = ['header' => $header, 'rows' => $rows];
+                    $csv[$type] = KIJS_Filter_Pricing::build_csv($header, $rows);
+                }
+
+                $token = $this->ensure_remote_token();
+
+                $preview = $this->remote_post_json('/api/wordpress/pricing-v2/preview', [
+                    'store'           => $store,
+                    'token'           => $token,
+                    'productsCsvText' => $csv['products'],
+                    'stonesCsvText'   => $csv['stones'],
+                    'productsUrl'     => '',
+                    'stonesUrl'       => '',
+                ]);
+
+                if (empty($preview['complete']) || empty($preview['pricingData'])) {
+                    throw new Exception(!empty($preview['message']) ? (string) $preview['message'] : __('The pricing could not be validated.', 'keyideas-jewelry-configurator'));
+                }
+
+                $pricing_data = $preview['pricingData'];
+                if ($jewelry) {
+                    // Same shape as the Pro app (pricingData.necklace.products), for when the service stores it.
+                    $pricing_data['necklace'] = ['products' => KIJS_Filter_Pricing::to_pricing_rows($jewelry['rows'])];
+                }
+
+                $this->remote_post_json('/api/wordpress/pricing-v2/save', [
+                    'store'       => $store,
+                    'token'       => $token,
+                    'pricingData' => $pricing_data,
+                    'productsUrl' => '',
+                    'stonesUrl'   => '',
+                ]);
+
+                update_option(KIJS_Filter_Pricing::OPTION, $clean + ['saved' => time()], false);
+                delete_transient(KIJS_Filter_Pricing::CACHE);
+                $saved_parts[] = 'catalog';
+            }
+
+            foreach ($clean_jewelry as $catalog => $data) {
+                $def = KIJS_Filter_Pricing::JEWELRY_CATALOGS[$catalog];
+                update_option($def['option'], $data + ['saved' => time()], false);
+                delete_transient($def['cache']);
+                $saved_parts[] = 'jewelry:' . $catalog;
+            }
+
+            // Jewelry also goes to the pricing service (ring-pricing-v2) when the store has a pricing API
+            // key. It is already saved in WordPress, so a refusal there is a warning, not a failed save.
+            $jewelry_warning = '';
+            if ($clean_jewelry) {
+                try {
+                    if ($this->fp_save_remote_jewelry($clean_jewelry)) {
+                        $saved_parts[] = 'jewelry:remote';
+                    }
+                } catch (Exception $exception) {
+                    /* translators: %s: error message from the pricing service */
+                    $jewelry_warning = sprintf(__('Jewelry choices were saved in WordPress, but the pricing service did not accept them: %s', 'keyideas-jewelry-configurator'), $exception->getMessage());
+                }
+            }
+        } catch (Exception $exception) {
+            wp_send_json_error([
+                'message' => $exception->getMessage(),
+                'saved'   => $saved_parts, // ring types may already be saved when the catalog fails
+            ], 400);
+        }
+
+        $ring_saved = array_intersect($saved_parts, ['ringTypes', 'catalog']);
+        wp_send_json_success([
+            'message' => $ring_saved
+                ? __('Configurator pricing saved successfully (Ring).', 'keyideas-jewelry-configurator')
+                : __('Jewelry choices saved.', 'keyideas-jewelry-configurator'),
+            'saved'   => $saved_parts,
+            'savedAt' => time(),
+            'summary' => isset($preview['summary']) ? $preview['summary'] : [],
+            'warning' => $jewelry_warning,
+        ]);
+    }
+
+    /** Checks an Appearance AJAX request: admin only, with the kijs_ap nonce. */
+    private function ap_guard() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You are not allowed to do this.', 'keyideas-jewelry-configurator')], 403);
+        }
+        check_ajax_referer('kijs_ap', 'nonce');
+    }
+
+    /** The store's appearance settings on the pricing service (settings.appearancePage). */
+    private function ap_settings() {
+        $response = $this->remote_get('/api/common-admin/settings', ['store' => $this->get_store_key()]);
+        $data = json_decode($response['body'], true);
+        if (!is_array($data) || empty($data['settings']['appearancePage'])) {
+            throw new Exception(__('The appearance settings could not be read.', 'keyideas-jewelry-configurator'));
+        }
+        return $data['settings']['appearancePage'];
+    }
+
+    /**
+     * AJAX: appearance settings for the Appearance page.
+     */
+    public function ajax_ap_load() {
+        $this->ap_guard();
+
+        try {
+            $page = $this->ap_settings();
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()], 502);
+        }
+
+        $translations = isset($page['storefrontTranslations']) ? $page['storefrontTranslations'] : [];
+        $viewer = [];
+        foreach (array_keys(KIJS_Appearance::VIEWER) as $key) {
+            $viewer[$key] = !isset($page[$key]['enabled']) || !empty($page[$key]['enabled']);
+        }
+        wp_send_json_success([
+            'viewer'           => $viewer,
+            'colors'           => isset($page['general']['colors']) ? $page['general']['colors'] : KIJS_Appearance::defaults()['colors'],
+            'typography'       => isset($page['typography']['cards']) ? $page['typography']['cards'] : KIJS_Appearance::defaults()['typography'],
+            'audio'            => ['enabled' => !isset($page['audio']['enabled']) || !empty($page['audio']['enabled'])],
+            'ringSizes'        => [
+                'region'        => isset($page['ringSizes']['region']) ? $page['ringSizes']['region'] : 'us-mx-ca',
+                'sizesByRegion' => isset($page['ringSizes']['sizesByRegion']) ? $page['ringSizes']['sizesByRegion'] : [],
+            ],
+            'defaultLanguage'  => isset($translations['defaultLanguage']) ? $translations['defaultLanguage'] : 'en-US',
+            'selectedLanguages' => isset($translations['selectedLanguages']) ? array_values($translations['selectedLanguages']) : ['en-US'],
+            'uploads'          => isset($translations['uploads']) && is_array($translations['uploads']) ? array_keys($translations['uploads']) : [],
+        ]);
+    }
+
+    /**
+     * AJAX: save the Appearance sections that changed, one store-setting action each (as the Pro app does).
+     */
+    public function ajax_ap_save() {
+        $this->ap_guard();
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, checked per section by KIJS_Appearance::build_request().
+        $changes = isset($_POST['changes']) ? json_decode(wp_unslash($_POST['changes']), true) : null;
+        if (!is_array($changes) || !$changes) {
+            wp_send_json_error(['message' => __('There is nothing to save.', 'keyideas-jewelry-configurator')], 400);
+        }
+
+        $store = $this->get_store_key();
+        $requests = [];
+        foreach ($changes as $section => $value) {
+            $request = KIJS_Appearance::build_request($section, is_array($value) ? $value : [], $store);
+            if (is_wp_error($request)) {
+                wp_send_json_error(['message' => $request->get_error_message(), 'saved' => []], 400);
+            }
+            $requests[$section] = $request;
+        }
+
+        $saved = [];
+        try {
+            foreach ($requests as $section => $request) {
+                $this->remote_post_json('/api/common-admin/settings', $request);
+                $saved[] = $section;
+            }
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage(), 'saved' => $saved], 400);
+        }
+
+        wp_send_json_success(['saved' => $saved]);
+    }
+
+    /** Language codes the storefront supports. */
+    private function ap_language_codes() {
+        return array_column(KIJS_Appearance::languages(), 'code');
+    }
+
+    /**
+     * AJAX: languages and default language. Saved right away, as in the Pro app.
+     */
+    public function ajax_ap_language() {
+        $this->ap_guard();
+
+        $codes = $this->ap_language_codes();
+        $default = isset($_POST['defaultLanguage']) ? sanitize_text_field(wp_unslash($_POST['defaultLanguage'])) : '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON list, filtered against the known codes below.
+        $selected = isset($_POST['selectedLanguages']) ? json_decode(wp_unslash($_POST['selectedLanguages']), true) : [];
+        $selected = is_array($selected) ? array_values(array_unique(array_intersect(array_map('strval', $selected), $codes))) : [];
+
+        if (!in_array($default, $codes, true)) {
+            wp_send_json_error(['message' => __('Unsupported language.', 'keyideas-jewelry-configurator')], 400);
+        }
+        if (!in_array($default, $selected, true)) {
+            array_unshift($selected, $default);
+        }
+
+        try {
+            $this->remote_post_json('/api/common-admin/settings', [
+                'store'             => $this->get_store_key(),
+                'action'            => 'appearancePageStorefrontTranslations',
+                'defaultLanguage'   => $default,
+                'selectedLanguages' => $selected,
+            ]);
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()], 400);
+        }
+
+        wp_send_json_success(['defaultLanguage' => $default, 'selectedLanguages' => $selected]);
+    }
+
+    /**
+     * AJAX: upload a translation CSV for one language (checked in the browser first, as in the Pro app).
+     */
+    public function ajax_ap_upload() {
+        $this->ap_guard();
+
+        $codes = $this->ap_language_codes();
+        $language = isset($_POST['languageCode']) ? sanitize_text_field(wp_unslash($_POST['languageCode'])) : '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- CSV text, sent as is to the pricing service, which validates it.
+        $csv = isset($_POST['csv']) ? (string) wp_unslash($_POST['csv']) : '';
+        $default = isset($_POST['defaultLanguage']) ? sanitize_text_field(wp_unslash($_POST['defaultLanguage'])) : 'en-US';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON list, filtered below.
+        $selected = isset($_POST['selectedLanguages']) ? json_decode(wp_unslash($_POST['selectedLanguages']), true) : [];
+        $selected = is_array($selected) ? array_values(array_intersect(array_map('strval', $selected), $codes)) : [];
+
+        if (!in_array($language, $codes, true) || !in_array($default, $codes, true)) {
+            wp_send_json_error(['message' => __('Unsupported language.', 'keyideas-jewelry-configurator')], 400);
+        }
+        if ($csv === '' || strlen($csv) > KIJS_Appearance::MAX_CSV) {
+            wp_send_json_error(['message' => __('Upload a CSV up to 2MB.', 'keyideas-jewelry-configurator')], 400);
+        }
+
+        try {
+            $this->remote_post_json('/api/common-admin/settings', [
+                'store'             => $this->get_store_key(),
+                'action'            => 'appearancePageStorefrontTranslations',
+                'languageCode'      => $language,
+                'csv'               => $csv,
+                'defaultLanguage'   => $default,
+                'selectedLanguages' => $selected,
+            ]);
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()], 400);
+        }
+
+        wp_send_json_success(['languageCode' => $language]);
+    }
+
+    /**
+     * AJAX: Google font families of the pricing service (as listed by the Pro app), cached for a day.
+     */
+    public function ajax_ap_fonts() {
+        $this->ap_guard();
+
+        $fonts = get_transient(KIJS_Appearance::FONTS_CACHE);
+        if (!is_array($fonts)) {
+            try {
+                $response = $this->remote_get('/api/common-admin/fontsource/fonts');
+                $data = json_decode($response['body'], true);
+                $fonts = [];
+                foreach (isset($data['fonts']) && is_array($data['fonts']) ? $data['fonts'] : [] as $font) {
+                    if (!empty($font['family'])) {
+                        $fonts[] = sanitize_text_field((string) $font['family']);
+                    }
+                }
+                if ($fonts) {
+                    set_transient(KIJS_Appearance::FONTS_CACHE, $fonts, DAY_IN_SECONDS);
+                }
+            } catch (Exception $exception) {
+                $fonts = [];
+            }
+        }
+
+        wp_send_json_success(['fonts' => array_values(array_unique(array_merge(KIJS_Appearance::system_fonts(), $fonts)))]);
+    }
+
+    /**
+     * AJAX: colors and fonts of the active WordPress theme, for Sync colors / Sync typography.
+     */
+    public function ajax_ap_sync() {
+        $this->ap_guard();
+        wp_send_json_success(KIJS_Appearance::theme_values());
+    }
+
+    /**
+     * AJAX: turn one storefront viewer button on or off. Saved right away, as in the Pro app's Overview.
+     */
+    public function ajax_ap_viewer() {
+        $this->ap_guard();
+
+        $key = isset($_POST['key']) ? sanitize_key(wp_unslash($_POST['key'])) : '';
+        $map = array_change_key_case(KIJS_Appearance::VIEWER, CASE_LOWER);
+        $keys = array_combine(array_keys($map), array_keys(KIJS_Appearance::VIEWER));
+        if (!isset($keys[$key])) {
+            wp_send_json_error(['message' => __('Unknown viewer button.', 'keyideas-jewelry-configurator')], 400);
+        }
+        $enabled = isset($_POST['enabled']) && sanitize_text_field(wp_unslash($_POST['enabled'])) === '1';
+
+        try {
+            $this->remote_post_json('/api/common-admin/settings', [
+                'store'   => $this->get_store_key(),
+                'action'  => $map[$key],
+                'enabled' => $enabled,
+            ]);
+        } catch (Exception $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()], 400);
+        }
+
+        wp_send_json_success(['key' => $keys[$key], 'enabled' => $enabled]);
+    }
+
+    /**
+     * AJAX: mark the Appearance step of the Overview wizard as done ("Done"), kept in WordPress.
+     */
+    public function ajax_ap_step_done() {
+        $this->ap_guard();
+        update_option(KIJS_Appearance::STEP_OPTION, 1, false);
+        wp_send_json_success(['done' => true]);
+    }
+
+    public function render_overview_page() {
+        // Pricing files form of the Filter & Pricing step (moved from Settings).
+        $kijs_notice         = $this->consume_admin_notice();
+        $kijs_products_url   = get_option('kijs_products_pricing_url', '');
+        $kijs_stones_url     = get_option('kijs_stones_pricing_url', '');
+        $kijs_sample_csv_url = $this->get_api_base_url() . '/api/common-admin/settings/sample-csv-v2?type=';
+        include KIJS_PATH . 'includes/views/overview.php';
+    }
+
+    public function render_plan_page() {
+        include KIJS_PATH . 'includes/views/plan.php';
+    }
+
+    public function render_appearance_page() {
+        include KIJS_PATH . 'includes/views/appearance.php';
+    }
+
+    public function render_premium_page() {
+        include KIJS_PATH . 'includes/views/premium-features.php';
+    }
+
+    public function render_contact_page() {
+        include KIJS_PATH . 'includes/views/contact-us.php';
+    }
+
+    /**
+     * Placeholder for dashboard pages whose content is not built yet: page title and a short note.
+     */
+    public function render_placeholder_page() {
+        $slug = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $label = __('Keyideas Jewelry Configurator', 'keyideas-jewelry-configurator');
+
+        foreach (self::pages() as $item) {
+            if ($item['slug'] === $slug) {
+                $label = $item['label'];
+                break;
+            }
+        }
+        ?>
+        <div class="wrap">
+            <h1><?php echo esc_html($label); ?></h1>
+            <p><?php esc_html_e('This page is coming soon.', 'keyideas-jewelry-configurator'); ?></p>
+        </div>
+        <?php
     }
 
     public function settings() {
@@ -265,7 +1388,48 @@ class KIJS_Admin {
     }
 
     private function get_api_base_url() {
-        return untrailingslashit(self::DEFAULT_API_BASE_URL);
+        $base = defined('KIJS_API_BASE_URL') && is_string(KIJS_API_BASE_URL) && trim(KIJS_API_BASE_URL) !== ''
+            ? KIJS_API_BASE_URL
+            : self::DEFAULT_API_BASE_URL;
+
+        return untrailingslashit(trim($base));
+    }
+
+    /**
+     * After the central app address changes (KIJS_API_BASE_URL), the store token and pricing API key of
+     * the old address are not valid on the new one, and cached catalogs came from the old one. On the
+     * next admin load they are cleared and the store connects again once (Connect Store does the same).
+     * Choices saved in WordPress (ring catalog, jewelry catalogs) are kept.
+     */
+    public function maybe_switch_api_base() {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
+        $base = $this->get_api_base_url();
+        $last = (string) get_option('kijs_api_base_url', '');
+        if ($last === $base) {
+            return;
+        }
+
+        update_option('kijs_api_base_url', $base, false);
+        if ($last === '' && $base === untrailingslashit(self::DEFAULT_API_BASE_URL)) {
+            return; // First run on the original address: nothing to switch.
+        }
+
+        delete_option('kijs_store_token');
+        delete_option('kijs_pricing_api_key');
+        delete_transient('kijs_pricing_key_retry');
+        delete_transient(KIJS_Filter_Pricing::CACHE);
+        foreach (KIJS_Filter_Pricing::JEWELRY_CATALOGS as $def) {
+            delete_transient($def['cache']);
+        }
+
+        try {
+            $this->bootstrap_remote_store();
+        } catch (Exception $exception) {
+            // Not connected yet: Connect Store (Settings) or the next pricing save connects it.
+        }
     }
 
     private function get_api_url($path) {
@@ -276,9 +1440,26 @@ class KIJS_Admin {
         return trim((string) get_option('kijs_store_token', ''));
     }
 
+    /**
+     * Key for the X-Pricing-Api-Key header of the pricing service's ring-pricing-v2 route (jewelry pricing).
+     * It comes with the store token from /api/wordpress/pricing/bootstrap (Connect Store); a site can also
+     * set it in wp-config.php (KIJS_PRICING_API_KEY). Empty until the service sends one.
+     */
+    private function get_pricing_api_key() {
+        if (defined('KIJS_PRICING_API_KEY') && is_string(KIJS_PRICING_API_KEY) && trim(KIJS_PRICING_API_KEY) !== '') {
+            return trim(KIJS_PRICING_API_KEY);
+        }
+        return trim((string) get_option('kijs_pricing_api_key', ''));
+    }
+
     private function save_bootstrap_data($payload) {
         if (!empty($payload['token'])) {
             update_option('kijs_store_token', sanitize_text_field((string) $payload['token']));
+        }
+
+        // Only set when the service sends it: an older service without the key keeps the saved one.
+        if (!empty($payload['pricingApiKey']) && is_string($payload['pricingApiKey'])) {
+            update_option('kijs_pricing_api_key', sanitize_text_field($payload['pricingApiKey']), false);
         }
 
         if (array_key_exists('pricingUrl', $payload)) {
@@ -286,15 +1467,15 @@ class KIJS_Admin {
         }
     }
 
-    private function remote_post_json($path, $body) {
+    private function remote_post_json($path, $body, $headers = []) {
         $response = wp_remote_post(
             $this->get_api_url($path),
             [
                 'timeout' => 45,
-                'headers' => [
+                'headers' => array_merge([
                     'Content-Type' => 'application/json',
                     'Accept'       => 'application/json',
-                ],
+                ], $headers),
                 'body'    => wp_json_encode($body),
             ]
         );
@@ -302,15 +1483,15 @@ class KIJS_Admin {
         return $this->decode_remote_response($response);
     }
 
-    private function remote_get($path, $query = []) {
+    private function remote_get($path, $query = [], $headers = []) {
         $url = add_query_arg($query, $this->get_api_url($path));
         $response = wp_remote_get(
             $url,
             [
                 'timeout' => 45,
-                'headers' => [
+                'headers' => array_merge([
                     'Accept' => 'application/json,text/csv',
-                ],
+                ], $headers),
             ]
         );
 
@@ -384,6 +1565,12 @@ class KIJS_Admin {
     }
 
     private function redirect_to_settings() {
+        // The pricing files form on App Overview → Filter & Pricing returns there (nonce checked by the handler).
+        $return = isset($_POST['kijs_return']) ? sanitize_key(wp_unslash($_POST['kijs_return'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if ($return === 'overview') {
+            wp_safe_redirect(admin_url('admin.php?page=kijs-overview&kijs_step=pricing'));
+            exit;
+        }
         wp_safe_redirect(admin_url('admin.php?page=kijs-settings'));
         exit;
     }
@@ -651,6 +1838,10 @@ class KIJS_Admin {
                     update_option('kijs_stones_pricing_url', $stones_url);
                 }
 
+                // The Filter & Pricing grid reloads the imported pricing.
+                delete_option(KIJS_Filter_Pricing::OPTION);
+                delete_transient(KIJS_Filter_Pricing::CACHE);
+
                 $message = 'Products and stones pricing imported successfully.';
                 $message .= $this->build_preview_summary_message(isset($preview['summary']) ? $preview['summary'] : []);
                 $this->set_admin_notice('success', $message);
@@ -715,153 +1906,8 @@ class KIJS_Admin {
         $saved_stones_url = get_option('kijs_stones_pricing_url', '');
         $api_base_url = $this->get_api_base_url();
         $notice = $this->consume_admin_notice();
-        ?>
 
-        <div class="wrap">
-            <h1>Jewelry Configurator Settings</h1>
-
-            <?php if ($notice) : ?>
-                <div class="notice notice-<?php echo esc_attr($notice['type'] === 'success' ? 'success' : 'error'); ?> is-dismissible">
-                    <p><?php echo esc_html($notice['message']); ?></p>
-                </div>
-            <?php endif; ?>
-
-            <?php settings_errors('kijs_page_slug'); ?>
-
-            <form method="post" action="options.php">
-                <?php settings_fields('kijs_settings'); ?>
-
-                <table class="form-table">
-                    <tr>
-                        <th>Page Slug</th>
-                        <td>
-                            <input type="text"
-                                   name="kijs_page_slug"
-                                   value="<?php echo esc_attr($page_slug); ?>"
-                                   class="regular-text"
-                                   placeholder="<?php echo esc_attr(self::DEFAULT_PAGE_SLUG); ?>">
-                            <p class="description">Default slug is <code><?php echo esc_html(self::DEFAULT_PAGE_SLUG); ?></code>. Saving a free slug creates a new configurator page with the shortcode. If that slug is already taken, the plugin saves that same slug without changing the existing page content.</p>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Active Page</th>
-                        <td>
-                            <strong><?php echo esc_html($page_title); ?></strong>
-                            <?php if ($page_id > 0) : ?>
-                                <p class="description">
-                                    ID: <?php echo esc_html((string) $page_id); ?> |
-                                    Status: <?php echo esc_html($page_status); ?>
-                                </p>
-                            <?php else : ?>
-                                <p class="description">No active configurator page found yet. Saving the slug will create one.</p>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Configurator Page</th>
-                        <td>
-                            <?php if ($page_url !== '') : ?>
-                                <a href="<?php echo esc_url($page_url); ?>" target="_blank" rel="noreferrer">
-                                    Open Page
-                                </a>
-                            <?php else : ?>
-                                <span>No page available yet.</span>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Plan</th>
-                        <td><strong>Free</strong></td>
-                    </tr>
-
-                    <tr>
-                        <th>Contact</th>
-                        <td>
-                            <a href="https://www.keyideasinfotech.com/contact-us/" target="_blank" rel="noreferrer">
-                                Contact Keyideas
-                            </a>
-                        </td>
-                    </tr>
-                </table>
-
-                <?php submit_button('Save General Settings'); ?>
-            </form>
-
-            <hr>
-
-            <h2>Ring Pricing</h2>
-            <p>Import Products and Stones pricing separately. Each CSV URL is checked against the required V2 format before it is saved.</p>
-
-            <style>
-                .kijs-pricing-import-grid { display: flex; gap: 20px; max-width: 900px; margin-top: 20px; }
-                .kijs-pricing-import-card { flex: 1 1 0; min-width: 320px; padding: 22px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; box-sizing: border-box; }
-                .kijs-pricing-import-card h3 { margin: 0 0 8px; font-size: 16px; }
-                .kijs-pricing-import-card p { margin: 0 0 14px; }
-                .kijs-pricing-import-card .kijs-pricing-step { color: #50575e; font-size: 13px; }
-                .kijs-pricing-import-card label { display: block; margin: 18px 0 6px; font-weight: 600; }
-                .kijs-pricing-import-card input[type="url"] { width: 100%; }
-                .kijs-pricing-import-card .description { margin-top: 7px; margin-bottom: 16px; }
-                @media (max-width: 782px) { .kijs-pricing-import-grid { display: block; } .kijs-pricing-import-card { margin-bottom: 16px; } }
-            </style>
-
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                <input type="hidden" name="action" value="kijs_pricing_action">
-                <?php wp_nonce_field('kijs_pricing_action', 'kijs_pricing_nonce'); ?>
-
-                <table class="form-table">
-                    <tr>
-                        <th>Store Domain</th>
-                        <td>
-                            <code><?php echo esc_html($store_key !== '' ? $store_key : home_url()); ?></code>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Connection Status</th>
-                        <td>
-                            <strong><?php echo esc_html($saved_token !== '' ? 'Connected' : 'Not Connected'); ?></strong>
-                            <p class="description">
-                                <?php echo esc_html($saved_token !== '' ? 'Pricing token is already saved for this WordPress store.' : 'Connect once before managing store-wise pricing data.'); ?>
-                            </p>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <th>Pricing Import</th>
-                        <td>
-                            <div class="kijs-pricing-import-grid">
-                                <section class="kijs-pricing-import-card" aria-labelledby="kijs-products-pricing-title">
-                                    <h3 id="kijs-products-pricing-title">Products pricing</h3>
-                                    <p class="kijs-pricing-step">1. Download the sample. 2. Host your completed CSV. 3. Paste its public URL.</p>
-                                    <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=products'); ?>">Download sample CSV</a></p>
-                                    <label for="kijs_products_csv_url">Products CSV URL</label>
-                                    <input type="url" id="kijs_products_csv_url" name="kijs_products_csv_url" value="<?php echo esc_attr($saved_products_url); ?>" placeholder="https://example.com/products.csv">
-                                    <p class="description">The URL and Products CSV columns are validated before import.</p>
-                                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_products">Import products</button>
-                                </section>
-
-                                <section class="kijs-pricing-import-card" aria-labelledby="kijs-stones-pricing-title">
-                                    <h3 id="kijs-stones-pricing-title">Stones pricing</h3>
-                                    <p class="kijs-pricing-step">1. Download the sample. 2. Host your completed CSV. 3. Paste its public URL.</p>
-                                    <p><a class="button button-secondary" href="<?php echo esc_url($api_base_url . '/api/common-admin/settings/sample-csv-v2?type=stones'); ?>">Download sample CSV</a></p>
-                                    <label for="kijs_stones_csv_url">Stones CSV URL</label>
-                                    <input type="url" id="kijs_stones_csv_url" name="kijs_stones_csv_url" value="<?php echo esc_attr($saved_stones_url); ?>" placeholder="https://example.com/stones.csv">
-                                    <p class="description">The URL and Stones CSV columns are validated before import.</p>
-                                    <button type="submit" class="button button-primary" name="kijs_pricing_action" value="import_v2_stones">Import stones</button>
-                                </section>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-
-                <p class="submit">
-                    <button type="submit" class="button button-secondary" name="kijs_pricing_action" value="connect">Connect Store</button>
-                </p>
-            </form>
-        </div>
-        <?php
+        // Laid out like the Settings page of the Pro app; the two forms and their fields are unchanged.
+        include KIJS_PATH . 'includes/views/settings.php';
     }
 }

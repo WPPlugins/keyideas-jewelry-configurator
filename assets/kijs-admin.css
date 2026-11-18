@@ -1,0 +1,5983 @@
+/*
+ * Jewelry Configurator admin dashboard styles.
+ * Matches the Keyideas dashboard look: Poppins, a monochrome palette, white cards with a thin
+ * grey border on a light grey canvas. Scoped to .kijs-admin so other admin screens are untouched.
+ */
+
+/* =========================================================
+   Tokens
+   ========================================================= */
+#wpcontent:has(.kijs-admin),
+#wpbody-content:has(.kijs-admin) {
+	background: #f6f6f6;
+}
+
+.kijs-admin {
+	--kijs-ink: #303030;
+	--kijs-ink-strong: #1a1a1a;
+	--kijs-text: #4a4a4a;
+	--kijs-muted: #6b6b6b;
+	--kijs-line: #e3e3e3;
+	--kijs-border: #d4d4d4;
+	--kijs-panel: #f7f7f7;
+	--kijs-radius: 12px;
+	--kijs-radius-sm: 8px;
+	--kijs-font: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+/* Poppins everywhere except icon fonts and the storefront preview of the Appearance step (it shows the store's fonts) */
+.kijs-admin,
+.kijs-admin :where(*):not([class^="ri-"]):not([class*=" ri-"]):not(.dashicons):not(.kijs-ova-preview, .kijs-ova-preview *) {
+	font-family: var(--kijs-font);
+}
+
+.kijs-admin h1,
+.kijs-admin h4,
+.kijs-admin h5 {
+	color: var(--kijs-ink);
+	letter-spacing: normal;
+}
+
+/* =========================================================
+   Plugin header: name, version, short description and status.
+   Shown on every dashboard page, Settings included, so it is
+   self-contained and does not rely on the .kijs-admin scope.
+   ========================================================= */
+.kijs-plugin-header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 20px 20px 4px 2px; /* lines up with .wrap */
+	padding: 18px 22px;
+	border-radius: 16px;
+	background: radial-gradient(120% 140% at 0% 0%, rgba(108, 92, 231, .35) 0%, transparent 60%), linear-gradient(135deg, #1d1838 0%, #2c2553 100%);
+	box-shadow: 0 18px 40px rgba(23, 21, 42, .12);
+	color: #d9d6ee;
+	font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.kijs-plugin-header-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	padding: 6px;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
+}
+
+.kijs-plugin-header-icon img {
+	display: block;
+	width: 34px;
+	height: 34px;
+}
+
+.kijs-plugin-header-text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.kijs-plugin-header-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0 0 4px;
+	padding: 0;
+	color: #fff;
+	font-family: inherit;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.kijs-plugin-header-version {
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .14);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-plugin-header-text p {
+	margin: 0;
+	color: #d9d6ee;
+	font-family: inherit;
+	font-size: 13px;
+}
+
+.kijs-plugin-header-status {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 12px;
+	border-radius: 999px;
+	background: #fff;
+	color: #8a5a00;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-plugin-header-status::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #e0a100;
+}
+
+.kijs-plugin-header-status.is-active {
+	color: #11795a;
+}
+
+.kijs-plugin-header-status.is-active::before {
+	background: #11a36b;
+}
+
+@media (max-width: 782px) {
+	.kijs-plugin-header {
+		margin-right: 10px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-plugin-header {
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 12px 14px;
+		padding: 16px;
+	}
+
+	.kijs-plugin-header-icon img {
+		width: 28px;
+		height: 28px;
+	}
+
+	.kijs-plugin-header-text {
+		flex: 1 1 calc(100% - 60px); /* fill the row next to the icon so the status wraps below */
+	}
+
+	.kijs-plugin-header-title {
+		font-size: 17px;
+	}
+
+	.kijs-plugin-header-status {
+		margin-left: 54px;
+	}
+}
+
+/* =========================================================
+   Page header and panel
+   ========================================================= */
+.kijs-admin .kijs-page-header {
+	display: flex;
+	align-items: center;
+	min-height: 56px;
+	margin-bottom: 16px;
+}
+
+.kijs-admin .kijs-page-header h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-panel {
+	padding: 24px;
+	border: 1px solid var(--kijs-border);
+	border-radius: var(--kijs-radius);
+	background: #fff;
+}
+
+/* =========================================================
+   Shared: cards, buttons, status, empty state
+   ========================================================= */
+.kijs-admin .kijs-card {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 22px 20px 20px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 14px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-card-title {
+	margin: 0 0 6px;
+	padding: 0;
+	color: var(--kijs-ink);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-card-desc {
+	margin: 0 0 20px;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-card-desc a {
+	color: var(--kijs-ink);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.kijs-admin .kijs-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: 36px;
+	padding: 0 20px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: var(--kijs-radius-sm);
+	background: var(--kijs-ink);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color .15s ease, color .15s ease;
+}
+
+.kijs-admin .kijs-btn:hover,
+.kijs-admin .kijs-btn:focus {
+	background: var(--kijs-ink-strong);
+	color: #fff;
+}
+
+.kijs-admin .kijs-btn:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-btn-outline {
+	border-color: var(--kijs-border);
+	background: #fff;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-btn-outline:hover,
+.kijs-admin .kijs-btn-outline:focus {
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-btn-sm {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-btn i {
+	font-size: 15px;
+}
+
+
+
+.kijs-admin .kijs-ok,
+.kijs-admin .kijs-warn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-ok {
+	color: #11795a;
+}
+
+.kijs-admin .kijs-warn {
+	color: #8a5a00;
+}
+
+
+
+
+
+.kijs-admin .kijs-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 28px 16px;
+	border: 1px dashed var(--kijs-border);
+	border-radius: var(--kijs-radius);
+	background: var(--kijs-panel);
+	text-align: center;
+}
+
+.kijs-admin .kijs-empty i {
+	color: var(--kijs-muted);
+	font-size: 26px;
+}
+
+.kijs-admin .kijs-empty p {
+	max-width: 360px;
+	margin: 0;
+	color: var(--kijs-text);
+}
+
+/* =========================================================
+   App Overview
+   ========================================================= */
+.kijs-admin.kijs-overview {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+
+.kijs-admin.kijs-overview .kijs-page-header {
+	min-height: 0;
+	margin: 12px 0 0;
+}
+
+/* Setup wizard, as on the Home page of the Pro app */
+.kijs-admin .kijs-wizard-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 4px 24px;
+}
+
+.kijs-admin .kijs-wizard-head > div {
+	flex: 1 1 320px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-wizard-head .kijs-card-desc {
+	margin-bottom: 16px;
+}
+
+.kijs-admin .kijs-wizard-count {
+	margin: 6px 0 16px;
+	color: var(--kijs-ink);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-wizard-tabs {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.kijs-admin .kijs-wizard-tab {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: 58px;
+	margin: 0;
+	padding: 8px 10px 8px 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color .15s ease, background-color .15s ease;
+}
+
+.kijs-admin .kijs-wizard-tab:hover {
+	border-color: #7b5cc4;
+	background: #faf8ff;
+}
+
+.kijs-admin .kijs-wizard-tab:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-wizard-tab[aria-selected="true"] {
+	border-color: var(--kijs-ink);
+	box-shadow: inset 0 0 0 1px var(--kijs-ink);
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-wizard-tab-icon {
+	display: inline-flex;
+	flex: 0 0 22px;
+	align-items: center;
+	justify-content: center;
+	height: 22px;
+	border: 1px solid #c8c8c8;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-wizard-tab.is-done .kijs-wizard-tab-icon {
+	border-color: #1a8a4a;
+	color: #1a8a4a;
+	font-size: 15px;
+}
+
+.kijs-admin .kijs-wizard-tab[aria-selected="true"]:not(.is-done) .kijs-wizard-tab-icon {
+	border-color: var(--kijs-ink);
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-wizard-tab-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-wizard-tab-name {
+	overflow: hidden;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-wizard-tab-state {
+	color: var(--kijs-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-wizard-tab-tag {
+	flex: 0 0 auto;
+	align-self: flex-start;
+	margin-top: 2px;
+	color: var(--kijs-muted);
+	font-size: 9px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-wizard-panel {
+	padding: 20px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-wizard-panel + .kijs-wizard-panel {
+	margin-top: 12px;
+}
+
+.kijs-admin .kijs-wizard-panel:focus {
+	outline: none;
+}
+
+/* With JavaScript only the open step shows (WordPress swaps body.no-js for body.js) */
+body.js .kijs-admin .kijs-wizard-panel:not(.is-current) {
+	display: none;
+}
+
+body.js .kijs-admin .kijs-wizard-panel + .kijs-wizard-panel {
+	margin-top: 0;
+}
+
+.kijs-admin .kijs-wizard-panel-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.kijs-admin .kijs-wizard-eyebrow {
+	margin: 0 0 6px;
+	color: var(--kijs-ink);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-wizard-panel-title {
+	margin: 0 0 6px;
+	padding: 0;
+	color: var(--kijs-ink);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-wizard-panel-desc {
+	margin: 0;
+	color: var(--kijs-ink);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pill,
+.kijs-admin .kijs-live {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #f0f0f0;
+	color: var(--kijs-ink);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pill.is-done,
+.kijs-admin .kijs-live {
+	background: #e6f3ea;
+	color: #1d4d2f;
+}
+
+.kijs-admin .kijs-live > span {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #1a8a4a;
+}
+
+.kijs-admin .kijs-wizard-cols {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.kijs-admin .kijs-wizard-cols-aside {
+	grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+}
+
+.kijs-admin .kijs-wizard-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin-bottom: 16px;
+	padding: 10px 14px;
+	border: 1px solid #f0d9a8;
+	border-radius: 8px;
+	background: #fff8e8;
+	color: #6b4700;
+}
+
+.kijs-admin .kijs-wizard-notice i {
+	font-size: 18px;
+}
+
+.kijs-admin .kijs-wizard-notice p {
+	flex: 1 1 240px;
+	margin: 0;
+	font-size: 13px;
+}
+
+/* Plan step: plan card with an "Active" ribbon, and billing */
+.kijs-admin .kijs-plan-card,
+.kijs-admin .kijs-billing {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 20px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-plan-card {
+	position: relative;
+	display: flex;
+	overflow: hidden;
+	flex-direction: column;
+	align-items: flex-start;
+	min-height: 240px;
+}
+
+.kijs-admin .kijs-plan-card p {
+	margin: 0;
+}
+
+.kijs-admin .kijs-plan-ribbon {
+	position: absolute;
+	top: 18px;
+	right: -34px;
+	width: 130px;
+	padding: 4px 0;
+	background: #1a8a4a;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+	transform: rotate(45deg);
+}
+
+.kijs-admin .kijs-plan-card-name {
+	color: var(--kijs-ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-plan-card-desc {
+	margin-top: 4px !important;
+	padding-right: 64px;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-plan-card-price {
+	margin-top: 20px !important;
+	color: var(--kijs-ink-strong);
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.kijs-admin .kijs-plan-card .kijs-btn {
+	margin-top: auto;
+}
+
+.kijs-admin .kijs-billing h4 {
+	margin: 0;
+	padding: 0 0 14px;
+	border-bottom: 1px solid var(--kijs-line);
+	color: var(--kijs-ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-billing dl {
+	margin: 0;
+}
+
+.kijs-admin .kijs-billing dl > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--kijs-line);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-billing dt {
+	color: var(--kijs-text);
+}
+
+.kijs-admin .kijs-billing dd {
+	margin: 0;
+	color: var(--kijs-ink-strong);
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-billing > p {
+	margin: 12px 0 0;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-billing a {
+	color: var(--kijs-ink);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* Store pages step */
+.kijs-admin .kijs-store-pages {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-store-page {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-store-page-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-store-page-main p {
+	margin: 0;
+}
+
+.kijs-admin .kijs-store-page-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-store-page-url {
+	margin-top: 2px !important;
+	color: var(--kijs-muted);
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+.kijs-admin .kijs-store-page-actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: 8px;
+}
+
+.kijs-admin .kijs-btn-icon {
+	width: 36px;
+	padding: 0;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-btn-icon.is-copied {
+	border-color: #1a8a4a;
+	color: #1a8a4a;
+}
+
+.kijs-admin .kijs-wizard-aside {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 16px;
+	border-radius: 10px;
+	background: #f4f4f2;
+}
+
+.kijs-admin .kijs-wizard-aside p {
+	margin: 0 0 10px;
+	color: var(--kijs-ink);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-wizard-aside .kijs-wizard-eyebrow {
+	margin-bottom: 8px;
+}
+
+.kijs-admin .kijs-wizard-aside .kijs-wizard-aside-lead {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-wizard-aside .kijs-btn {
+	margin-top: 4px;
+}
+
+/* Shortcode step: one row per shortcode, like the theme row of the Shopify "App embed" step */
+.kijs-admin .kijs-shortcodes {
+	max-width: 760px;
+}
+
+.kijs-admin .kijs-shortcode-icon {
+	display: inline-flex;
+	flex: 0 0 36px;
+	align-items: center;
+	justify-content: center;
+	height: 36px;
+	border-radius: 8px;
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+	font-size: 18px;
+}
+
+.kijs-admin .kijs-shortcode {
+	padding: 2px 8px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 6px;
+	background: var(--kijs-panel);
+	color: var(--kijs-ink-strong);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 13px;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+/* Filter & Pricing step: pricing service row, then a disabled preview of the Pro "Filters and prices" grid */
+.kijs-admin .kijs-wizard-nav-top {
+	margin: 0 0 16px;
+}
+
+.kijs-admin .kijs-fp-service {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 14px;
+	margin-bottom: 16px;
+	padding: 14px 16px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-fp-service-text {
+	flex: 1 1 320px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-fp-service-text p {
+	margin: 0;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-fp-service-text .kijs-fp-service-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-bottom: 2px;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-fp-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 12px;
+	margin-bottom: 12px;
+}
+
+.kijs-admin .kijs-fp-seg {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	border: 1px solid #e2e0e5;
+	border-radius: 8px;
+	background: #f4f3f6;
+}
+
+.kijs-admin .kijs-fp-seg button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--kijs-ink);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-fp-seg button:disabled {
+	cursor: not-allowed;
+	opacity: .6;
+}
+
+.kijs-admin .kijs-fp-seg button:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 1px;
+}
+
+.kijs-admin .kijs-fp-seg button.is-active {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-fp-seg button:not(.is-active) {
+	color: #6b6b6b;
+}
+
+.kijs-admin .kijs-fp-search {
+	display: flex;
+	flex: 1 1 260px;
+	align-items: center;
+	gap: 8px;
+	order: 0;
+	max-width: 420px;
+	margin: 0 auto;
+	padding: 0 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--kijs-muted);
+}
+
+.kijs-admin .kijs-fp-search input {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 38px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-fp-search input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-fp-search:focus-within {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-fp-body {
+	padding: 12px 14px;
+	border: 1px solid #e2e0e5;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-fp-body-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.kijs-admin .kijs-fp-body-head h4 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0 0 2px;
+	padding: 0;
+	color: #202223;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.kijs-admin .kijs-fp-body-head p {
+	margin: 0;
+	color: #6d7175;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-fp-count {
+	flex: 0 0 auto;
+	color: #5a347d;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pill-pro {
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-fp-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	margin: 0 0 4px;
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: #f4f3f6;
+	color: #454148;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-fp-note a {
+	color: var(--kijs-ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-fp-group {
+	padding: 16px 0;
+	border-top: 1px solid #ececec;
+}
+
+.kijs-admin .kijs-fp-note + .kijs-fp-group {
+	border-top: 0;
+}
+
+.kijs-admin .kijs-fp-group:last-child {
+	padding-bottom: 4px;
+}
+
+.kijs-admin .kijs-fp-group-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.kijs-admin .kijs-fp-group-head h5 {
+	margin: 0;
+	padding: 0;
+	color: #454148;
+	font-size: 12px;
+	font-weight: 650;
+}
+
+.kijs-admin .kijs-fp-toggle {
+	position: relative;
+	flex: 0 0 36px;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: #c9c9c9;
+	cursor: pointer;
+	transition: background-color .15s ease;
+}
+
+.kijs-admin .kijs-fp-toggle.is-on {
+	background: #303030;
+}
+
+.kijs-admin .kijs-fp-toggle::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #fff;
+	transition: transform .15s ease;
+}
+
+.kijs-admin .kijs-fp-toggle.is-on::after {
+	transform: translateX(16px);
+}
+
+.kijs-admin .kijs-fp-toggle:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-fp-range {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.kijs-admin .kijs-fp-range label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: 120px;
+	color: #202223;
+	font-size: 11px;
+	font-weight: 650;
+}
+
+.kijs-admin .kijs-fp-range input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 8px;
+	border: 1px solid #d8d8d8;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: none;
+	color: #202223;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-fp-range input:focus {
+	border-color: #202223;
+	box-shadow: 0 0 0 1px #202223;
+	outline: none;
+}
+
+.kijs-admin .kijs-fp-grid {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr)); /* six per row, as in the Pro app */
+	gap: 8px;
+}
+
+/* One card per option */
+.kijs-admin .kijs-fp-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 8px 8px 26px;
+	border: 2px solid #e3e3e3;
+	border-radius: 10px;
+	background: #fff;
+	transition: border-color .15s ease, opacity .15s ease;
+}
+
+.kijs-admin .kijs-fp-card:focus-within {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-fp-card.is-type {
+	padding-bottom: 8px;
+}
+
+.kijs-admin .kijs-fp-card-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.kijs-admin .kijs-fp-thumb {
+	display: inline-flex;
+	flex: 0 0 64px;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 64px;
+	height: 64px;
+	border: 1px solid #ececec;
+	border-radius: 8px;
+	background: #f7f7f7;
+	color: #b5b5b5;
+	font-size: 22px;
+}
+
+.kijs-admin .kijs-fp-thumb img {
+	width: 46px;
+	height: 46px;
+	object-fit: contain;
+}
+
+.kijs-admin .kijs-fp-card-tools {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: #9a9a9a;
+	font-size: 16px;
+}
+
+/* The browser's own checkbox, as in the Pro app (wp-admin restyles checkboxes, blue when checked) */
+.kijs-admin .kijs-fp-card-tools input[type="checkbox"] {
+	-webkit-appearance: auto;
+	appearance: auto;
+	width: 14px;
+	min-width: 14px;
+	height: 14px;
+	margin: 0;
+	border: 0;
+	box-shadow: none;
+	accent-color: #202223;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-fp-card-tools input[type="checkbox"]:disabled {
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+.kijs-admin .kijs-fp-card-tools input[type="checkbox"]::before {
+	content: none;
+}
+
+.kijs-admin .kijs-fp-name {
+	overflow: hidden;
+	color: #1f2937;
+	font-size: 12.5px;
+	font-weight: 650;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-fp-price {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 32px;
+	border: 1px solid #d8d8d8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-fp-price:focus-within {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-fp-price span {
+	flex: 0 0 auto;
+	padding: 0 6px 0 10px;
+	border-right: 1px solid #ececec;
+	color: #6b6b6b;
+	font-size: 11px;
+	line-height: 18px;
+}
+
+.kijs-admin .kijs-fp-price input {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+	min-height: 30px;
+	margin: 0;
+	padding: 0 8px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #202223;
+	font-size: 12px;
+	-moz-appearance: textfield;
+}
+
+.kijs-admin .kijs-fp-price input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-fp-price input:disabled {
+	color: #5b6370;
+	cursor: not-allowed;
+	-webkit-text-fill-color: #5b6370; /* Safari greys disabled text out too much */
+	opacity: 1;
+}
+
+/* Price boxes are read-only */
+.kijs-admin .kijs-fp-price:has(input:disabled) {
+	border-color: #e3e3e3;
+	background: #f7f7f7;
+}
+
+.kijs-admin .kijs-fp-price input::-webkit-outer-spin-button,
+.kijs-admin .kijs-fp-price input::-webkit-inner-spin-button {
+	margin: 0;
+	-webkit-appearance: none;
+}
+
+.kijs-admin .kijs-fp-more {
+	margin: 12px 0 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #202223;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-fp-more:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+/* Jewelry tab: its choices are kept in WordPress for now */
+.kijs-admin .kijs-fp-note.kijs-fp-note-info {
+	border: 1px solid #f0d9a8;
+	background: #fff8e8;
+	color: #6b4700;
+}
+
+.kijs-admin .kijs-fp-note[hidden] {
+	display: none;
+}
+
+/* "Configurator pricing saved successfully (Ring)." after a save, as in the Pro app */
+.kijs-admin .kijs-fp-banner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 4px;
+	padding: 8px 12px;
+	border: 1px solid #bbe5cf;
+	border-radius: 8px;
+	background: #eefaf3;
+	color: #11795a;
+	font-size: 12.5px;
+}
+
+.kijs-admin .kijs-fp-banner[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-fp-banner i {
+	font-size: 16px;
+}
+
+/* Card states */
+.kijs-admin .kijs-fp-card.is-inactive .kijs-fp-thumb,
+.kijs-admin .kijs-fp-card.is-inactive .kijs-fp-name,
+.kijs-admin .kijs-fp-card.is-inactive .kijs-fp-price {
+	opacity: .5;
+}
+
+.kijs-admin .kijs-fp-card.is-invalid,
+.kijs-admin .kijs-fp-card.is-invalid .kijs-fp-price {
+	border-color: #d63638;
+}
+
+.kijs-admin .kijs-fp-card.is-filtered-out {
+	display: none;
+}
+
+.kijs-admin .kijs-fp-card.is-dragging {
+	opacity: .4;
+	border-style: dashed;
+}
+
+.kijs-admin .kijs-fp-card[draggable="true"] {
+	cursor: grab;
+}
+
+.kijs-admin .kijs-fp-group.is-off .kijs-fp-card {
+	opacity: .55;
+}
+
+.kijs-admin .kijs-fp-card.is-locked {
+	cursor: not-allowed;
+}
+
+.kijs-admin .kijs-fp-card.is-locked .kijs-fp-name {
+	color: #5b6370;
+}
+
+/* "Shoppers see $300" under the selected card, as in the Pro app */
+.kijs-admin .kijs-fp-hint {
+	position: absolute;
+	right: 8px;
+	bottom: 6px;
+	left: 8px;
+	margin: 0;
+	overflow: hidden;
+	color: #5b6370;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	visibility: hidden;
+}
+
+.kijs-admin .kijs-fp-card:focus-within .kijs-fp-hint {
+	visibility: visible;
+}
+
+.kijs-admin .kijs-fp-drag {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #202223;
+	font-size: 16px;
+	cursor: grab;
+}
+
+.kijs-admin .kijs-fp-drag:focus-visible {
+	outline: 2px solid #202223;
+	outline-offset: 1px;
+}
+
+.kijs-admin .kijs-fp-drag:disabled {
+	opacity: .4;
+	cursor: not-allowed;
+}
+
+.kijs-admin .kijs-fp-group-pro .kijs-fp-card-tools input[type="checkbox"] {
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+/* Loading, error, no results */
+.kijs-admin .kijs-fp-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 48px 16px;
+	color: var(--kijs-muted);
+	text-align: center;
+}
+
+.kijs-admin .kijs-fp-state p {
+	margin: 0;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-fp-state.is-error {
+	color: #8a1f11;
+}
+
+.kijs-admin .kijs-fp-dots {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.kijs-admin .kijs-fp-dots span {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #9a9a9a;
+	animation: kijs-fp-pulse 1s ease-in-out infinite;
+}
+
+.kijs-admin .kijs-fp-dots span:nth-child(2) {
+	animation-delay: .15s;
+}
+
+.kijs-admin .kijs-fp-dots span:nth-child(3) {
+	animation-delay: .3s;
+}
+
+@keyframes kijs-fp-pulse {
+	0%, 100% { opacity: .35; }
+	50% { opacity: 1; }
+}
+
+.kijs-admin .kijs-fp-empty {
+	margin: 16px 0;
+	color: var(--kijs-muted);
+	font-size: 13px;
+	text-align: center;
+}
+
+/* List layout: one row per option */
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-grid {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+}
+
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-card {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) 180px;
+	align-items: center;
+	column-gap: 12px;
+	padding: 6px 10px;
+}
+
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-card-head {
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-thumb {
+	flex-basis: 36px;
+	width: 36px;
+	height: 36px;
+}
+
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-thumb img {
+	width: 28px;
+	height: 28px;
+}
+
+.kijs-admin .kijs-fp-body.is-list .kijs-fp-hint {
+	display: none;
+}
+
+/* Save bar: sticks to the bottom of the screen while there are unsaved changes */
+.kijs-admin .kijs-fp-savebar {
+	position: sticky;
+	bottom: 12px;
+	z-index: 5;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-top: 12px;
+	padding: 10px 14px;
+	border: 1px solid #303030;
+	border-radius: 10px;
+	background: #303030;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+	color: #fff;
+}
+
+.kijs-admin .kijs-fp-savebar[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-fp-savebar p {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-fp-savebar > div {
+	display: flex;
+	gap: 8px;
+}
+
+.kijs-admin .kijs-fp-savebar .kijs-btn {
+	border-color: #fff;
+	background: #fff;
+	color: #303030;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-fp-savebar .kijs-btn-outline {
+	border-color: rgba(255, 255, 255, .6);
+	background: transparent;
+	color: #fff;
+}
+
+.kijs-admin .kijs-fp-savebar .kijs-btn:disabled {
+	opacity: .5;
+	cursor: default;
+}
+
+.kijs-admin .kijs-fp-savebar[data-kind="success"] {
+	border-color: #1a8a4a;
+	background: #1a8a4a;
+}
+
+.kijs-admin .kijs-fp-savebar[data-kind="error"] {
+	border-color: #b32d2e;
+	background: #b32d2e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kijs-admin .kijs-fp-dots span {
+		animation: none;
+	}
+}
+
+/* With JavaScript, long groups show 10 options until "Show all" is used; without it every option shows */
+body.js .kijs-admin .kijs-fp-group:not(.is-expanded) .kijs-fp-extra {
+	display: none;
+}
+
+body.no-js .kijs-admin .kijs-fp-more {
+	display: none;
+}
+
+/* Appearance step: Pro appearance settings */
+.kijs-admin .kijs-features {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-features li {
+	display: flex;
+	gap: 12px;
+	margin: 0;
+	padding: 14px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 10px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-features-icon {
+	display: inline-flex;
+	flex: 0 0 36px;
+	align-items: center;
+	justify-content: center;
+	height: 36px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 18px;
+}
+
+.kijs-admin .kijs-features p {
+	margin: 0;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-features .kijs-features-title {
+	margin-bottom: 2px;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Back / next */
+.kijs-admin .kijs-wizard-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.kijs-admin .kijs-wizard-nav-end {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-left: auto;
+}
+
+.kijs-admin .kijs-wizard-nav .kijs-btn {
+	min-height: 40px;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-btn[disabled] {
+	opacity: .45;
+	cursor: default;
+	pointer-events: none;
+}
+
+/* Recommended apps */
+.kijs-admin .kijs-rec-apps-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+}
+
+.kijs-admin .kijs-rec-app {
+	display: flex;
+	flex: 1 1 220px;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-rec-app img {
+	flex: 0 0 68px;
+	width: 68px;
+	height: 68px;
+	border-radius: 6px;
+	object-fit: cover;
+}
+
+.kijs-admin .kijs-rec-app p {
+	margin: 0;
+}
+
+.kijs-admin .kijs-rec-app-name {
+	margin-bottom: 6px !important;
+	color: var(--kijs-ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-rec-app-desc {
+	max-width: 300px;
+	color: var(--kijs-ink);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+/* Trusted jewelers */
+.kijs-admin .kijs-ext-icon {
+	color: var(--kijs-ink);
+	font-size: 14px;
+	vertical-align: -2px;
+}
+
+.kijs-admin .kijs-trusted .kijs-card-desc {
+	margin-bottom: 16px;
+}
+
+/* Name groups share one grid cell, so the list keeps the height of the tallest group */
+.kijs-admin .kijs-jewelers {
+	display: grid;
+	margin: 0 0 20px;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-jewelers-group {
+	display: flex;
+	flex-wrap: wrap;
+	grid-area: 1 / 1;
+	justify-content: space-between;
+	gap: 8px 24px;
+	margin: 0;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(6px);
+	transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+}
+
+.kijs-admin .kijs-jewelers-group.is-active {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: opacity .45s ease, transform .45s ease, visibility 0s;
+}
+
+.kijs-admin .kijs-jewelers-group span {
+	color: var(--kijs-text);
+	font-size: 14px;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* Live store cards: the store logo over the configurator, the bare configurator on hover */
+.kijs-admin .kijs-showcase {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 345px));
+	gap: 20px;
+	margin-bottom: 20px;
+}
+
+.kijs-admin .kijs-showcase-card {
+	overflow: hidden;
+	border: 1px solid var(--kijs-border);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-showcase-media {
+	position: relative;
+	display: block;
+	aspect-ratio: 344 / 342;
+	overflow: hidden;
+	border-bottom: 1px solid var(--kijs-line);
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-showcase-media img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.kijs-admin .kijs-showcase-media .kijs-showcase-live {
+	opacity: 0;
+	transition: opacity .3s ease;
+}
+
+.kijs-admin .kijs-showcase-media:hover .kijs-showcase-live,
+.kijs-admin .kijs-showcase-media:focus-visible .kijs-showcase-live {
+	opacity: 1;
+}
+
+.kijs-admin .kijs-showcase-media:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-showcase-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 18px 20px 22px;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.kijs-admin .kijs-showcase-link:hover,
+.kijs-admin .kijs-showcase-link:focus {
+	color: var(--kijs-ink-strong);
+}
+
+.kijs-admin .kijs-showcase-link i {
+	font-size: 15px;
+	text-decoration: none;
+}
+
+.kijs-admin .kijs-trusted-foot {
+	margin: 0;
+	color: var(--kijs-ink);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-trusted-foot a {
+	color: var(--kijs-ink);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kijs-admin .kijs-jewelers-group,
+	.kijs-admin .kijs-jewelers-group.is-active,
+	.kijs-admin .kijs-showcase-media .kijs-showcase-live {
+		transform: none;
+		transition: none;
+	}
+}
+
+@media (max-width: 1280px) {
+	.kijs-admin .kijs-fp-grid {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-fp-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-wizard-tabs {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-wizard-cols-aside {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin.kijs-overview {
+		margin-right: 10px;
+	}
+
+	.kijs-admin .kijs-wizard-cols,
+	.kijs-admin .kijs-features {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-fp-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-plan-card {
+		min-height: 0;
+	}
+
+	.kijs-admin .kijs-plan-card .kijs-btn {
+		margin-top: 20px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-showcase {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-jewelers-group {
+		justify-content: flex-start;
+		gap: 6px 18px;
+	}
+
+	.kijs-admin .kijs-jewelers-group span {
+		font-size: 12.5px;
+		white-space: normal;
+	}
+
+	.kijs-admin .kijs-card {
+		padding: 18px 16px 16px;
+	}
+
+	.kijs-admin .kijs-wizard-panel {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-wizard-tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* Two tabs per row leave no room for the tag; the panel's "Step n of 5 • Optional" line still says it */
+	.kijs-admin .kijs-wizard-tab-tag {
+		display: none;
+	}
+
+	.kijs-admin .kijs-store-page {
+		flex-wrap: wrap;
+	}
+
+	.kijs-admin .kijs-store-page-actions {
+		width: 100%;
+	}
+
+	/* Filter & Pricing preview: search on its own row, two cards per row */
+	.kijs-admin .kijs-fp-search {
+		flex-basis: 100%;
+		order: -1;
+		max-width: none;
+	}
+
+	.kijs-admin .kijs-fp-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-fp-body {
+		padding: 12px 10px;
+	}
+
+	.kijs-admin .kijs-fp-body.is-list .kijs-fp-card {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 6px;
+	}
+
+	/* Keep the shortcode next to its icon: icon (36px) + gap (12px), with room for rounding */
+	.kijs-admin .kijs-shortcodes .kijs-store-page-main {
+		flex-basis: calc(100% - 52px);
+	}
+
+	.kijs-admin .kijs-wizard-nav .kijs-btn {
+		flex: 1 1 auto;
+	}
+
+	.kijs-admin .kijs-wizard-nav-end {
+		flex: 1 1 100%;
+	}
+}
+
+/* =========================================================
+   Plan, laid out like the Plan page of the Pro app
+   ========================================================= */
+.kijs-admin.kijs-plan-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+
+.kijs-admin.kijs-plan-page .kijs-page-header {
+	min-height: 0;
+	margin: 12px 0 0;
+}
+
+.kijs-admin .kijs-plans {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 30px;
+	padding: 20px;
+}
+
+.kijs-admin .kijs-plan {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 20px;
+	border: 1px solid #d3d3d3;
+	border-radius: 10px;
+	background: #f8f8f8;
+}
+
+.kijs-admin .kijs-plan-paid {
+	border: 2px solid #303030;
+}
+
+.kijs-admin .kijs-plan-tag {
+	align-self: flex-start;
+	padding: 6px 12px;
+	border: 1px solid #d3d3d3;
+	border-radius: 6px;
+	background: #fff;
+	color: #303030;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* Free tag on the left, "Active" badge on the right, as in the Pro app */
+.kijs-admin .kijs-plan-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kijs-admin .kijs-plan-head .kijs-plan-tag {
+	align-self: auto;
+}
+
+.kijs-admin .kijs-plan-active {
+	padding: 3px 8px;
+	border: 2px solid #303030;
+	border-radius: 6px;
+	background: #fff;
+	color: #303030;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.kijs-admin .kijs-plan-badge {
+	position: absolute;
+	top: -16px;
+	right: 20px;
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: #303030;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-plan-paid[data-kijs-billing="monthly"] .kijs-plan-badge {
+	display: none;
+}
+
+.kijs-admin .kijs-plan-switch {
+	display: inline-flex;
+	align-self: flex-start;
+	padding: 3px;
+	border: 1px solid #d3d3d3;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-plan-switch button {
+	min-height: 32px;
+	margin: 0;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #303030;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-plan-switch button[aria-checked="true"] {
+	background: #303030;
+	color: #fff;
+}
+
+.kijs-admin .kijs-plan-switch button:focus-visible {
+	outline: 2px solid #303030;
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-plan-desc {
+	margin: 16px 0 0;
+	color: #303030;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-plan-price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	margin: 18px 0 0;
+	color: #1a1a1a;
+}
+
+.kijs-admin .kijs-plan-amount {
+	font-size: 36px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.kijs-admin .kijs-plan-per {
+	margin-left: 2px;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-plan-note {
+	margin-left: auto;
+	padding-left: 12px;
+	color: #303030;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-plan-points {
+	display: grid;
+	gap: 12px;
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-plan-points li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 5px 12px;
+	border-radius: 5px;
+	background: #ccffe2;
+	color: #303030;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-plan-points i {
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-plan-foot {
+	margin-top: auto;
+	padding-top: 40px;
+}
+
+.kijs-admin .kijs-plan-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 43px;
+	margin: 0;
+	padding: 0 20px;
+	border: 1px solid #303030;
+	border-radius: 8px;
+	background: #303030;
+	color: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.kijs-admin .kijs-plan-btn:hover,
+.kijs-admin .kijs-plan-btn:focus {
+	background: #1a1a1a;
+	color: #fff;
+}
+
+.kijs-admin .kijs-plan-btn:focus-visible {
+	outline: 2px solid #303030;
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-plan-btn-outline,
+.kijs-admin .kijs-plan-btn-outline:disabled {
+	border-color: #2f2f2f;
+	background: #fff;
+	color: #8a8a8a;
+	cursor: default;
+}
+
+.kijs-admin .kijs-plan-fine {
+	margin: 10px 0 0;
+	color: #303030;
+	font-size: 12px;
+	text-align: center;
+}
+
+/* "Better Than Generic 3D Configurators" */
+.kijs-admin .kijs-plan-why h2 {
+	margin: 0;
+	padding: 0;
+	color: #303030;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.kijs-admin .kijs-plan-why > p {
+	margin: 16px 0 0;
+	color: #303030;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-plan-why ul {
+	display: grid;
+	gap: 10px;
+	margin: 14px 0 0;
+	padding: 0 0 0 18px;
+	list-style: none;
+}
+
+.kijs-admin .kijs-plan-why li {
+	margin: 0;
+	color: #4a4a4a;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-plan-why-tag {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 14px;
+	padding: 12px;
+	border-radius: 4px;
+	background: #ccffe2;
+	color: #1d4d2f;
+}
+
+.kijs-admin .kijs-plan-why-tag i {
+	font-size: 20px;
+}
+
+.kijs-admin .kijs-plan-why-tag span {
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.kijs-admin .kijs-plan-why-tag strong {
+	display: block;
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.kijs-admin .kijs-plan-why .kijs-plan-why-trust {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+	padding: 6px 12px;
+	border-radius: 4px;
+	background: #ccffe2;
+	color: #1d4d2f;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* Core Features */
+.kijs-admin .kijs-compare {
+	padding: 20px;
+}
+
+.kijs-admin .kijs-compare table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+.kijs-admin .kijs-compare thead th {
+	padding: 0 0 12px;
+	color: #303030;
+	font-size: 13px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.kijs-admin .kijs-compare thead th:first-child {
+	width: 48%;
+	color: #1a1a1a;
+	font-size: 17px;
+	font-weight: 700;
+	text-align: left;
+}
+
+.kijs-admin .kijs-compare tbody th,
+.kijs-admin .kijs-compare tbody td {
+	padding: 12px 0;
+	border-top: 1px solid #e3e3e3;
+	vertical-align: middle;
+}
+
+.kijs-admin .kijs-compare tbody tr:first-child th,
+.kijs-admin .kijs-compare tbody tr:first-child td {
+	border-top: 0;
+}
+
+.kijs-admin .kijs-compare tbody th {
+	padding-right: 24px;
+	font-weight: 400;
+	text-align: left;
+}
+
+.kijs-admin .kijs-compare tbody th strong {
+	display: block;
+	color: #303030;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-compare tbody th span {
+	display: block;
+	margin-top: 4px;
+	color: #303030;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-compare td {
+	text-align: center;
+}
+
+.kijs-admin .kijs-compare .kijs-yes,
+.kijs-admin .kijs-compare .kijs-no {
+	font-size: 20px;
+	line-height: 1;
+}
+
+.kijs-admin .kijs-compare .kijs-yes {
+	color: #2e7d4f;
+}
+
+.kijs-admin .kijs-compare .kijs-no {
+	color: #e5484d;
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-plans {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-plan-why {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin.kijs-plan-page {
+		margin-right: 10px;
+	}
+
+	.kijs-admin .kijs-plans {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 30px;
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-plan-foot {
+		padding-top: 24px;
+	}
+}
+
+/* Phones: each feature on its own block, the three columns as labelled marks */
+@media (max-width: 600px) {
+	.kijs-admin .kijs-compare {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-compare thead tr {
+		display: block;
+	}
+
+	.kijs-admin .kijs-compare thead th:not(:first-child) {
+		display: none;
+	}
+
+	.kijs-admin .kijs-compare thead th:first-child {
+		display: block;
+		width: auto;
+	}
+
+	.kijs-admin .kijs-compare tbody tr {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		padding: 12px 0;
+		border-top: 1px solid #e3e3e3;
+	}
+
+	.kijs-admin .kijs-compare tbody tr:first-child {
+		border-top: 0;
+	}
+
+	.kijs-admin .kijs-compare tbody th,
+	.kijs-admin .kijs-compare tbody td {
+		padding: 0;
+		border-top: 0;
+	}
+
+	.kijs-admin .kijs-compare tbody th {
+		grid-column: 1 / -1;
+		padding: 0 0 10px;
+	}
+
+	.kijs-admin .kijs-compare tbody td {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+	}
+
+	/* Two-line labels ("Other 3D Configurators") keep the marks on one line */
+	.kijs-admin .kijs-compare tbody td::before {
+		content: attr(data-label);
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		min-height: 36px;
+		color: #6b6b6b;
+		line-height: 1.5;
+		font-size: 11px;
+		font-weight: 600;
+		text-align: center;
+	}
+}
+
+/* =========================================================
+   Premium Features, laid out like the Premium Features tab
+   of the Keyideas ring builder plugin
+   ========================================================= */
+.kijs-admin.kijs-premium-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+
+.kijs-admin.kijs-premium-page .kijs-page-header {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 0;
+	margin: 12px 0 0;
+}
+
+.kijs-admin .kijs-pro-header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* Light button on the dark plan card and call to action */
+.kijs-admin .kijs-pro-btn-light {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 42px;
+	padding: 0 18px;
+	border: 1px solid #fff;
+	border-radius: var(--kijs-radius-sm);
+	background: #fff;
+	color: #111;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color .15s ease, border-color .15s ease;
+}
+
+.kijs-admin .kijs-pro-btn-light:hover,
+.kijs-admin .kijs-pro-btn-light:focus {
+	border-color: #e5e5e5;
+	background: #e5e5e5;
+	color: #111;
+}
+
+.kijs-admin .kijs-pro-btn-light:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+/* Hero: pitch + plan */
+.kijs-admin .kijs-pro-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+	overflow: hidden;
+	border: 1px solid var(--kijs-border);
+	border-radius: 16px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-pro-hero-pitch {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 36px 36px 32px;
+	background: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, .07) 1px, transparent 0) 0 0 / 18px 18px, #fff;
+}
+
+.kijs-admin .kijs-pro-eyebrow {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-pro-hero-pitch h2 {
+	max-width: 560px;
+	margin: 16px 0 12px;
+	padding: 0;
+	color: var(--kijs-ink);
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -.01em;
+}
+
+.kijs-admin .kijs-pro-hero-pitch > p {
+	max-width: 600px;
+	margin: 0 0 28px;
+	color: var(--kijs-text);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.kijs-admin .kijs-pro-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-pro-stats li {
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 12px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-pro-stats strong {
+	display: block;
+	color: var(--kijs-ink);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.kijs-admin .kijs-pro-stats span {
+	color: var(--kijs-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+/* Plan card */
+.kijs-admin .kijs-pro-plan {
+	display: flex;
+	flex-direction: column;
+	padding: 32px 30px;
+	background: #111;
+	color: #d4d4d4;
+}
+
+.kijs-admin .kijs-pro-plan-tag {
+	align-self: flex-start;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .12);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-pro-plan-from {
+	margin: 18px 0 0;
+	color: #a3a3a3;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pro-plan-price {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	margin: 0;
+	color: #fff;
+}
+
+.kijs-admin .kijs-pro-plan-price strong {
+	font-size: 44px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -.02em;
+}
+
+.kijs-admin .kijs-pro-plan-price span {
+	color: #a3a3a3;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-pro-plan-note {
+	margin: 4px 0 20px;
+	color: #a3a3a3;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pro-plan-includes {
+	margin: 0 0 10px;
+	padding-top: 18px;
+	border-top: 1px solid rgba(255, 255, 255, .14);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-pro-plan ul {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-pro-plan li {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+	color: #d4d4d4;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-pro-plan li i {
+	display: inline-flex;
+	flex: 0 0 18px;
+	align-items: center;
+	justify-content: center;
+	height: 18px;
+	margin-top: 1px;
+	border-radius: 50%;
+	background: #ccf7e3;
+	color: #0b6b47;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-pro-plan .kijs-pro-btn-light {
+	width: 100%;
+	margin-top: auto;
+}
+
+.kijs-admin .kijs-pro-plan-fine {
+	margin: 12px 0 0;
+	color: #8a8a8a;
+	font-size: 12px;
+	text-align: center;
+}
+
+/* Body of a numbered section (the header is the Settings page's .kijs-set-section-head) */
+.kijs-admin .kijs-pro-section-body {
+	padding: 4px 20px 20px;
+}
+
+/* Segmented control: Free vs Pro rows */
+.kijs-admin .kijs-pro-segment,
+.kijs-admin .kijs-pro-tabs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 16px;
+	padding: 4px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-pro-segment button,
+.kijs-admin .kijs-pro-tabs button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--kijs-ink);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-pro-segment button:hover,
+.kijs-admin .kijs-pro-tabs button:hover {
+	background: #f4f4f4;
+}
+
+.kijs-admin .kijs-pro-segment button.is-active,
+.kijs-admin .kijs-pro-tabs button.is-active {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-pro-segment button:focus-visible,
+.kijs-admin .kijs-pro-tabs button:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+/* Comparison table (relative, so its screen-reader texts scroll with it) */
+.kijs-admin .kijs-pro-table-wrap {
+	position: relative;
+	overflow-x: auto;
+	border: 1px solid var(--kijs-border);
+	border-radius: 12px;
+}
+
+.kijs-admin .kijs-pro-table {
+	width: 100%;
+	min-width: 560px;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pro-table th,
+.kijs-admin .kijs-pro-table td {
+	padding: 12px 18px;
+	border-bottom: 1px solid var(--kijs-line);
+	text-align: center;
+	vertical-align: middle;
+}
+
+.kijs-admin .kijs-pro-table tbody tr:last-child th,
+.kijs-admin .kijs-pro-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.kijs-admin .kijs-pro-table thead th {
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-pro-table thead th:first-child,
+.kijs-admin .kijs-pro-table th[scope="row"] {
+	text-align: left;
+}
+
+.kijs-admin .kijs-pro-table th[scope="row"] strong {
+	display: block;
+	color: var(--kijs-ink);
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-pro-table th[scope="row"] span {
+	display: block;
+	margin-top: 2px;
+	color: var(--kijs-muted);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-pro-table td,
+.kijs-admin .kijs-pro-table thead th:not(:first-child) {
+	width: 150px;
+}
+
+.kijs-admin .kijs-pro-table .is-pro {
+	background: #f4f4f4;
+}
+
+.kijs-admin .kijs-pro-table thead .is-pro span {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-pro-table tbody tr:hover th,
+.kijs-admin .kijs-pro-table tbody tr:hover td {
+	background: #fafafa;
+}
+
+.kijs-admin .kijs-pro-table tbody tr:hover .is-pro {
+	background: #efefef;
+}
+
+.kijs-admin .kijs-pro-yes,
+.kijs-admin .kijs-pro-no {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	font-size: 15px;
+}
+
+.kijs-admin .kijs-pro-yes {
+	background: #ccf7e3;
+	color: #0b6b47;
+}
+
+.kijs-admin .is-pro .kijs-pro-yes {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-pro-no {
+	background: #ececec;
+	color: #a3a3a3;
+}
+
+/* Feature catalogue */
+.kijs-admin .kijs-pro-tabs {
+	margin-bottom: 12px;
+}
+
+.kijs-admin .kijs-pro-tabs button {
+	height: 34px;
+	padding: 0 12px;
+}
+
+.kijs-admin .kijs-pro-tabs-count {
+	min-width: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, .07);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+}
+
+.kijs-admin .kijs-pro-tabs button.is-active .kijs-pro-tabs-count {
+	background: rgba(255, 255, 255, .2);
+}
+
+.kijs-admin .kijs-pro-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-bottom: 18px;
+	color: var(--kijs-muted);
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-pro-badge {
+	display: inline-block;
+	padding: 1px 7px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 4px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pro-badge-pro {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-pro-badge-free {
+	border-color: #31b978;
+	background: #eefaf3;
+	color: #087542;
+}
+
+.kijs-admin .kijs-pro-panel-intro {
+	margin: 0 0 14px;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pro-panel-intro strong {
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-pro-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 14px;
+}
+
+.kijs-admin .kijs-pro-card {
+	display: flex;
+	flex-direction: column;
+	padding: 18px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 12px;
+	background: var(--kijs-panel);
+	transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+
+.kijs-admin .kijs-pro-card:hover {
+	border-color: var(--kijs-ink);
+	background: #fff;
+	transform: translateY(-2px);
+}
+
+.kijs-admin .kijs-pro-card-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.kijs-admin .kijs-pro-card-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 20px;
+}
+
+.kijs-admin .kijs-pro-card h3 {
+	margin: 0 0 6px;
+	padding: 0;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.kijs-admin .kijs-pro-card p {
+	margin: 0;
+	color: var(--kijs-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-pro-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-pro-chips li {
+	margin: 0;
+	padding: 2px 8px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-pro-card p.kijs-pro-card-where {
+	margin-top: auto;
+	padding-top: 12px;
+	color: var(--kijs-muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+/* Gallery */
+.kijs-admin .kijs-pro-gallery {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+
+.kijs-admin .kijs-pro-gallery-stage {
+	position: relative;
+	display: block;
+	width: 100%;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--kijs-border);
+	border-radius: 14px;
+	background: #fff;
+	cursor: zoom-in;
+}
+
+.kijs-admin .kijs-pro-gallery-stage img {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 440px;
+	padding: 12px;
+	object-fit: contain;
+}
+
+.kijs-admin .kijs-pro-gallery-zoom {
+	position: absolute;
+	right: 12px;
+	bottom: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: rgba(17, 17, 17, .85);
+	color: #fff;
+	font-size: 12px;
+	opacity: 0;
+	transition: opacity .15s ease;
+}
+
+.kijs-admin .kijs-pro-gallery-stage:hover .kijs-pro-gallery-zoom,
+.kijs-admin .kijs-pro-gallery-stage:focus-visible .kijs-pro-gallery-zoom {
+	opacity: 1;
+}
+
+.kijs-admin .kijs-pro-gallery-caption {
+	margin: 0 0 14px;
+	color: var(--kijs-muted);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-pro-gallery-caption strong {
+	color: var(--kijs-ink);
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-pro-gallery-thumbs {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.kijs-admin .kijs-pro-gallery-thumb {
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+	cursor: pointer;
+	opacity: .7;
+	transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.kijs-admin .kijs-pro-gallery-thumb img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+}
+
+.kijs-admin .kijs-pro-gallery-thumb:hover,
+.kijs-admin .kijs-pro-gallery-thumb:focus-visible {
+	opacity: 1;
+}
+
+.kijs-admin .kijs-pro-gallery-thumb.is-active {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+	opacity: 1;
+}
+
+/* Closing call to action */
+.kijs-admin .kijs-pro-cta {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+	gap: 32px;
+	align-items: center;
+	padding: 32px 36px;
+	border-radius: 16px;
+	background: #111;
+	color: #d4d4d4;
+}
+
+.kijs-admin .kijs-pro-cta h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	color: #fff;
+	font-size: 22px;
+	font-weight: 700;
+}
+
+.kijs-admin .kijs-pro-cta-text > p {
+	margin: 0 0 20px;
+	color: #d4d4d4;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-pro-cta-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-pro-cta-stores p {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 12px;
+	color: #a3a3a3;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-pro-cta-stores ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-pro-cta-stores li {
+	margin: 0;
+}
+
+.kijs-admin .kijs-pro-cta-stores a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: #fff;
+	color: #111;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.kijs-admin .kijs-pro-cta-stores a:hover,
+.kijs-admin .kijs-pro-cta-stores a:focus {
+	background: #e5e5e5;
+	color: #111;
+}
+
+/* Enlarged gallery image */
+.kijs-pro-lightbox-open {
+	overflow: hidden;
+}
+
+.kijs-admin .kijs-pro-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 40px;
+	background: rgba(0, 0, 0, .85);
+}
+
+.kijs-admin .kijs-pro-lightbox[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-pro-lightbox img {
+	max-width: 100%;
+	max-height: 100%;
+	border-radius: 12px;
+	background: #fff;
+	object-fit: contain;
+}
+
+.kijs-admin .kijs-pro-lightbox-close {
+	position: absolute;
+	top: 16px;
+	right: 20px;
+	width: 40px;
+	height: 40px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .15);
+	color: #fff;
+	font-size: 26px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-pro-lightbox-close:hover,
+.kijs-admin .kijs-pro-lightbox-close:focus-visible {
+	background: rgba(255, 255, 255, .3);
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-pro-hero,
+	.kijs-admin .kijs-pro-gallery,
+	.kijs-admin .kijs-pro-cta {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin.kijs-premium-page {
+		margin-right: 10px;
+	}
+
+	.kijs-admin .kijs-pro-hero-pitch {
+		padding: 24px 20px;
+	}
+
+	.kijs-admin .kijs-pro-hero-pitch h2 {
+		font-size: 22px;
+	}
+
+	.kijs-admin .kijs-pro-stats {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-pro-plan,
+	.kijs-admin .kijs-pro-cta {
+		padding: 24px 20px;
+	}
+
+	.kijs-admin .kijs-pro-section-body {
+		padding: 4px 16px 16px;
+	}
+
+	.kijs-admin .kijs-pro-gallery-stage img {
+		height: 300px;
+	}
+
+	.kijs-admin .kijs-pro-lightbox {
+		padding: 16px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-pro-header-actions {
+		flex: 1 1 100%;
+	}
+
+	.kijs-admin .kijs-pro-header-actions > * {
+		flex: 1 1 auto;
+	}
+
+	/* The table fits the screen (the feature names wrap) instead of scrolling sideways */
+	.kijs-admin .kijs-pro-table {
+		min-width: 0;
+		font-size: 12px;
+	}
+
+	.kijs-admin .kijs-pro-table th,
+	.kijs-admin .kijs-pro-table td {
+		padding: 10px 8px;
+	}
+
+	.kijs-admin .kijs-pro-table td,
+	.kijs-admin .kijs-pro-table thead th:not(:first-child) {
+		width: 64px;
+	}
+
+	.kijs-admin .kijs-pro-gallery-thumbs {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kijs-admin .kijs-pro-card,
+	.kijs-admin .kijs-pro-card:hover {
+		transform: none;
+		transition: none;
+	}
+}
+
+/* =========================================================
+   Settings, laid out like the Settings page of the Pro app
+   ========================================================= */
+.kijs-admin.kijs-settings-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+
+.kijs-admin.kijs-settings-page .kijs-page-header {
+	min-height: 0;
+	margin: 12px 0 0;
+}
+
+.kijs-admin.kijs-settings-page > .notice {
+	margin: 0;
+}
+
+.kijs-admin .kijs-set-section {
+	padding: 0;
+	overflow: hidden;
+}
+
+/* Numbered section header; clicking it folds the section (native <details>) */
+.kijs-admin .kijs-set-section-head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 18px 20px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.kijs-admin .kijs-set-section-head::-webkit-details-marker {
+	display: none;
+}
+
+.kijs-admin .kijs-set-section[open] > .kijs-set-section-head {
+	border-bottom: 1px solid var(--kijs-line);
+}
+
+.kijs-admin .kijs-set-section-head:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: -2px;
+}
+
+.kijs-admin .kijs-set-num {
+	display: inline-flex;
+	flex: 0 0 40px;
+	align-items: center;
+	justify-content: center;
+	height: 40px;
+	border: 2px solid var(--kijs-ink);
+	border-radius: 50%;
+	color: var(--kijs-ink);
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-set-section-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-set-section-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	color: var(--kijs-ink-strong);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.kijs-admin .kijs-set-required {
+	padding: 1px 8px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-set-section-desc {
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-set-chevron {
+	flex: 0 0 auto;
+	color: var(--kijs-ink);
+	font-size: 22px;
+	transition: transform .15s ease;
+}
+
+.kijs-admin .kijs-set-section:not([open]) .kijs-set-chevron {
+	transform: rotate(180deg);
+}
+
+.kijs-admin .kijs-set-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: start;
+	gap: 24px;
+	padding: 20px;
+}
+
+.kijs-admin .kijs-set-main,
+.kijs-admin .kijs-set-pricing {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-set-box {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+	padding: 18px 20px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-set-box-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0;
+	padding: 0;
+	color: var(--kijs-ink-strong);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.kijs-admin .kijs-set-box-desc {
+	margin: 6px 0 0;
+	color: var(--kijs-ink);
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.kijs-admin .kijs-set-box code,
+.kijs-admin .kijs-set-slug-note code {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--kijs-panel);
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-set-base {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 14px 0;
+	padding: 10px 14px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-set-base span {
+	color: var(--kijs-ink);
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-set-base code {
+	padding: 0;
+	background: none;
+	color: var(--kijs-muted);
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+/* Configurator rows: "1. Ring", "2. Jewelry" */
+.kijs-admin .kijs-set-config {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 10px;
+	padding: 10px 14px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+}
+
+.kijs-admin .kijs-set-config-check {
+	display: inline-flex;
+	flex: 0 0 18px;
+	align-items: center;
+	justify-content: center;
+	height: 18px;
+	border-radius: 3px;
+	background: var(--kijs-ink);
+	color: #fff;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-set-config-name {
+	flex: 1 1 auto;
+	color: var(--kijs-ink-strong);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-set-free-tag {
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #e6f3ea;
+	color: #1d4d2f;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-set-slug {
+	display: flex;
+	align-items: center;
+	margin-top: 8px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-set-slug input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-set-slug input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-set-slug:focus-within {
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-set-slug a {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 14px;
+	color: var(--kijs-ink);
+	font-size: 18px;
+	text-decoration: none;
+}
+
+.kijs-admin .kijs-set-slug-note {
+	margin: 6px 0 0;
+	color: var(--kijs-muted);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-set-box-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-top: 18px;
+	padding-top: 14px;
+	border-top: 1px solid var(--kijs-line);
+}
+
+.kijs-admin .kijs-set-meta {
+	margin: 0;
+	color: var(--kijs-text);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-set-meta a,
+.kijs-admin .kijs-set-addon-links a {
+	color: var(--kijs-ink);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-set-box .kijs-btn {
+	cursor: pointer;
+}
+
+/* Pricing URL cards */
+.kijs-admin .kijs-set-price-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+	margin-bottom: 12px;
+}
+
+.kijs-admin .kijs-set-price-head a {
+	color: var(--kijs-ink);
+	font-size: 13px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-set-price-row {
+	display: flex;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-set-box input[type="url"] {
+	flex: 1 1 auto;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 8px;
+	background: #fff;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-set-box input[type="url"]:focus {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+	outline: none;
+}
+
+.kijs-admin .kijs-set-price-row .kijs-btn {
+	flex: 0 0 auto;
+	min-height: 44px;
+}
+
+/* Pro-only fields and add-ons */
+.kijs-admin .kijs-set-box.is-locked {
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-set-box.is-locked .kijs-set-box-title {
+	color: var(--kijs-text);
+}
+
+.kijs-admin .kijs-set-box.is-locked input[type="url"]:disabled {
+	border-color: var(--kijs-border);
+	background: #fafafa;
+	cursor: not-allowed;
+}
+
+.kijs-admin .kijs-set-lock {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font-size: 15px;
+}
+
+.kijs-admin .kijs-set-addon .kijs-set-price-head {
+	margin-bottom: 4px;
+}
+
+.kijs-admin .kijs-set-addon-links {
+	margin: 12px 0 0;
+	font-size: 13px;
+}
+
+/* Pricing service */
+.kijs-admin .kijs-set-service {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-set-service-text {
+	flex: 1 1 260px;
+	min-width: 0;
+}
+
+/* Preview carousel */
+.kijs-admin .kijs-set-preview {
+	position: sticky;
+	top: 48px;
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 0;
+}
+
+.kijs-admin .kijs-set-slides {
+	display: flex;
+	overflow-x: auto;
+	gap: 12px;
+	scroll-snap-type: x mandatory;
+}
+
+.kijs-admin .kijs-set-slide {
+	flex: 0 0 100%;
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+.kijs-admin .kijs-set-preview img {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--kijs-line);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-set-slide figcaption {
+	margin-top: 14px;
+	color: var(--kijs-ink-strong);
+	font-size: 16px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.kijs-admin .kijs-set-dots {
+	display: none;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.kijs-admin .kijs-set-preview.is-enhanced .kijs-set-slides {
+	display: block;
+	overflow: visible;
+}
+
+.kijs-admin .kijs-set-preview.is-enhanced .kijs-set-slide:not(.is-current) {
+	display: none;
+}
+
+.kijs-admin .kijs-set-preview.is-enhanced .kijs-set-dots {
+	display: flex;
+}
+
+.kijs-admin .kijs-set-dots button {
+	width: 9px;
+	height: 9px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #d0d0d0;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-set-dots button[aria-current="true"] {
+	background: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-set-dots button:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-set-addon-preview {
+	max-width: 420px;
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-set-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-set-preview {
+		position: static;
+		max-width: 520px;
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin.kijs-settings-page {
+		margin-right: 10px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-set-section-head,
+	.kijs-admin .kijs-set-body {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-set-box {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-set-price-row {
+		flex-direction: column;
+	}
+
+	.kijs-admin .kijs-set-box-foot .kijs-btn {
+		width: 100%;
+	}
+}
+
+/* =========================================================
+   Appearance, laid out like the Appearance page of the Pro app
+   (sections reuse the Settings page's numbered cards)
+   ========================================================= */
+.kijs-admin .kijs-ap-header {
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kijs-admin .kijs-ap-header .kijs-btn[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-ap-notice {
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ap-notice[hidden],
+.kijs-admin .kijs-ap-section[hidden],
+.kijs-admin .kijs-fp-state[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-ap-notice[data-kind="success"] {
+	border-color: #bbe5cf;
+	background: #eefaf3;
+	color: #11795a;
+}
+
+.kijs-admin .kijs-ap-notice[data-kind="error"] {
+	border-color: #f2c7c7;
+	background: #fdf0f0;
+	color: #8a1f11;
+}
+
+.kijs-admin .kijs-ap-body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+}
+
+.kijs-admin .kijs-ap-label {
+	display: block;
+	margin-bottom: 6px;
+	color: var(--kijs-ink);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+/* Languages */
+.kijs-admin .kijs-ap-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 14px;
+}
+
+.kijs-admin .kijs-ap-chip {
+	min-height: 36px;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ap-chip.is-on {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-ap-chip:focus-visible,
+.kijs-admin .kijs-ap-preset:focus-visible,
+.kijs-admin .kijs-ap-link-btn:focus-visible,
+.kijs-admin .kijs-ap-edit:focus-visible {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-ap-lang-rows {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 24px;
+	margin-top: 14px;
+}
+
+.kijs-admin .kijs-ap-lang-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-ap-lang-name {
+	color: var(--kijs-ink);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ap-flag {
+	font-size: 15px;
+}
+
+.kijs-admin .kijs-ap-default {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: var(--kijs-ink);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ap-link-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 2px 8px;
+	border: 1px solid var(--kijs-ink);
+	border-radius: 4px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ap-lang-actions {
+	display: inline-flex;
+	gap: 6px;
+	margin-left: auto;
+}
+
+.kijs-admin .kijs-ap-lang-actions .kijs-btn {
+	cursor: pointer;
+}
+
+/* Ring sizes */
+.kijs-admin .kijs-ap-size-row {
+	display: flex;
+	gap: 16px;
+	margin-top: 14px;
+}
+
+.kijs-admin .kijs-ap-select,
+.kijs-admin .kijs-ap-input {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background-color: #fff;
+	color: var(--kijs-ink);
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-ap-size-row .kijs-ap-select {
+	flex: 0 0 300px;
+	width: 300px;
+}
+
+.kijs-admin .kijs-ap-size-field {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ap-size-field.is-editing {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-ap-sizes {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	padding: 10px 12px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--kijs-ink);
+	font-size: 13px;
+	resize: vertical;
+}
+
+.kijs-admin .kijs-ap-sizes[readonly] {
+	color: var(--kijs-muted);
+}
+
+.kijs-admin .kijs-ap-sizes:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-ap-edit {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 0 14px;
+	border: 0;
+	border-left: 1px solid var(--kijs-border);
+	background: none;
+	color: var(--kijs-ink);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+/* Theme presets */
+.kijs-admin .kijs-ap-presets {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.kijs-admin .kijs-ap-preset {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--kijs-ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ap-preset.is-on {
+	border-color: var(--kijs-ink);
+	box-shadow: inset 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-ap-swatches {
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.kijs-admin .kijs-ap-swatches span {
+	width: 16px;
+	height: 16px;
+	margin-left: -4px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px var(--kijs-line);
+}
+
+.kijs-admin .kijs-ap-swatches span:first-child {
+	margin-left: 0;
+}
+
+.kijs-admin .kijs-ap-preset-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-ap-preset-text strong {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ap-preset-text span {
+	color: var(--kijs-muted);
+	font-size: 12px;
+}
+
+/* Colors */
+.kijs-admin .kijs-ap-color-row {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 260px));
+	gap: 16px;
+	margin-top: 14px;
+}
+
+.kijs-admin .kijs-ap-color {
+	display: block;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-ap-color-input {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ap-color-input input[type="color"] {
+	flex: 0 0 24px;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--kijs-line);
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ap-color-input input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-ap-color-input input[type="text"]:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-ap-color-input:focus-within {
+	border-color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-ap-color-input input.is-invalid {
+	color: #b32d2e;
+}
+
+.kijs-admin .kijs-ap-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-ap-actions .kijs-btn {
+	cursor: pointer;
+}
+
+/* Typography */
+.kijs-admin .kijs-ap-type-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.kijs-admin .kijs-ap-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px 16px;
+	margin-top: 14px;
+}
+
+.kijs-admin .kijs-ap-field,
+.kijs-admin .kijs-ap-fields .kijs-ap-color {
+	min-width: 0;
+}
+
+.kijs-admin .kijs-ap-unit {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ap-unit:focus-within,
+.kijs-admin .kijs-ap-select:focus,
+.kijs-admin .kijs-ap-input:focus {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+	outline: none;
+}
+
+.kijs-admin .kijs-ap-unit input {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	font-size: 14px;
+}
+
+.kijs-admin .kijs-ap-unit input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-ap-unit span {
+	color: var(--kijs-muted);
+	font-size: 13px;
+}
+
+/* Audio */
+.kijs-admin .kijs-ap-audio {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-ap-savebar {
+	position: sticky;
+	bottom: 12px;
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-ap-type-grid,
+	.kijs-admin .kijs-ap-lang-rows {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-ap-color-row {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin .kijs-ap-presets,
+	.kijs-admin .kijs-ap-color-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-ap-size-row {
+		flex-direction: column;
+	}
+
+	.kijs-admin .kijs-ap-size-row .kijs-ap-select {
+		flex-basis: auto;
+		width: 100%;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-ap-body {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-ap-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-ap-lang-actions {
+		margin-left: 0;
+	}
+}
+
+/* =========================================================
+   Contact Us
+   ========================================================= */
+.kijs-admin .kijs-contact {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	gap: 24px;
+	align-items: start;
+}
+
+.kijs-admin .kijs-contact-form,
+.kijs-admin .kijs-contact-card {
+	border: 1px solid var(--kijs-border);
+	border-radius: var(--kijs-radius);
+	background: #fff;
+}
+
+.kijs-admin .kijs-contact-form {
+	padding: 30px 32px 32px;
+}
+
+.kijs-admin .kijs-contact-form-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 24px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--kijs-line);
+}
+
+.kijs-admin .kijs-contact-form-icon,
+.kijs-admin .kijs-contact-channel > i:first-child {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--kijs-line);
+	border-radius: 10px;
+	background: var(--kijs-panel);
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-contact-form-icon {
+	flex: 0 0 48px;
+	height: 48px;
+	font-size: 22px;
+}
+
+.kijs-admin .kijs-contact-form-head > div {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-contact-form-head h4 {
+	margin: 0 0 2px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-contact-form-head p {
+	margin: 0;
+	color: var(--kijs-muted);
+	font-size: 13.5px;
+}
+
+/* The form lives in a shadow root: theme it through its CSS variables and parts */
+.kijs-admin #kijs-contact-form {
+	display: block;
+	min-height: 360px;
+	color: var(--kijs-ink);
+	font-family: var(--kijs-font);
+	--cf-primary: var(--kijs-ink);
+	--cf-radius: var(--kijs-radius-sm);
+	--cf-max-width: 100%;
+	--cf-control-border: var(--kijs-border);
+	--cf-input-text: var(--kijs-ink);
+	--cf-placeholder: var(--kijs-muted);
+	--cf-muted: var(--kijs-panel);
+	--cf-notice-bg: var(--kijs-panel);
+	--cf-notice-border: var(--kijs-line);
+	--cf-actions-align: flex-start;
+}
+
+.kijs-admin #kijs-contact-form::part(button-primary) {
+	min-width: 180px;
+	padding: 13px 26px;
+	border-radius: var(--kijs-radius-sm);
+	background: var(--kijs-ink);
+	box-shadow: none;
+	font-weight: 500;
+}
+
+.kijs-admin #kijs-contact-form::part(version) {
+	display: none;
+}
+
+.kijs-admin #kijs-contact-form::part(success-message) {
+	border: 1px solid #bbf7d0;
+	background: #f0fdf4;
+	color: #166534;
+}
+
+/* Side column */
+.kijs-admin .kijs-contact-side {
+	display: grid;
+	gap: 16px;
+}
+
+.kijs-admin .kijs-contact-card {
+	padding: 20px;
+}
+
+.kijs-admin .kijs-contact-card h5 {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 14px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-contact-channel,
+.kijs-admin .kijs-contact-pro {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid transparent;
+	border-radius: 14px;
+	background: transparent;
+	color: var(--kijs-muted);
+	font-size: 12.5px;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background .15s ease, border-color .15s ease;
+}
+
+.kijs-admin .kijs-contact-channel + .kijs-contact-channel {
+	margin-top: 4px;
+}
+
+.kijs-admin .kijs-contact-channel:hover,
+.kijs-admin .kijs-contact-channel:focus-visible {
+	border-color: var(--kijs-line);
+	background: var(--kijs-panel);
+	color: var(--kijs-muted);
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-contact-channel > i:first-child {
+	flex: 0 0 40px;
+	height: 40px;
+	font-size: 19px;
+	transition: background .15s ease, color .15s ease;
+}
+
+.kijs-admin .kijs-contact-channel:hover > i:first-child {
+	background: var(--kijs-ink);
+	color: #fff;
+}
+
+.kijs-admin .kijs-contact-channel span,
+.kijs-admin .kijs-contact-pro span {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.kijs-admin .kijs-contact-channel strong {
+	display: block;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-contact-go {
+	color: var(--kijs-muted);
+	font-size: 17px;
+	transition: transform .15s ease, color .15s ease;
+}
+
+.kijs-admin .kijs-contact-channel:hover .kijs-contact-go {
+	color: var(--kijs-ink);
+	transform: translate(2px, -2px);
+}
+
+/* Tips: grey info panel */
+.kijs-admin .kijs-contact-tips {
+	background: var(--kijs-panel);
+}
+
+.kijs-admin .kijs-contact-tips h5 i {
+	color: var(--kijs-ink);
+	font-size: 18px;
+}
+
+.kijs-admin .kijs-contact-tips ul {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-contact-tips li {
+	position: relative;
+	margin: 0;
+	padding-left: 28px;
+	color: var(--kijs-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.kijs-admin .kijs-contact-tips li::before {
+	content: "\eb7b"; /* ri-check-line */
+	position: absolute;
+	top: 1px;
+	left: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--kijs-ink);
+	color: #fff;
+	font-family: remixicon !important;
+	font-size: 12px;
+}
+
+/* Pro card: dark, flat */
+.kijs-admin .kijs-contact-pro {
+	padding: 16px 18px;
+	border-radius: var(--kijs-radius);
+	background: var(--kijs-ink);
+	color: rgba(255, 255, 255, .75);
+}
+
+.kijs-admin .kijs-contact-pro:hover,
+.kijs-admin .kijs-contact-pro:focus-visible {
+	background: var(--kijs-ink-strong);
+	color: rgba(255, 255, 255, .75);
+	box-shadow: none;
+}
+
+.kijs-admin .kijs-contact-pro > i:first-child {
+	color: #fff;
+	font-size: 26px;
+}
+
+.kijs-admin .kijs-contact-pro strong {
+	display: block;
+	color: #fff;
+	font-size: 14.5px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-contact-pro .kijs-contact-go {
+	color: #fff;
+}
+
+.kijs-admin .kijs-contact-pro:hover .kijs-contact-go {
+	transform: translateX(3px);
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-contact {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-contact-side {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.kijs-admin .kijs-contact-pro {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 782px) {
+	.kijs-admin .kijs-contact-side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-panel {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-contact-form {
+		padding: 22px 16px;
+	}
+
+	.kijs-admin .kijs-contact-form-head {
+		flex-wrap: wrap;
+	}
+
+	.kijs-admin .kijs-contact-form-head > div {
+		flex-basis: calc(100% - 62px);
+	}
+
+	.kijs-admin #kijs-contact-form::part(button-primary) {
+		width: 100%;
+	}
+}
+
+/* ==========================================================================
+   App Overview → Appearance step, as in the Pro app: settings tabs beside
+   "What shoppers see" (kijs-overview-appearance.js)
+   ========================================================================== */
+.kijs-admin .kijs-ova-live {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: #e8f5ec;
+	color: #1f6b3a;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ova-live span {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #2e9a57;
+}
+
+.kijs-admin .kijs-ova-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+	align-items: start;
+	gap: 14px;
+}
+
+.kijs-admin .kijs-ova-layout[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-ova-settings,
+.kijs-admin .kijs-ova-preview-panel {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid #dedede;
+	border-radius: 8px;
+	background: #fafafa;
+}
+
+.kijs-admin .kijs-ova-preview-panel {
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px;
+	margin: 0 0 14px;
+	border-bottom: 1px solid #e6e6e6;
+}
+
+.kijs-admin .kijs-ova-tab {
+	margin: 0 0 -1px;
+	padding: 0 0 8px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: #8a8f93;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ova-tab:hover,
+.kijs-admin .kijs-ova-tab.is-on {
+	color: #202223;
+}
+
+.kijs-admin .kijs-ova-tab.is-on {
+	border-bottom-color: #202223;
+}
+
+.kijs-admin .kijs-ova-tab:focus-visible {
+	outline: 2px solid #202223;
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-ova-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-ova-panel[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-ova-title {
+	color: #202223;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.kijs-admin .kijs-ova-desc,
+.kijs-admin .kijs-ova-help {
+	margin: -6px 0 0;
+	color: #6d7175;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-ova-help {
+	margin: -4px 0 0;
+}
+
+.kijs-admin .kijs-ova-label {
+	color: #303030;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ova-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-ova-head .kijs-ova-desc {
+	margin: 2px 0 0;
+}
+
+.kijs-admin .kijs-ova-badge {
+	flex: 0 0 auto;
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: #eeeeee;
+	color: #303030;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+/* Language & region */
+.kijs-admin .kijs-ova-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.kijs-admin .kijs-ova-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 10px 0 6px;
+	border: 1px solid #e3e3e3;
+	border-radius: 999px;
+	background: #fff;
+	color: #303030;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 550;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.kijs-admin .kijs-ova-chip img,
+.kijs-admin .kijs-ova-lang-name img {
+	width: 18px;
+	height: 13px;
+	border: 1px solid #e3e3e3;
+	border-radius: 2px;
+	object-fit: cover;
+}
+
+.kijs-admin .kijs-ova-chip:hover {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-ova-chip.is-on {
+	border-color: #202223;
+	background: #202223;
+	color: #fff;
+}
+
+.kijs-admin .kijs-ova-chip:disabled {
+	cursor: wait;
+	opacity: 0.7;
+}
+
+.kijs-admin .kijs-ova-lang-list {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid #e4e4e4;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-lang-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 6px 12px;
+}
+
+.kijs-admin .kijs-ova-lang-row + .kijs-ova-lang-row {
+	border-top: 1px solid #ececec;
+}
+
+.kijs-admin .kijs-ova-lang-name {
+	display: inline-flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	color: #303030;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ova-default {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: #202223;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ova-set-default {
+	padding: 3px 8px;
+	border: 1px solid #d4d4d8;
+	border-radius: 6px;
+	background: #fff;
+	color: #303030;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ova-set-default:hover {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-ova-row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.kijs-admin .kijs-ova-select,
+.kijs-admin .kijs-ova-input,
+.kijs-admin .kijs-ova-unit {
+	width: 100%;
+	max-width: none;
+	min-height: 36px;
+	border: 1px solid #d4d4d8;
+	border-radius: 8px;
+	background-color: #fff;
+	color: #303030;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ova-input {
+	padding: 0 10px;
+}
+
+.kijs-admin .kijs-ova-unit {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	padding-right: 10px;
+}
+
+.kijs-admin .kijs-ova-unit input {
+	width: 100%;
+	min-width: 0;
+	min-height: 34px;
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ova-unit span {
+	color: #6d7175;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-ova-size-field {
+	display: flex;
+	align-items: stretch;
+	overflow: hidden;
+	border: 1px solid #d4d4d8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-size-field.is-editing {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-ova-sizes {
+	flex: 1;
+	min-width: 0;
+	padding: 8px 10px;
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	color: #303030;
+	font-size: 12px;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.kijs-admin .kijs-ova-sizes:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.kijs-admin .kijs-ova-edit {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	padding: 0 14px;
+	border: 0;
+	border-left: 1px solid #e4e4e4;
+	background: #fff;
+	color: #303030;
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+/* Theme */
+.kijs-admin .kijs-ova-presets {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.kijs-admin .kijs-ova-preset {
+	display: flex;
+	min-width: 0;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 9px 10px;
+	border: 1px solid #e3e3e3;
+	border-radius: 10px;
+	background: #fff;
+	color: #303030;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 0.15s ease;
+}
+
+.kijs-admin .kijs-ova-preset:hover {
+	border-color: #9b9b9b;
+}
+
+.kijs-admin .kijs-ova-preset.is-on {
+	padding: 8px 9px;
+	border: 2px solid #202223;
+}
+
+.kijs-admin .kijs-ova-swatches {
+	display: inline-flex;
+	flex: 0 0 auto;
+	padding-top: 1px;
+}
+
+.kijs-admin .kijs-ova-swatches i {
+	width: 14px;
+	height: 14px;
+	border: 1px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px #e3e3e3;
+}
+
+.kijs-admin .kijs-ova-swatches i + i {
+	margin-left: -3px;
+}
+
+.kijs-admin .kijs-ova-preset-copy {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.kijs-admin .kijs-ova-preset-copy strong {
+	color: #202223;
+	font-size: 12px;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.kijs-admin .kijs-ova-preset-copy small {
+	color: #6d7175;
+	font-size: 11px;
+	line-height: 1.35;
+}
+
+.kijs-admin .kijs-ova-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 4px;
+	padding-top: 14px;
+	border-top: 1px solid #e4e2e6;
+}
+
+.kijs-admin .kijs-ova-tune-actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.kijs-admin .kijs-ova-match {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid #d4d4d8;
+	border-radius: 999px;
+	background: #fff;
+	color: #202223;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ova-match:hover {
+	border-color: #202223;
+}
+
+.kijs-admin .kijs-ova-reset {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #202223;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ova-match:disabled,
+.kijs-admin .kijs-ova-reset:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.kijs-admin .kijs-ova-color-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.kijs-admin .kijs-ova-color {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.kijs-admin .kijs-ova-color small {
+	color: #6d7175;
+	font-size: 11px;
+	line-height: 1.35;
+}
+
+.kijs-admin .kijs-ova-color-control {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 4px 8px 4px 4px;
+	border: 1px solid #d4d4d8;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-color-control.is-invalid {
+	border-color: #c24141;
+}
+
+.kijs-admin .kijs-ova-color-control input[type="color"] {
+	flex: 0 0 auto;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 1px solid #e3e3e3;
+	border-radius: 6px;
+	background: none;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ova-color-control input[type="text"] {
+	width: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	color: #303030;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ova-viewer-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.kijs-admin .kijs-ova-viewer-row {
+	display: flex;
+	min-width: 0;
+	min-height: 46px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 12px;
+	border: 1px solid #e4e4e4;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-viewer-row > span {
+	color: #202223;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-ova-viewer-row .kijs-fp-toggle:disabled {
+	opacity: 0.55;
+	cursor: wait;
+}
+
+.kijs-admin .kijs-ova-hint,
+.kijs-admin .kijs-ova-note {
+	margin: 0;
+	padding: 0 2px;
+	color: #6d7175;
+	font-size: 11px;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-ova-notice {
+	margin: 0;
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: #f1f1f1;
+	color: #303030;
+	font-size: 12px;
+}
+
+.kijs-admin .kijs-ova-notice[data-kind="success"] {
+	background: #e8f5ec;
+	color: #1f6b3a;
+}
+
+.kijs-admin .kijs-ova-notice[data-kind="error"] {
+	background: #fdecec;
+	color: #9b1c1c;
+}
+
+.kijs-admin .kijs-ova-notice[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-ova-panel-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 4px;
+	padding-top: 12px;
+	border-top: 1px solid #e4e2e6;
+}
+
+.kijs-admin .kijs-ova-panel-foot [hidden] {
+	display: none;
+}
+
+/* Typography */
+.kijs-admin .kijs-ova-type-card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px;
+	border: 1px solid #e4e4e4;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ova-type-title {
+	color: #202223;
+	font-size: 13px;
+	font-weight: 650;
+}
+
+.kijs-admin .kijs-ova-type-card > small {
+	margin-top: -4px;
+	color: #6d7175;
+	font-size: 11px;
+}
+
+.kijs-admin .kijs-ova-type-fields {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.kijs-admin .kijs-ova-field {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* What shoppers see: a sample ring page, styled by the colors and fonts being edited (Pro app's preview) */
+.kijs-admin .kijs-ova-preview-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin: 0 0 8px;
+	color: #8a8f93;
+	font-size: 10px;
+	font-weight: 650;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-ova-preview-top span:last-child {
+	color: #6d7175;
+	text-transform: none;
+}
+
+.kijs-admin .kijs-ova-preview {
+	--appearance-primary: #262626;
+	--appearance-secondary: #e2e2de;
+	--appearance-hover-secondary: #898985;
+	overflow: hidden;
+	border: 1px solid #e3e3e3;
+	border-radius: 6px;
+	background: #f5f5f5;
+	color: var(--ty-body-color, var(--appearance-primary));
+	font-family: var(--ty-body-font, Arial), sans-serif;
+	font-size: var(--ty-body-size, 12px);
+	font-weight: var(--ty-body-weight, 400);
+	line-height: var(--ty-body-line, 1.4);
+	letter-spacing: var(--ty-body-tracking, normal);
+	direction: ltr;
+	text-align: left;
+}
+
+.kijs-admin .kijs-pv-main {
+	display: grid;
+	grid-template-columns: minmax(150px, 0.92fr) minmax(0, 0.88fr);
+	align-items: stretch;
+}
+
+.kijs-admin .kijs-pv-model {
+	position: relative;
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.kijs-admin .kijs-pv-model-top {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 10px 4px;
+}
+
+.kijs-admin .kijs-pv-chips {
+	display: flex;
+	min-width: 0;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.kijs-admin .kijs-pv-chips span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 22px;
+	padding: 3px 6px;
+	border: 1px solid var(--appearance-secondary);
+	border-radius: 4px;
+	background: #fff;
+	line-height: 1.1;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pv-tools {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.kijs-admin .kijs-pv-tools span {
+	display: inline-flex;
+	width: 28px;
+	height: 28px;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid #ececec;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(32, 34, 35, 0.08);
+	color: #202223;
+	font-family: Arial, sans-serif;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+.kijs-admin .kijs-pv-tools i {
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ova-preview [hidden] {
+	display: none !important;
+}
+
+.kijs-admin .kijs-pv-stage {
+	position: relative;
+	flex: 0 0 auto;
+	height: 200px;
+}
+
+.kijs-admin .kijs-pv-stage img {
+	position: absolute;
+	top: -28px;
+	left: 50%;
+	width: 118%;
+	height: 118%;
+	transform: translateX(-50%);
+	object-fit: contain;
+	object-position: center top;
+}
+
+.kijs-admin .kijs-pv-options {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px 12px;
+	border-left: 1px solid #e6e6e6;
+	background: #fff;
+}
+
+.kijs-admin .kijs-pv-switch {
+	display: inline-flex;
+	align-self: flex-start;
+	overflow: hidden;
+	border: 1px solid #d9d9d9;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-pv-switch span {
+	padding: 5px 9px;
+	color: var(--ty-button-secondary-color, var(--appearance-primary));
+	font-family: var(--ty-button-font, Arial), sans-serif;
+	font-size: var(--ty-button-size, 12px);
+	font-weight: var(--ty-button-weight, 500);
+	line-height: var(--ty-button-line, 1.3);
+	letter-spacing: var(--ty-button-tracking, normal);
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pv-switch span:first-child {
+	background: var(--appearance-primary);
+	color: var(--ty-button-primary-color, #fff);
+}
+
+.kijs-admin .kijs-pv-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	color: var(--ty-heading-color, var(--appearance-primary));
+	font-family: var(--ty-heading-font, Arial), sans-serif;
+	font-size: var(--ty-heading-size, 12px);
+	font-weight: var(--ty-heading-weight, 700);
+	line-height: var(--ty-heading-line, 1.2);
+	letter-spacing: var(--ty-heading-tracking, normal);
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-pv-heading strong {
+	font-weight: 900;
+}
+
+.kijs-admin .kijs-pv-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 4px;
+}
+
+.kijs-admin .kijs-pv-option {
+	display: flex;
+	min-width: 0;
+	min-height: 78px;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+	padding: 6px 2px 4px;
+	border: 1px solid #e6e6e6;
+	border-radius: 8px;
+	background: #fff;
+	transition: border-color 0.16s ease;
+}
+
+.kijs-admin .kijs-pv-option:hover {
+	border-color: var(--appearance-hover-secondary);
+}
+
+.kijs-admin .kijs-pv-option.is-selected {
+	border-color: var(--appearance-primary);
+}
+
+.kijs-admin .kijs-pv-option img {
+	width: 48px;
+	max-width: 100%;
+	height: 42px;
+	object-fit: contain;
+}
+
+.kijs-admin .kijs-pv-option small,
+.kijs-admin .kijs-pv-option em {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--ty-button-secondary-color, var(--appearance-primary));
+	font-family: var(--ty-button-font, Arial), sans-serif;
+	letter-spacing: var(--ty-button-tracking, normal);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pv-option small {
+	font-size: var(--ty-button-size, 12px);
+	font-weight: var(--ty-button-weight, 500);
+	line-height: 1.2;
+}
+
+.kijs-admin .kijs-pv-option em {
+	font-size: calc(var(--ty-button-size, 12px) * 0.72);
+	font-style: normal;
+	line-height: 1.2;
+}
+
+.kijs-admin .kijs-pv-size-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.kijs-admin .kijs-pv-size {
+	display: inline-flex;
+	min-width: 88px;
+	min-height: 30px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 0 10px;
+	border: 1px solid var(--appearance-secondary);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--ty-button-secondary-color, var(--appearance-primary));
+	font-family: var(--ty-button-font, Arial), sans-serif;
+	font-size: var(--ty-button-size, 12px);
+}
+
+.kijs-admin .kijs-pv-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--ty-link-color, #303030);
+	font-family: var(--ty-link-font, Arial), sans-serif;
+	font-size: var(--ty-link-size, 12px);
+	font-weight: var(--ty-link-weight, 400);
+	line-height: var(--ty-link-line, 1.4);
+	letter-spacing: var(--ty-link-tracking, normal);
+	text-underline-offset: 2px;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pv-link:hover {
+	color: var(--ty-link-hover, var(--ty-link-color, #303030));
+}
+
+.kijs-admin .kijs-ova-preview[data-link-underline="always"] .kijs-pv-link,
+.kijs-admin .kijs-ova-preview[data-link-underline="underline-on-hover"] .kijs-pv-link:hover {
+	text-decoration: underline;
+}
+
+.kijs-admin .kijs-pv-footer {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 6px 8px;
+	margin-top: auto;
+	padding-top: 10px;
+	border-top: 1px solid #e6e6e6;
+}
+
+.kijs-admin .kijs-pv-details {
+	grid-column: 1 / -1;
+}
+
+.kijs-admin .kijs-pv-footer strong {
+	color: var(--ty-heading-color, var(--appearance-primary));
+	font-family: var(--ty-heading-font, Arial), sans-serif;
+	font-size: max(16px, var(--ty-heading-size, 12px));
+	font-weight: var(--ty-heading-weight, 700);
+	line-height: 1.05;
+}
+
+.kijs-admin .kijs-pv-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.kijs-admin .kijs-pv-primary,
+.kijs-admin .kijs-pv-secondary {
+	display: inline-flex;
+	min-height: 30px;
+	align-items: center;
+	padding: 0 10px;
+	border: 1px solid var(--appearance-primary);
+	border-radius: 4px;
+	background: var(--appearance-primary);
+	color: var(--ty-button-primary-color, #fff);
+	font-family: var(--ty-button-font, Arial), sans-serif;
+	font-size: var(--ty-button-size, 12px);
+	font-weight: var(--ty-button-weight, 500);
+	letter-spacing: var(--ty-button-tracking, normal);
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-pv-secondary {
+	border-color: #d8d8d8;
+	background: #fff;
+	color: var(--ty-button-secondary-color, #202223);
+}
+
+.kijs-admin .kijs-ova-note {
+	margin-top: 8px;
+}
+
+/* "You're all set" */
+.kijs-admin .kijs-wizard-complete {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 32px 16px;
+	text-align: center;
+}
+
+body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
+	display: none;
+}
+
+.kijs-admin .kijs-wizard-complete-icon {
+	display: grid;
+	width: 52px;
+	height: 52px;
+	margin-bottom: 6px;
+	place-items: center;
+	border: 2px solid #b9dfc6;
+	border-radius: 50%;
+	background: #e8f5ec;
+	color: #1f6b3a;
+	font-size: 26px;
+}
+
+.kijs-admin .kijs-wizard-complete-title {
+	margin: 0;
+	color: #1f6b3a;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.kijs-admin .kijs-wizard-complete p {
+	margin: 0;
+}
+
+.kijs-admin .kijs-wizard-complete .kijs-btn {
+	margin-top: 10px;
+}
+
+@media (max-width: 1280px) {
+	.kijs-admin .kijs-ova-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-ova-preview-panel {
+		max-width: 620px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kijs-admin .kijs-ova-presets,
+	.kijs-admin .kijs-ova-color-grid,
+	.kijs-admin .kijs-ova-viewer-grid,
+	.kijs-admin .kijs-ova-type-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-pv-main {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-pv-stage {
+		height: 220px;
+	}
+
+	.kijs-admin .kijs-pv-options {
+		border-top: 1px solid #e6e6e6;
+		border-left: 0;
+	}
+}
+
+/* Pricing files (Products / Stone pricing URL) in App Overview → Filter & Pricing, moved from Settings */
+.kijs-admin .kijs-fp-files {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	margin: 0 0 20px;
+}
+
+@media (max-width: 1100px) {
+	.kijs-admin .kijs-fp-files {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.kijs-admin .kijs-fp-files[hidden] {
+	display: none;
+}
+
+/* Jewelry catalog dropdown on App Overview → Filter & Pricing (Jewelry), as in the Pro app */
+.kijs-admin .kijs-fp-catalog {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0 0 12px;
+}
+
+.kijs-admin .kijs-fp-catalog[hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-fp-catalog label {
+	color: var(--kijs-ink);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.kijs-admin .kijs-fp-catalog-select {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.kijs-admin .kijs-fp-catalog-select select {
+	box-sizing: border-box;
+	min-width: 168px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 40px 0 14px;
+	border: 1px solid #d8d8d8;
+	border-radius: 8px;
+	background: #fff none;
+	box-shadow: none;
+	color: var(--kijs-ink);
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.2;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.kijs-admin .kijs-fp-catalog-select select:hover {
+	border-color: #b9b9b9;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-fp-catalog-select select:focus {
+	border-color: var(--kijs-ink);
+	outline: none;
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-fp-catalog-select i {
+	position: absolute;
+	right: 12px;
+	color: var(--kijs-ink);
+	font-size: 18px;
+	pointer-events: none;
+}
+
+.kijs-admin .kijs-fp-catalog-note {
+	color: var(--kijs-muted);
+	font-size: 12px;
+}
+
+/* One pricing URL card (jewelry catalog): full width */
+.kijs-admin .kijs-fp-files.kijs-fp-files-single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Pricing URL cards on App Overview → Filter & Pricing, disabled */
+.kijs-admin .kijs-fp-files .kijs-set-box.is-locked {
+	cursor: not-allowed;
+}
+
+.kijs-admin .kijs-set-sample-off {
+	color: var(--kijs-muted);
+	font-size: 13px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-fp-files .kijs-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* Responsive fixes for App Overview at tablet/phone widths */
+@media (max-width: 782px) {
+	/* Appearance sub-tabs: keep on one row and scroll sideways instead of wrapping under the underline */
+	.kijs-admin .kijs-ova-tabs {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.kijs-admin .kijs-ova-tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.kijs-admin .kijs-ova-tab {
+		flex: 0 0 auto;
+		white-space: nowrap;
+	}
+}
+
+@media (max-width: 600px) {
+	/* Fit all three Appearance sub-tabs on a phone row: each label may wrap inside its own tab */
+	.kijs-admin .kijs-ova-tabs {
+		gap: 12px;
+	}
+
+	.kijs-admin .kijs-ova-tab {
+		flex: 1 1 auto;
+		white-space: normal;
+		line-height: 1.3;
+	}
+
+	/* Long button labels (e.g. "Advanced appearance settings") wrap instead of running past the panel on small phones */
+	.kijs-admin .kijs-wizard-panel .kijs-btn {
+		box-sizing: border-box;
+		max-width: 100%;
+		white-space: normal;
+		text-align: center;
+	}
+
+	/* Two step tabs per row: let long names ("Filter & Pricing") wrap instead of being cut off */
+	.kijs-admin .kijs-wizard-tab-name {
+		overflow: visible;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* Option cards: show up to two lines of the name instead of one truncated line */
+.kijs-admin .kijs-fp-name {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   Toast messages (kijs-toast.js), after the Uiverse "Success message" card:
+   white card, wavy colored left edge, round tinted icon, bold colored title, grey text, close button.
+   Not scoped to .kijs-admin: the toast region sits on <body>.
+   ========================================================= */
+.kijs-toasts {
+	position: fixed;
+	top: 46px;
+	right: 20px;
+	z-index: 100000;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 12px;
+	max-width: calc(100vw - 40px);
+	pointer-events: none;
+}
+
+.kijs-toast {
+	--kijs-toast-color: #269b24;
+	--kijs-toast-tint: #04e40048;
+	--kijs-toast-wave: #04e4003a;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	gap: 15px;
+	box-sizing: border-box;
+	width: 330px;
+	max-width: 100%;
+	min-height: 80px;
+	padding: 10px 15px;
+	overflow: hidden;
+	border-radius: 8px;
+	background-color: #fff;
+	box-shadow: rgba(149, 157, 165, 0.2) 0 8px 24px;
+	font-family: Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	pointer-events: auto;
+	animation: kijs-toast-in .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.kijs-toast.is-error {
+	--kijs-toast-color: #d10d0d;
+	--kijs-toast-tint: #ff3b3b33;
+	--kijs-toast-wave: #ff3b3b2e;
+}
+
+.kijs-toast.is-warning {
+	--kijs-toast-color: #db970e;
+	--kijs-toast-tint: #ffb10040;
+	--kijs-toast-wave: #ffb10038;
+}
+
+.kijs-toast.is-info {
+	--kijs-toast-color: #1d4ed8;
+	--kijs-toast-tint: #2f6bff2e;
+	--kijs-toast-wave: #2f6bff26;
+}
+
+.kijs-toast.is-leaving {
+	animation: kijs-toast-out .22s ease-in both;
+}
+
+.kijs-toast-wave {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 18px;
+	height: 100%;
+	fill: var(--kijs-toast-wave);
+}
+
+.kijs-toast-icon {
+	display: flex;
+	flex: 0 0 35px;
+	align-items: center;
+	justify-content: center;
+	width: 35px;
+	height: 35px;
+	margin-left: 8px;
+	border-radius: 50%;
+	background-color: var(--kijs-toast-tint);
+	color: var(--kijs-toast-color);
+	font-size: 17px;
+	line-height: 1;
+}
+
+.kijs-toast-text {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	justify-content: center;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.kijs-toast-title,
+.kijs-toast-message {
+	margin: 0;
+	cursor: default;
+}
+
+.kijs-toast-title {
+	color: var(--kijs-toast-color);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.kijs-toast-message {
+	color: #555;
+	font-size: 14px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.kijs-toast-close {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #555;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.kijs-toast-close:hover {
+	color: #202223;
+}
+
+.kijs-toast-close:focus-visible {
+	outline: 2px solid var(--kijs-toast-color);
+	outline-offset: 1px;
+}
+
+@keyframes kijs-toast-in {
+	from {
+		opacity: 0;
+		transform: translateX(24px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes kijs-toast-out {
+	to {
+		opacity: 0;
+		transform: translateX(24px);
+	}
+}
+
+@media (max-width: 782px) {
+	/* The admin bar is 46px tall here */
+	.kijs-toasts {
+		top: 58px;
+		right: 16px;
+		max-width: calc(100vw - 32px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kijs-toast,
+	.kijs-toast.is-leaving {
+		animation: none;
+	}
+}

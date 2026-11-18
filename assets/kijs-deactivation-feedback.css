@@ -1,0 +1,206 @@
+/*
+ * Deactivation feedback dialog on the Plugins screen.
+ *
+ * The form itself is the forms service's <central-form>, rendered in a shadow root: it is styled
+ * from here through its CSS variables (--cf-*) and its ::part() names only.
+ */
+#kijs-deactivation-dialog {
+	/* The plugin dashboard's theme colours (--kijs-ink, --kijs-border in assets/kijs-admin.css) */
+	--kijs-df-primary: #303030;
+	--kijs-df-primary-dark: #1a1a1a;
+	--kijs-df-tint: #f1f1f1;
+	--kijs-df-border: #d4d4d4;
+	--kijs-df-muted: #6b6b6b;
+	position: fixed;
+	width: min(750px, calc(100vw - 32px));
+	max-height: 90vh;
+	overflow: auto;
+	box-sizing: border-box;
+	padding: 25px 30px 30px;
+	border: 1px solid var(--kijs-df-border);
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 18px 40px rgba(0, 0, 0, .18);
+	color: #4a4a4a;
+}
+
+#kijs-deactivation-dialog::backdrop {
+	background: rgba(0, 0, 0, .5);
+}
+
+/* Round close button, top right */
+#kijs-deactivation-dialog .kijs-deactivation-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0 0 2px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--kijs-df-tint);
+	color: var(--kijs-df-primary);
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+#kijs-deactivation-dialog .kijs-deactivation-close:hover,
+#kijs-deactivation-dialog .kijs-deactivation-close:focus-visible {
+	background: var(--kijs-df-primary);
+	color: #fff;
+}
+
+#kijs-deactivation-title {
+	margin: 6px 30px 0;
+	font-size: 22px;
+	line-height: 1.5;
+	font-weight: 600;
+	text-align: center;
+	color: var(--kijs-df-primary-dark);
+}
+
+/* Feedback form (shadow DOM) */
+#kijs-deactivation-form central-form {
+	--cf-primary: var(--kijs-df-primary);
+	--cf-radius: 8px;
+	--cf-actions-align: center;
+	--cf-choice-mark: var(--kijs-df-primary);
+	--cf-choice-border: var(--kijs-df-border);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	color: rgba(0, 0, 0, .6);
+}
+
+/* The reason question is the dialog subtitle */
+#kijs-deactivation-form central-form::part(field-label-reason) {
+	margin-bottom: 14px;
+	padding: 10px 0;
+	font-size: 15px;
+	font-weight: 400;
+	text-align: center;
+	color: var(--kijs-df-muted);
+}
+
+#kijs-deactivation-form central-form::part(field-label-other_reason) {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--kijs-df-primary);
+}
+
+#kijs-deactivation-form central-form::part(choice-control) {
+	width: 16px;
+	height: 16px;
+	min-width: 16px;
+	min-height: 16px;
+	border-width: 1px;
+}
+
+#kijs-deactivation-form central-form::part(textarea-control) {
+	min-height: 80px;
+	font-size: 13px;
+	color: #4a4a4a;
+	border-color: var(--kijs-df-border);
+}
+
+#kijs-deactivation-form central-form::part(button-primary) {
+	/* Like the dashboard's dark buttons (Save Settings) */
+	min-width: 240px;
+	height: 44px;
+	padding: 0 20px;
+	border-color: var(--kijs-df-primary);
+	border-radius: 8px;
+	background: var(--kijs-df-primary);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+#kijs-deactivation-form central-form::part(button-primary):hover {
+	border-color: var(--kijs-df-primary-dark);
+	background: var(--kijs-df-primary-dark);
+}
+
+#kijs-deactivation-form central-form::part(version) {
+	display: none;
+}
+
+#kijs-deactivation-status {
+	margin: 12px 0 0;
+	text-align: center;
+	color: #b32d2e;
+}
+
+#kijs-deactivation-status:empty {
+	display: none;
+}
+
+#kijs-deactivation-dialog .kijs-deactivation-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+#kijs-deactivation-dialog .kijs-deactivation-skip {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--kijs-df-primary);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+#kijs-deactivation-dialog .kijs-deactivation-skip:hover,
+#kijs-deactivation-dialog .kijs-deactivation-skip:focus-visible {
+	color: var(--kijs-df-primary-dark);
+	text-decoration-thickness: 2px;
+}
+
+/* With the form's submit button showing, put "Skip" on the same row, to its right */
+@media (min-width: 700px) {
+	#kijs-deactivation-dialog.kijs-has-submit .kijs-deactivation-actions {
+		justify-content: flex-end;
+		height: 44px;
+		margin-top: -44px;
+		pointer-events: none;
+	}
+
+	#kijs-deactivation-dialog.kijs-has-submit .kijs-deactivation-skip {
+		pointer-events: auto;
+	}
+
+	/* Shift the submit button left of centre to leave room for "Skip" */
+	#kijs-deactivation-dialog.kijs-has-submit central-form::part(button-primary) {
+		margin-right: 200px;
+	}
+}
+
+@media (max-width: 699px) {
+	#kijs-deactivation-dialog {
+		padding: 25px 16px 20px;
+	}
+
+	#kijs-deactivation-dialog .kijs-deactivation-close {
+		top: 8px;
+		right: 8px;
+	}
+
+	#kijs-deactivation-title {
+		margin: 4px 24px 0;
+		font-size: 20px;
+		line-height: 1.35;
+	}
+
+	#kijs-deactivation-form central-form::part(button-primary) {
+		min-width: 0;
+		width: 100%;
+	}
+}
