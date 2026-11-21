@@ -39,6 +39,7 @@
 		textColor: 'Text Color',
 		primaryTextColor: 'Primary Button Text Color',
 		secondaryTextColor: 'Secondary Button Text Color',
+		backgroundColor: 'Button Background Color',
 		underlineStyle: 'Underline Style',
 		hoverTextColor: 'Text Color on Hover'
 	};
@@ -227,6 +228,7 @@
 		vars['--ty-body-color'] = hex(typography.body.textColor) || '';
 		vars['--ty-button-primary-color'] = hex(typography.button.secondaryTextColor) || '';
 		vars['--ty-button-secondary-color'] = hex(typography.button.primaryTextColor) || '';
+		vars['--ty-button-background'] = hex(typography.button.backgroundColor) || '';
 		vars['--ty-link-color'] = hex(typography.links.textColor) || '';
 		vars['--ty-link-hover'] = hex(typography.links.hoverTextColor) || '';
 		Object.keys(vars).forEach(function (name) {

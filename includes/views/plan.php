@@ -88,6 +88,9 @@ $kijs_yearly = $kijs_billing['yearly'];
         <!-- Paid plan, yearly or monthly -->
         <article class="kijs-plan kijs-plan-paid" data-kijs-plan data-kijs-billing="yearly">
             <span class="kijs-plan-badge" data-kijs-plan-badge><?php esc_html_e('Best Value – Save $118/year', 'keyideas-jewelry-configurator'); ?></span>
+            <div class="kijs-plan-head">
+                <span class="kijs-plan-tag"><?php esc_html_e('Basic', 'keyideas-jewelry-configurator'); ?></span>
+            </div>
             <div class="kijs-plan-switch" role="radiogroup" aria-label="<?php esc_attr_e('Billing', 'keyideas-jewelry-configurator'); ?>">
                 <?php foreach ($kijs_billing as $kijs_cycle => $kijs_option) : ?>
                     <button type="button" role="radio" aria-checked="<?php echo $kijs_cycle === 'yearly' ? 'true' : 'false'; ?>"

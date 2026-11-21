@@ -175,6 +175,12 @@ class KIJS_Admin {
         return '';
     }
 
+    /** File time, so a changed stylesheet or script is not served from the browser cache. */
+    private function asset_ver($relative_path) {
+        $path = KIJS_PATH . ltrim($relative_path, '/');
+        return file_exists($path) ? (string) filemtime($path) : KIJS_VERSION;
+    }
+
     /**
      * Styles and scripts of the dashboard pages.
      *
@@ -189,7 +195,7 @@ class KIJS_Admin {
         }
 
         wp_enqueue_style('kijs-admin-font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], null); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts URL must not get a ?ver= suffix
-        wp_enqueue_style('kijs-admin', KIJS_URL . 'assets/kijs-admin.css', ['kijs-admin-font'], KIJS_VERSION);
+        wp_enqueue_style('kijs-admin', KIJS_URL . 'assets/kijs-admin.css', ['kijs-admin-font'], $this->asset_ver('assets/kijs-admin.css'));
 
         if (!in_array($current_page, ['overview', 'plan', 'settings', 'appearance', 'premium-features', 'contact-us'], true)) {
             return;
@@ -305,7 +311,7 @@ class KIJS_Admin {
 
             // Appearance step: same settings as the Appearance page, with a live preview (kijs-overview-appearance.js).
             $config_page = $this->get_configurator_page();
-            wp_enqueue_script('kijs-overview-appearance', KIJS_URL . 'assets/kijs-overview-appearance.js', [], KIJS_VERSION, true);
+            wp_enqueue_script('kijs-overview-appearance', KIJS_URL . 'assets/kijs-overview-appearance.js', [], $this->asset_ver('assets/kijs-overview-appearance.js'), true);
             wp_localize_script('kijs-overview-appearance', 'kijsOverviewAppearance', [
                 'ajaxUrl'       => admin_url('admin-ajax.php'),
                 'nonce'         => wp_create_nonce('kijs_ap'),
@@ -376,7 +382,7 @@ class KIJS_Admin {
 
         if ($current_page === 'appearance') {
             $page = $this->get_configurator_page();
-            wp_enqueue_script('kijs-appearance', KIJS_URL . 'assets/kijs-appearance.js', [], KIJS_VERSION, true);
+            wp_enqueue_script('kijs-appearance', KIJS_URL . 'assets/kijs-appearance.js', [], $this->asset_ver('assets/kijs-appearance.js'), true);
             wp_localize_script('kijs-appearance', 'kijsAppearance', [
                 'ajaxUrl'     => admin_url('admin-ajax.php'),
                 'nonce'       => wp_create_nonce('kijs_ap'),

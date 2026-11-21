@@ -126,7 +126,7 @@ class KIJS_Appearance {
             'typography' => [
                 'heading' => $card('700', '1.45', ['textColor' => '#262626']),
                 'body'    => $card('400', '1.5', ['textColor' => '#262626']),
-                'button'  => $card('500', '1.3', ['primaryTextColor' => '#262626', 'secondaryTextColor' => '#FFFFFF']),
+                'button'  => $card('500', '1.3', ['primaryTextColor' => '#262626', 'secondaryTextColor' => '#FFFFFF', 'backgroundColor' => '#F8F8F8']),
                 'links'   => $card('400', '1.5', ['textColor' => '#262626', 'hoverTextColor' => '#262626', 'underlineStyle' => 'Underline on hover']),
             ],
         ];
@@ -141,7 +141,7 @@ class KIJS_Appearance {
         return [
             'heading' => $common + ['textColor' => 'color'],
             'body'    => $common + ['textColor' => 'color'],
-            'button'  => $common + ['primaryTextColor' => 'color', 'secondaryTextColor' => 'color'],
+            'button'  => $common + ['primaryTextColor' => 'color', 'secondaryTextColor' => 'color', 'backgroundColor' => 'color'],
             'links'   => $common + ['underlineStyle' => 'underline', 'textColor' => 'color', 'hoverTextColor' => 'color'],
         ];
     }
@@ -169,6 +169,7 @@ class KIJS_Appearance {
             'textColor'          => __('Text Color', 'keyideas-jewelry-configurator'),
             'primaryTextColor'   => __('Primary Button Text Color', 'keyideas-jewelry-configurator'),
             'secondaryTextColor' => __('Secondary Button Text Color', 'keyideas-jewelry-configurator'),
+            'backgroundColor'    => __('Button Background Color', 'keyideas-jewelry-configurator'),
             'underlineStyle'     => __('Underline Style', 'keyideas-jewelry-configurator'),
             'hoverTextColor'     => __('Text Color on Hover', 'keyideas-jewelry-configurator'),
         ];

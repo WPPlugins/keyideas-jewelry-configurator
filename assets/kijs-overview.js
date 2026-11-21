@@ -161,7 +161,11 @@
 			field.style.position = 'fixed';
 			field.style.opacity = '0';
 			document.body.appendChild(field);
+			field.focus();
 			field.select();
+			try {
+				field.setSelectionRange(0, field.value.length);
+			} catch (e) {}
 			var ok = false;
 			try {
 				ok = document.execCommand('copy');

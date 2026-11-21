@@ -1976,6 +1976,7 @@ body.no-js .kijs-admin .kijs-fp-more {
 	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr);
 	gap: 30px;
 	padding: 20px;
+	align-items: stretch;
 }
 
 .kijs-admin .kijs-plan {
@@ -1984,6 +1985,8 @@ body.no-js .kijs-admin .kijs-fp-more {
 	flex-direction: column;
 	box-sizing: border-box;
 	min-width: 0;
+	height: auto;
+	align-self: stretch;
 	padding: 20px;
 	border: 1px solid #d3d3d3;
 	border-radius: 10px;
@@ -2045,6 +2048,10 @@ body.no-js .kijs-admin .kijs-fp-more {
 
 .kijs-admin .kijs-plan-paid[data-kijs-billing="monthly"] .kijs-plan-badge {
 	display: none;
+}
+
+.kijs-admin .kijs-plan-paid .kijs-plan-switch {
+	margin-top: 28px;
 }
 
 .kijs-admin .kijs-plan-switch {
@@ -5386,7 +5393,7 @@ body.no-js .kijs-admin .kijs-fp-more {
 }
 
 .kijs-admin .kijs-pv-switch span:first-child {
-	background: var(--appearance-primary);
+	background: var(--ty-button-background, var(--appearance-primary));
 	color: var(--ty-button-primary-color, #fff);
 }
 
@@ -5544,9 +5551,9 @@ body.no-js .kijs-admin .kijs-fp-more {
 	min-height: 30px;
 	align-items: center;
 	padding: 0 10px;
-	border: 1px solid var(--appearance-primary);
+	border: 1px solid var(--ty-button-background, var(--appearance-primary));
 	border-radius: 4px;
-	background: var(--appearance-primary);
+	background: var(--ty-button-background, var(--appearance-primary));
 	color: var(--ty-button-primary-color, #fff);
 	font-family: var(--ty-button-font, Arial), sans-serif;
 	font-size: var(--ty-button-size, 12px);

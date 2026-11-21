@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,7 +72,7 @@ Use Contact Us in the plugin, [book a free consultation](https://calendly.com/ke
 
 The plugin connects to the following services. Each one is used only for the feature described with it.
 
-**Keyideas Jewelith pricing service** (https://jewelith-central-dev-omega.vercel.app)
+**Keyideas Jewelith pricing service** (https://jewelith-central-dev.vercel.app)
 Stores the configurator's options, prices and appearance for your store, and gives the storefront configurator its settings. All requests are made from your WordPress server, never from the browser. Data sent:
 * Connecting the store (Settings → Connect Store, or automatically when the service address changes): the site domain. A store token and a pricing API key are returned and saved in WordPress; neither is shown on the site.
 * Filter & Pricing, Ring tab: the site domain, the store token and the ring options, ring types and prices you save.
@@ -170,6 +170,12 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.1 =
+* Fix: Make the ring and necklace configurator iframes full-width and size them responsively inside WordPress themes.
+* Fix: Pass scroll events through the configurator iframe so shoppers can continue scrolling the page at the options-panel edges.
+* Fix: Bust browser caches for changed admin assets after plugin updates.
+* Improvement: Remove the development pricing-service endpoint from the released plugin build.
+
 = 2.0.0 =
 * New: Redesigned plugin dashboard with App Overview, Plan, Settings, Appearance, Premium Features and Contact Us pages
 * New: App Overview setup guide (shortcode, plan, store pages, Filter & Pricing, Appearance), recommended apps and live stores
@@ -239,6 +245,9 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Frontend iframe sizing and scroll behavior are improved, and updated admin assets now load immediately after the plugin update.
 
 = 2.0.0 =
 A redesigned dashboard with a setup guide, Filter & Pricing (with Necklace, Bracelet and Beaded catalogs), Appearance, Language & Region, Plan and Premium Features pages. Your configurator page, shortcodes and saved settings stay the same; open Settings and click Connect Store once if the dashboard shows Not connected.

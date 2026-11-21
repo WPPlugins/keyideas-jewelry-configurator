@@ -39,6 +39,7 @@
 		textColor: 'Text Color',
 		primaryTextColor: 'Primary Button Text Color',
 		secondaryTextColor: 'Secondary Button Text Color',
+		backgroundColor: 'Button Background Color',
 		underlineStyle: 'Underline Style',
 		hoverTextColor: 'Text Color on Hover'
 	};

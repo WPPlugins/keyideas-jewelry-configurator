@@ -473,53 +473,121 @@ class KIJS_Shortcode {
         return $preview_markup !== '' ? wp_kses_post($preview_markup) : $display_value;
     }
 
+    /**
+     * Lets the configurator scroll the page once its options panel reaches an end, as on the Pro plugin's
+     * storefront pages. Printed in the footer; WordPress prints it once even with both shortcodes on a page.
+     */
+    private function enqueue_scroll_passthrough() {
+        $path = KIJS_PATH . 'assets/kijs-scroll-passthrough.js';
+
+        wp_enqueue_script(
+            'kijs-scroll-passthrough',
+            KIJS_URL . 'assets/kijs-scroll-passthrough.js',
+            [],
+            file_exists($path) ? (string) filemtime($path) : KIJS_VERSION,
+            true
+        );
+    }
+
     public function render() {
+        $this->enqueue_scroll_passthrough();
+
         return '<style>
+            /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;
-                width:100%;
-                min-height:100dvh;
+                box-sizing:border-box;
+                width:100vw;
+                max-width:100vw;
+                margin-left:calc(50% - 50vw);
+                margin-right:calc(50% - 50vw);
+                /* Space between the screen edges and the configurator (the 3D viewer sits on its left edge). */
+                padding-left:24px;
+                padding-right:24px;
+                min-height:0;
                 overflow:hidden;
                 isolation:isolate;
                 z-index:1;
             }
+            @media (max-width: 767px){
+                .kijs-configurator-shell{
+                    padding-left:16px;
+                    padding-right:16px;
+                }
+            }
+            body:has(.kijs-configurator-shell){
+                overflow-x:hidden;
+            }
+            /* Same sizing as the Shopify embed (kirb-css.css). */
             .kijs-configurator-frame{
                 display:block;
+                height:85vh;
+                min-height:0;
                 width:100%;
-                min-height:100dvh;
+                position:relative;
                 border:0;
                 background:#fff;
             }
-            @supports not (height: 100dvh){
-                .kijs-configurator-shell,
+            @media (max-width: 1024px){
                 .kijs-configurator-frame{
-                    min-height:100vh;
+                    height:90vh;
+                }
+            }
+            @media (max-width: 767px){
+                .kijs-configurator-frame{
+                    height:calc(100vh - 70px);
                 }
             }
         </style>' . $this->get_iframe_markup() . $this->get_bridge_script();
     }
 
     public function render_necklace() {
+        $this->enqueue_scroll_passthrough();
+
         return '<style>
+            /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;
-                width:100%;
-                min-height:100dvh;
+                box-sizing:border-box;
+                width:100vw;
+                max-width:100vw;
+                margin-left:calc(50% - 50vw);
+                margin-right:calc(50% - 50vw);
+                /* Space between the screen edges and the configurator (the 3D viewer sits on its left edge). */
+                padding-left:24px;
+                padding-right:24px;
+                min-height:0;
                 overflow:hidden;
                 isolation:isolate;
                 z-index:1;
             }
+            @media (max-width: 767px){
+                .kijs-configurator-shell{
+                    padding-left:16px;
+                    padding-right:16px;
+                }
+            }
+            body:has(.kijs-configurator-shell){
+                overflow-x:hidden;
+            }
+            /* Same sizing as the Shopify embed (kirb-css.css). */
             .kijs-configurator-frame{
                 display:block;
+                height:85vh;
+                min-height:0;
                 width:100%;
-                min-height:100dvh;
+                position:relative;
                 border:0;
                 background:#fff;
             }
-            @supports not (height: 100dvh){
-                .kijs-configurator-shell,
+            @media (max-width: 1024px){
                 .kijs-configurator-frame{
-                    min-height:100vh;
+                    height:90vh;
+                }
+            }
+            @media (max-width: 767px){
+                .kijs-configurator-frame{
+                    height:calc(100vh - 70px);
                 }
             }
         </style>' . $this->get_iframe_markup(self::NECKLACE_APP_URL, 'kijs-necklace-configurator-frame', 'Necklace Configurator') . $this->get_bridge_script();
