@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,9 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.2 =
+* Improvement: Refresh the WordPress.org banner, icon and configurator screenshots with the latest Jewelith artwork.
+
 = 2.0.1 =
 * Fix: Make the ring and necklace configurator iframes full-width and size them responsively inside WordPress themes.
 * Fix: Pass scroll events through the configurator iframe so shoppers can continue scrolling the page at the options-panel edges.
@@ -245,6 +248,9 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Updated the WordPress.org listing artwork and screenshots. Plugin functionality is unchanged.
 
 = 2.0.1 =
 Frontend iframe sizing and scroll behavior are improved, and updated admin assets now load immediately after the plugin update.

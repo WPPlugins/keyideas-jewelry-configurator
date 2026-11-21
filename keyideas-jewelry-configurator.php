@@ -9,7 +9,7 @@
  * @wordpress-plugin
  * Plugin Name:          Keyideas Jewelry Configurator
  * Description:          <code><strong>Keyideas Jewelry Configurator</strong></code> A 3D jewelry configurator for WooCommerce: customers design rings, bracelets, and necklaces with a real-time 3D preview, then add the configured piece to the cart.
- * Version:              2.0.1
+ * Version:              2.0.2
  * Author:               Keyideas
  * Author URI:           https://www.keyideasinfotech.com/
  * Text Domain:          keyideas-jewelry-configurator
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) exit;
 define('KIJS_PATH', plugin_dir_path(__FILE__));
 define('KIJS_URL', plugin_dir_url(__FILE__));
 define('KIJS_HOME_FILE', __FILE__);
-define('KIJS_VERSION', '2.0.1');
+define('KIJS_VERSION', '2.0.2');
 
 // Keyideas contact details and links.
 define('KIJS_SUPPORT_EMAIL', 'sales@keyideasinfotech.com');
