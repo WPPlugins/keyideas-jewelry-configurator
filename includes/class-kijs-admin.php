@@ -45,6 +45,7 @@ class KIJS_Admin {
         add_action('admin_init', [$this, 'settings']);
         add_action('admin_init', [$this, 'maybe_switch_api_base'], 5);
         add_action('admin_post_kijs_pricing_action', [$this, 'handle_pricing_action']);
+        add_action('admin_post_kijs_create_catalog_page', [$this, 'handle_create_catalog_page']);
         add_action('admin_post_kijs_download_sample_csv', [$this, 'download_sample_csv']);
         add_action('wp_ajax_kijs_fp_load', [$this, 'ajax_fp_load']);
         add_action('wp_ajax_kijs_fp_save', [$this, 'ajax_fp_save']);
@@ -56,6 +57,7 @@ class KIJS_Admin {
         add_action('wp_ajax_kijs_ap_sync', [$this, 'ajax_ap_sync']);
         add_action('wp_ajax_kijs_ap_viewer', [$this, 'ajax_ap_viewer']);
         add_action('wp_ajax_kijs_ap_step_done', [$this, 'ajax_ap_step_done']);
+        add_action('wp_ajax_kijs_pages_step_done', [$this, 'ajax_pages_step_done']);
     }
 
     /**
@@ -81,6 +83,7 @@ class KIJS_Admin {
             'plan'             => ['label' => __('Plan', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-plan'],
             'settings'         => ['label' => __('Settings', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-settings'],
             'appearance'       => ['label' => __('Appearance', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-appearance'],
+            'add-ons'          => ['label' => __('Add-Ons & Integrations', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-add-ons'],
             'premium-features' => ['label' => __('Premium Features', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-premium-features'],
             'contact-us'       => ['label' => __('Contact Us', 'keyideas-jewelry-configurator'), 'slug' => 'kijs-contact-us'],
         ];
@@ -119,6 +122,7 @@ class KIJS_Admin {
             'plan'             => [$this, 'render_plan_page'],
             'premium-features' => [$this, 'render_premium_page'],
             'appearance'       => [$this, 'render_appearance_page'],
+            'add-ons'          => [$this, 'render_addons_page'],
             'settings'         => [$this, 'page'],
             'contact-us'       => [$this, 'render_contact_page'],
         ];
@@ -197,7 +201,7 @@ class KIJS_Admin {
         wp_enqueue_style('kijs-admin-font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], null); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts URL must not get a ?ver= suffix
         wp_enqueue_style('kijs-admin', KIJS_URL . 'assets/kijs-admin.css', ['kijs-admin-font'], $this->asset_ver('assets/kijs-admin.css'));
 
-        if (!in_array($current_page, ['overview', 'plan', 'settings', 'appearance', 'premium-features', 'contact-us'], true)) {
+        if (!in_array($current_page, ['overview', 'plan', 'settings', 'appearance', 'add-ons', 'premium-features', 'contact-us'], true)) {
             return;
         }
 
@@ -348,7 +352,7 @@ class KIJS_Admin {
                     'badColor'      => __('Use a hex color such as #262626.', 'keyideas-jewelry-configurator'),
                     'default'       => __('Default', 'keyideas-jewelry-configurator'),
                     'setDefault'    => __('Set default', 'keyideas-jewelry-configurator'),
-                    'download'      => __('Download %s', 'keyideas-jewelry-configurator'),
+                    'download'      => __('Download', 'keyideas-jewelry-configurator'),
                     'uploadCsv'     => __('Upload CSV', 'keyideas-jewelry-configurator'),
                     'uploaded'      => __('Uploaded', 'keyideas-jewelry-configurator'),
                     'uploadSaved'   => __('Translations uploaded for %s.', 'keyideas-jewelry-configurator'),
@@ -407,7 +411,7 @@ class KIJS_Admin {
                     'saveFailed'   => __('Could not save:', 'keyideas-jewelry-configurator'),
                     'default'      => __('Default', 'keyideas-jewelry-configurator'),
                     'setDefault'   => __('Set default', 'keyideas-jewelry-configurator'),
-                    'download'     => __('Download %s', 'keyideas-jewelry-configurator'),
+                    'download'     => __('Download', 'keyideas-jewelry-configurator'),
                     'upload'       => __('Upload', 'keyideas-jewelry-configurator'),
                     'uploaded'     => __('Uploaded', 'keyideas-jewelry-configurator'),
                     'languageSaved' => __('Language saved.', 'keyideas-jewelry-configurator'),
@@ -895,6 +899,7 @@ class KIJS_Admin {
         }
 
         $ring_saved = array_intersect($saved_parts, ['ringTypes', 'catalog']);
+        update_option(KIJS_Overview::PRICING_STEP_OPTION, 1, false); // Filter & Pricing step of App Overview is done
         wp_send_json_success([
             'message' => $ring_saved
                 ? __('Configurator pricing saved successfully (Ring).', 'keyideas-jewelry-configurator')
@@ -1139,6 +1144,24 @@ class KIJS_Admin {
         wp_send_json_success(['done' => true]);
     }
 
+    /**
+     * AJAX: mark the Store pages step of the Overview wizard as done ("Continue" in the step).
+     * Refused until a shortcode the merchant placed is on a published page and WooCommerce is active.
+     */
+    public function ajax_pages_step_done() {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You cannot change the setup steps.', 'keyideas-jewelry-configurator')], 403);
+        }
+        check_ajax_referer('kijs_pages_step_done', 'nonce');
+
+        if (!KIJS_Overview::can_finish_pages_step(KIJS_Overview::get_configurator_pages())) {
+            wp_send_json_error(['message' => __('Add a configurator shortcode to a published page first.', 'keyideas-jewelry-configurator')], 400);
+        }
+
+        update_option(KIJS_Overview::PAGES_STEP_OPTION, 1, false);
+        wp_send_json_success(['done' => true]);
+    }
+
     public function render_overview_page() {
         // Pricing files form of the Filter & Pricing step (moved from Settings).
         $kijs_notice         = $this->consume_admin_notice();
@@ -1158,6 +1181,10 @@ class KIJS_Admin {
 
     public function render_premium_page() {
         include KIJS_PATH . 'includes/views/premium-features.php';
+    }
+
+    public function render_addons_page() {
+        include KIJS_PATH . 'includes/views/add-ons.php';
     }
 
     public function render_contact_page() {
@@ -1196,6 +1223,179 @@ class KIJS_Admin {
                 'default'           => self::DEFAULT_PAGE_SLUG,
             ]
         );
+    }
+
+    public static function catalog_pages() {
+        return [
+            'engagement' => [
+                'title' => __('Engagement Ring', 'keyideas-jewelry-configurator'),
+                'slug' => 'engagement-ring',
+                'shortcode' => 'kijs_engagement',
+                'path' => 'engagement',
+            ],
+            'wedding' => [
+                'title' => __('Wedding Ring', 'keyideas-jewelry-configurator'),
+                'slug' => 'wedding-ring',
+                'shortcode' => 'kijs_wedding',
+                'path' => 'wedding',
+            ],
+            'necklace' => [
+                'title' => __('Necklace', 'keyideas-jewelry-configurator'),
+                'slug' => 'necklace-customizer',
+                'shortcode' => 'kijs_necklace',
+                'path' => 'necklace',
+            ],
+            'bracelet' => [
+                'title' => __('Bracelet', 'keyideas-jewelry-configurator'),
+                'slug' => 'bracelet-customizer',
+                'shortcode' => 'kijs_bracelet',
+                'path' => 'bracelet',
+            ],
+            'bead-bracelet' => [
+                'title' => __('Bead Bracelet', 'keyideas-jewelry-configurator'),
+                'slug' => 'bead-bracelet',
+                'shortcode' => 'kijs_bead_bracelet',
+                'path' => 'beaded-bracelet',
+            ],
+        ];
+    }
+
+    /**
+     * Configurator tabs shown in the storefront: one per catalog shortcode the merchant placed on a published page
+     * (the Shortcode step's rule). Pages the plugin created on its own do not add a tab.
+     *
+     * @param string $current_id Catalog id of the page being rendered; always kept so that page shows its configurator.
+     */
+    public static function enabled_catalog_tabs($current_id = '') {
+        static $published = null;
+        if ($published === null) {
+            $published = [];
+            foreach (KIJS_Overview::get_shortcodes(KIJS_Overview::get_configurator_pages()) as $code) {
+                if ($code['published']) {
+                    $published[$code['tag']] = true;
+                }
+            }
+        }
+
+        $tabs = [];
+        foreach (self::catalog_pages() as $id => $config) {
+            if (isset($published[$config['shortcode']]) || $id === $current_id) {
+                $tabs[] = $id;
+            }
+        }
+
+        return $tabs;
+    }
+
+    /**
+     * Settings rows, one per configurator page. A row is "Created" only when the merchant placed its shortcode on a
+     * page (created it with "Create page", added it to a page, or saved a plugin page): KIJS_Overview::get_placed_pages(),
+     * the same rule as the Shortcode step. Pages the plugin made on its own and nobody saved do not count.
+     */
+    public static function catalog_page_rows() {
+        $placed = KIJS_Overview::get_placed_pages(KIJS_Overview::get_configurator_pages());
+
+        $rows = [];
+        foreach (self::catalog_pages() as $id => $config) {
+            $page = null;
+            foreach ($placed as $candidate) {
+                if (in_array($config['shortcode'], $candidate['shortcodes'], true)
+                    && (!$page || ($candidate['status'] === 'publish' && $page['status'] !== 'publish'))) {
+                    $page = $candidate; // prefer a published page
+                }
+            }
+            $rows[] = [
+                'id'     => $id,
+                'title'  => $config['title'],
+                'slug'   => $page ? (string) get_post_field('post_name', $page['id']) : $config['slug'],
+                'exists' => (bool) $page,
+                'url'    => $page ? (string) $page['url'] : '',
+                'page'   => $page ? $page['title'] : '',
+                'status' => $page ? $page['status'] : '',
+            ];
+        }
+
+        return $rows;
+    }
+
+    public function handle_create_catalog_page() {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You cannot create configurator pages.', 'keyideas-jewelry-configurator'));
+        }
+
+        check_admin_referer('kijs_create_catalog_page');
+
+        $id = isset($_POST['catalog_id']) ? sanitize_key(wp_unslash($_POST['catalog_id'])) : '';
+        $pages = self::catalog_pages();
+        if (!isset($pages[$id])) {
+            $this->set_admin_notice('error', __('Unsupported configurator page.', 'keyideas-jewelry-configurator'));
+            $this->redirect_to_settings();
+        }
+
+        $config = $pages[$id];
+        $saved = get_option('kijs_catalog_page_ids', []);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+
+        foreach (self::catalog_page_rows() as $row) {
+            if ($row['id'] === $id && $row['exists']) {
+                $this->set_admin_notice('success', __('That configurator page already exists.', 'keyideas-jewelry-configurator'));
+                $this->redirect_to_settings();
+            }
+        }
+
+        // A page the plugin made earlier (saved id, or the default slug) that already holds this shortcode:
+        // the merchant's click makes it theirs instead of creating a duplicate.
+        $candidates = [];
+        if (!empty($saved[$id])) {
+            $candidates[] = get_post((int) $saved[$id]);
+        }
+        $candidates[] = get_page_by_path($config['slug'], OBJECT, 'page');
+        foreach ($candidates as $candidate) {
+            if ($candidate instanceof WP_Post && $candidate->post_type === 'page' && $candidate->post_status !== 'trash'
+                && has_shortcode($candidate->post_content, $config['shortcode'])) {
+                if ($candidate->post_status !== 'publish') {
+                    wp_update_post(['ID' => $candidate->ID, 'post_status' => 'publish']);
+                }
+                $saved[$id] = (int) $candidate->ID;
+                update_option('kijs_catalog_page_ids', $saved, false);
+                update_post_meta((int) $candidate->ID, '_kijs_merchant_page', 1);
+                $this->set_admin_notice('success', sprintf(
+                    /* translators: %s: page title */
+                    __('%s page created.', 'keyideas-jewelry-configurator'),
+                    $config['title']
+                ));
+                $this->redirect_to_settings();
+            }
+        }
+
+        // WordPress gives the page a unique slug if the default one is taken by another page.
+        $page_id = wp_insert_post([
+            'post_title' => $config['title'],
+            'post_name' => $config['slug'],
+            'post_content' => '[' . $config['shortcode'] . ']',
+            'post_status' => 'publish',
+            'post_type' => 'page',
+            'comment_status' => 'closed',
+            'ping_status' => 'closed',
+        ], true);
+
+        if (is_wp_error($page_id) || (int) $page_id <= 0) {
+            $this->set_admin_notice('error', __('Could not create the configurator page. Please try again.', 'keyideas-jewelry-configurator'));
+            $this->redirect_to_settings();
+        }
+
+        $saved[$id] = (int) $page_id;
+        update_option('kijs_catalog_page_ids', $saved, false);
+        update_post_meta((int) $page_id, '_kijs_managed_page', 1);
+        update_post_meta((int) $page_id, '_kijs_merchant_page', 1); // created by the merchant's button: counts for the Shortcode step
+        $this->set_admin_notice('success', sprintf(
+            /* translators: %s: page title */
+            __('%s page created.', 'keyideas-jewelry-configurator'),
+            $config['title']
+        ));
+        $this->redirect_to_settings();
     }
 
     public static function get_default_page_slug() {
@@ -1900,20 +2100,15 @@ class KIJS_Admin {
     }
 
     public function page() {
-        $page = $this->get_configurator_page();
-        $page_id = $page ? (int) $page->ID : 0;
-        $page_slug = $page ? (string) $page->post_name : $this->get_saved_page_slug();
-        $page_url = $page_id ? get_permalink($page_id) : '';
-        $page_title = $page ? get_the_title($page_id) : self::build_page_title_from_slug($page_slug);
-        $page_status = $this->get_page_status_label($page);
         $store_key = $this->get_store_key();
         $saved_token = $this->get_saved_token();
         $saved_products_url = get_option('kijs_products_pricing_url', '');
         $saved_stones_url = get_option('kijs_stones_pricing_url', '');
         $api_base_url = $this->get_api_base_url();
         $notice = $this->consume_admin_notice();
+        $kijs_catalog_rows = self::catalog_page_rows();
 
-        // Laid out like the Settings page of the Pro app; the two forms and their fields are unchanged.
+        // Laid out like the Settings page of the Pro app: the five configurator pages, then the pricing service.
         include KIJS_PATH . 'includes/views/settings.php';
     }
 }

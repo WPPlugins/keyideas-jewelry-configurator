@@ -896,6 +896,12 @@ body.js .kijs-admin .kijs-wizard-panel + .kijs-wizard-panel {
 	cursor: pointer;
 }
 
+/* Ring / Jewelry switch: shown only when both configurators are on a published page (overview.php). */
+.kijs-admin .kijs-fp-seg[hidden],
+.kijs-admin .kijs-fp-seg button[hidden] {
+	display: none;
+}
+
 .kijs-admin .kijs-fp-seg button:disabled {
 	cursor: not-allowed;
 	opacity: .6;
@@ -2142,6 +2148,27 @@ body.no-js .kijs-admin .kijs-fp-more {
 
 .kijs-admin .kijs-plan-points i {
 	font-size: 14px;
+}
+
+/* Basic plan: heading above the points and the per-configurator pricing note below them */
+.kijs-admin .kijs-plan-points-title {
+	margin: 18px 0 0;
+	color: #1a1a1a;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.kijs-admin .kijs-plan-points-title + .kijs-plan-points {
+	margin-top: 10px;
+}
+
+.kijs-admin .kijs-plan-bundle {
+	margin: 14px 0 0;
+	color: #616161;
+	font-size: 12px;
+	line-height: 1.5;
 }
 
 .kijs-admin .kijs-plan-foot {
@@ -5986,5 +6013,130 @@ body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
 	.kijs-toast,
 	.kijs-toast.is-leaving {
 		animation: none;
+	}
+}
+
+/* Add-Ons & Integrations (includes/views/add-ons.php), as in the Pro app: Recommended Add-Ons cards and Contact Sales. */
+.kijs-admin .kijs-addons {
+	margin-top: 16px;
+	padding: 18px 20px;
+	border: 1px solid #d3d3d3;
+	border-radius: 10px;
+	background: #fff;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-addons-title {
+	margin: 0 0 8px;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 24px;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-addons-desc {
+	margin: 0;
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.kijs-admin .kijs-addons-desc a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.kijs-admin .kijs-addons-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 346px));
+	gap: 14px 28px;
+	margin-top: 12px;
+	align-items: start;
+}
+
+.kijs-admin .kijs-addon {
+	overflow: hidden;
+	border: 1px solid #d3d3d3;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-addon.is-locked {
+	background: #fbfbfb;
+}
+
+.kijs-admin .kijs-addon-image {
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	border-bottom: 1px solid #d3d3d3;
+	background: #fff;
+}
+
+.kijs-admin .kijs-addon-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.kijs-admin .kijs-addon-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 132px;
+	padding: 20px;
+}
+
+.kijs-admin .kijs-addon-title-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kijs-admin .kijs-addon-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-addon-lock {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	color: var(--kijs-ink);
+}
+
+.kijs-admin .kijs-addon-text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 19px;
+}
+
+.kijs-admin .kijs-addon.is-locked .kijs-addon-title,
+.kijs-admin .kijs-addon.is-locked .kijs-addon-text {
+	color: #999;
+}
+
+.kijs-admin .kijs-addons-footer {
+	display: flex;
+	justify-content: center;
+	margin-top: 32px;
+}
+
+@media (max-width: 640px) {
+	.kijs-admin .kijs-addons {
+		padding: 16px;
+	}
+
+	.kijs-admin .kijs-addons-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-addons-footer .kijs-btn {
+		width: 100%;
+		justify-content: center;
 	}
 }

@@ -15,6 +15,24 @@ $kijs_steps    = KIJS_Overview::get_setup_steps($kijs_pages, $kijs_pricing);
 $kijs_current  = KIJS_Overview::get_initial_step($kijs_steps);
 $kijs_has_wc   = KIJS_Overview::has_woocommerce();
 $kijs_codes    = KIJS_Overview::get_shortcodes($kijs_pages);
+// Configurators shown in Filter & Pricing: only those whose shortcode the merchant placed on a published page.
+// Ring covers Engagement and Wedding (same options); Jewelry lists only the catalogs that are on a page.
+$kijs_live_tags = [];
+foreach ($kijs_codes as $kijs_code_row) {
+    if ($kijs_code_row['published']) {
+        $kijs_live_tags[$kijs_code_row['tag']] = true;
+    }
+}
+$kijs_fp_ring    = isset($kijs_live_tags['kijs_engagement']) || isset($kijs_live_tags['kijs_wedding']);
+$kijs_fp_jewelry = array_filter([
+    'necklace' => isset($kijs_live_tags['kijs_necklace']) ? __('Necklace', 'keyideas-jewelry-configurator') : '',
+    'bracelet' => isset($kijs_live_tags['kijs_bracelet']) ? __('Bracelet', 'keyideas-jewelry-configurator') : '',
+    'beaded'   => isset($kijs_live_tags['kijs_bead_bracelet']) ? __('Beaded', 'keyideas-jewelry-configurator') : '',
+]);
+unset($kijs_code_row);
+
+// Pages the plugin created on its own stay out of the wizard until the merchant places a shortcode.
+$kijs_pages    = KIJS_Overview::get_placed_pages($kijs_pages);
 
 $kijs_required      = array_filter($kijs_steps, function ($step) {
     return !$step['optional'];
@@ -275,7 +293,18 @@ $kijs_showcase = [
                                     );
                                 } else {
                                     /* translators: %d: number of pages */
-                                    echo esc_html(sprintf(_n('On %d page', 'On %d pages', count($kijs_code['pages']), 'keyideas-jewelry-configurator'), count($kijs_code['pages'])));
+                                    // Name every page, so a page holding this shortcode by mistake is easy to spot.
+                                    $kijs_code_titles = array_map(function ($page) {
+                                        return $page['title'] !== '' ? $page['title'] : __('(no title)', 'keyideas-jewelry-configurator');
+                                    }, $kijs_code['pages']);
+                                    // Two pages with the same title: add each page's address so they can be told apart.
+                                    if (count(array_unique($kijs_code_titles)) < count($kijs_code_titles)) {
+                                        foreach ($kijs_code['pages'] as $kijs_code_i => $kijs_code_p) {
+                                            $kijs_code_titles[$kijs_code_i] .= ' (/' . get_post_field('post_name', $kijs_code_p['id']) . '/)';
+                                        }
+                                    }
+                                    /* translators: %s: page titles, comma separated */
+                                    echo esc_html(sprintf(__('On %s', 'keyideas-jewelry-configurator'), implode(', ', $kijs_code_titles)));
                                 }
                                 ?>
                             </p>
@@ -366,23 +395,31 @@ $kijs_showcase = [
                     <p class="kijs-wizard-eyebrow"><?php echo esc_html($kijs_step_eyebrow($kijs_at['pages'], $kijs_pages_step)); ?></p>
                     <h3 class="kijs-wizard-panel-title">
                         <?php
-                        if ($kijs_pages_step['done']) {
+                        if (!$kijs_code_step['done']) {
+                            esc_html_e('Add a shortcode first', 'keyideas-jewelry-configurator');
+                        } elseif ($kijs_pages_step['done']) {
                             echo esc_html(_n('Your configurator page is ready', 'Your configurator pages are ready', count($kijs_published), 'keyideas-jewelry-configurator'));
                         } elseif (empty($kijs_published)) {
                             esc_html_e('Publish your configurator page', 'keyideas-jewelry-configurator');
-                        } else {
+                        } elseif (!$kijs_has_wc) {
                             esc_html_e('Turn on add to cart', 'keyideas-jewelry-configurator');
+                        } else {
+                            esc_html_e('Check your configurator pages', 'keyideas-jewelry-configurator');
                         }
                         ?>
                     </h3>
                     <p class="kijs-wizard-panel-desc">
                         <?php
-                        if ($kijs_pages_step['done']) {
+                        if (!$kijs_code_step['done']) {
+                            esc_html_e('Store pages open once a configurator shortcode is on one of your pages.', 'keyideas-jewelry-configurator');
+                        } elseif ($kijs_pages_step['done']) {
                             echo esc_html(_n('Your configurator page is available in your store. Continue to optional pricing and appearance setup.', 'Your configurator pages are available in your store. Continue to optional pricing and appearance setup.', count($kijs_published), 'keyideas-jewelry-configurator'));
                         } elseif (empty($kijs_published)) {
-                            esc_html_e('Shoppers design their piece on a page that holds the configurator. Save a page slug in Settings and the page is created for you.', 'keyideas-jewelry-configurator');
-                        } else {
+                            esc_html_e('Shoppers design their piece on a page that holds the configurator. Publish the page that holds your shortcode.', 'keyideas-jewelry-configurator');
+                        } elseif (!$kijs_has_wc) {
                             esc_html_e('Your configurator page is published. Activate WooCommerce so shoppers can add the piece they design to the cart.', 'keyideas-jewelry-configurator');
+                        } else {
+                            esc_html_e('Preview the pages that hold your configurator, then continue to finish this step.', 'keyideas-jewelry-configurator');
                         }
                         ?>
                     </p>
@@ -392,6 +429,14 @@ $kijs_showcase = [
                 <?php endif; ?>
             </div>
 
+            <?php if (!$kijs_code_step['done']) : ?>
+                <!-- Store pages opens once the merchant has placed a shortcode (Shortcode step). -->
+                <div class="kijs-wizard-notice">
+                    <i class="ri-error-warning-line" aria-hidden="true"></i>
+                    <p><?php esc_html_e('Add a configurator shortcode to a page first. Your store pages show here once a shortcode is on a page.', 'keyideas-jewelry-configurator'); ?></p>
+                    <button type="button" class="kijs-btn kijs-btn-outline kijs-btn-sm" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['shortcode']); ?>"><?php esc_html_e('Go to Shortcode', 'keyideas-jewelry-configurator'); ?></button>
+                </div>
+            <?php else : ?>
             <?php if (!$kijs_has_wc) : ?>
                 <div class="kijs-wizard-notice">
                     <i class="ri-error-warning-line" aria-hidden="true"></i>
@@ -415,14 +460,23 @@ $kijs_showcase = [
                                     <div class="kijs-store-page-main">
                                         <p class="kijs-store-page-title">
                                             <?php
-                                            /* translators: %s: configurator type, e.g. Ring */
-                                            echo esc_html(sprintf(__('%s Configurator Page', 'keyideas-jewelry-configurator'), $kijs_page['type']));
+                                            // The page's own title, so a page holding another configurator's shortcode is easy to spot.
+                                            echo esc_html($kijs_page['title'] !== '' ? $kijs_page['title'] : __('(no title)', 'keyideas-jewelry-configurator'));
                                             ?>
                                             <span class="kijs-pill <?php echo $kijs_page['status'] === 'publish' ? 'is-done' : ''; ?>">
                                                 <?php echo esc_html(isset($kijs_status_labels[$kijs_page['status']]) ? $kijs_status_labels[$kijs_page['status']] : ucfirst($kijs_page['status'])); ?>
                                             </span>
                                         </p>
-                                        <p class="kijs-store-page-url"><?php echo esc_html($kijs_page['url']); ?></p>
+                                        <p class="kijs-store-page-url">
+                                            <?php
+                                            // Which configurators the page loads: the shortcodes really in its content.
+                                            $kijs_page_types = array_map(function ($tag) {
+                                                return isset(KIJS_Overview::SHORTCODES[$tag]) ? KIJS_Overview::SHORTCODES[$tag] : $tag;
+                                            }, array_unique($kijs_page['shortcodes']));
+                                            /* translators: %s: configurator names, e.g. "Engagement" or "Engagement, Wedding" */
+                                            echo esc_html(sprintf(__('%s configurator', 'keyideas-jewelry-configurator'), implode(', ', $kijs_page_types)) . ' · ' . $kijs_page['url']);
+                                            ?>
+                                        </p>
                                     </div>
                                     <div class="kijs-store-page-actions">
                                         <button type="button" class="kijs-btn kijs-btn-outline kijs-btn-icon" data-kijs-copy="<?php echo esc_attr($kijs_page['url']); ?>"
@@ -461,11 +515,21 @@ $kijs_showcase = [
                     <a class="kijs-btn kijs-btn-outline" href="<?php echo esc_url($kijs_settings_url); ?>"><?php esc_html_e('Manage pages in Settings', 'keyideas-jewelry-configurator'); ?></a>
                 </aside>
             </div>
+            <?php endif; ?>
 
             <div class="kijs-wizard-nav">
                 <button type="button" class="kijs-btn kijs-btn-outline" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['plan']); ?>"><i class="ri-arrow-left-line" aria-hidden="true"></i> <?php esc_html_e('Back', 'keyideas-jewelry-configurator'); ?></button>
                 <div class="kijs-wizard-nav-end">
-                    <button type="button" class="kijs-btn" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['pricing']); ?>"><?php esc_html_e('Continue to Filter & Pricing', 'keyideas-jewelry-configurator'); ?> <i class="ri-arrow-right-line" aria-hidden="true"></i></button>
+                    <?php if (!$kijs_code_step['done']) : ?>
+                        <button type="button" class="kijs-btn" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['shortcode']); ?>"><i class="ri-arrow-left-line" aria-hidden="true"></i> <?php esc_html_e('Go to Shortcode', 'keyideas-jewelry-configurator'); ?></button>
+                    <?php elseif (!$kijs_pages_step['done'] && KIJS_Overview::can_finish_pages_step(KIJS_Overview::get_configurator_pages())) : ?>
+                        <?php // Finishes this step on its own (KIJS_Admin::ajax_pages_step_done()), then opens the next step left. ?>
+                        <button type="button" class="kijs-btn" data-kijs-pages-done data-key="pages"
+                                data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
+                                data-nonce="<?php echo esc_attr(wp_create_nonce('kijs_pages_step_done')); ?>"><?php esc_html_e('Continue to Filter & Pricing', 'keyideas-jewelry-configurator'); ?> <i class="ri-arrow-right-line" aria-hidden="true"></i></button>
+                    <?php else : ?>
+                        <button type="button" class="kijs-btn" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['pricing']); ?>"><?php esc_html_e('Continue to Filter & Pricing', 'keyideas-jewelry-configurator'); ?> <i class="ri-arrow-right-line" aria-hidden="true"></i></button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -489,12 +553,21 @@ $kijs_showcase = [
                 </div>
             </div>
 
-            <div class="kijs-fp" data-kijs-fp>
+            <?php if (!$kijs_fp_ring && !$kijs_fp_jewelry) : ?>
+                <!-- No configurator on a published page yet: nothing to set filters and prices for. -->
+                <div class="kijs-wizard-notice">
+                    <i class="ri-error-warning-line" aria-hidden="true"></i>
+                    <p><?php esc_html_e('Add a configurator shortcode to a published page first. Its filters and prices show here once it is on a page.', 'keyideas-jewelry-configurator'); ?></p>
+                    <button type="button" class="kijs-btn kijs-btn-outline kijs-btn-sm" data-kijs-goto="<?php echo esc_attr((string) $kijs_at['shortcode']); ?>"><?php esc_html_e('Go to Shortcode', 'keyideas-jewelry-configurator'); ?></button>
+                </div>
+            <?php endif; ?>
+            <div class="kijs-fp" data-kijs-fp<?php echo (!$kijs_fp_ring && !$kijs_fp_jewelry) ? ' hidden' : ''; ?>>
                 <!-- Toolbar: configurator, search, layout, visibility (kijs-filter-pricing.js) -->
                 <div class="kijs-fp-toolbar">
-                    <span class="kijs-fp-seg" role="group" aria-label="<?php esc_attr_e('Configurator', 'keyideas-jewelry-configurator'); ?>">
-                        <button type="button" class="is-active" aria-pressed="true" data-kijs-fp-config="ring"><?php esc_html_e('Ring', 'keyideas-jewelry-configurator'); ?></button>
-                        <button type="button" aria-pressed="false" data-kijs-fp-config="jewelry"><?php esc_html_e('Jewelry', 'keyideas-jewelry-configurator'); ?></button>
+                    <?php // The Ring / Jewelry switch shows only when both are on a published page; with one, the step opens on it (kijs-filter-pricing.js). ?>
+                    <span class="kijs-fp-seg" role="group" aria-label="<?php esc_attr_e('Configurator', 'keyideas-jewelry-configurator'); ?>"<?php echo ($kijs_fp_ring && $kijs_fp_jewelry) ? '' : ' hidden'; ?>>
+                        <button type="button" class="is-active" aria-pressed="true" data-kijs-fp-config="ring"<?php echo $kijs_fp_ring ? '' : ' hidden'; ?>><?php esc_html_e('Ring', 'keyideas-jewelry-configurator'); ?></button>
+                        <button type="button" aria-pressed="false" data-kijs-fp-config="jewelry"<?php echo $kijs_fp_jewelry ? '' : ' hidden'; ?>><?php esc_html_e('Jewelry', 'keyideas-jewelry-configurator'); ?></button>
                     </span>
                     <label class="kijs-fp-search">
                         <i class="ri-search-line" aria-hidden="true"></i>
@@ -517,9 +590,11 @@ $kijs_showcase = [
                     <label for="kijs-fp-catalog"><?php esc_html_e('Jewelry catalog', 'keyideas-jewelry-configurator'); ?></label>
                     <span class="kijs-fp-catalog-select">
                         <select id="kijs-fp-catalog" data-kijs-fp-catalog>
-                            <option value="necklace" selected><?php esc_html_e('Necklace', 'keyideas-jewelry-configurator'); ?></option>
-                            <option value="bracelet"><?php esc_html_e('Bracelet', 'keyideas-jewelry-configurator'); ?></option>
-                            <option value="beaded"><?php esc_html_e('Beaded', 'keyideas-jewelry-configurator'); ?></option>
+                            <?php $kijs_fp_first = true; ?>
+                            <?php foreach ($kijs_fp_jewelry as $kijs_fp_value => $kijs_fp_label) : ?>
+                                <option value="<?php echo esc_attr($kijs_fp_value); ?>"<?php echo $kijs_fp_first ? ' selected' : ''; ?>><?php echo esc_html($kijs_fp_label); ?></option>
+                                <?php $kijs_fp_first = false; ?>
+                            <?php endforeach; ?>
                         </select>
                         <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
                     </span>

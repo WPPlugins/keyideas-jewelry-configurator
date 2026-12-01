@@ -4,12 +4,12 @@
  *
  * @package       KeyideasJewelryConfigurator
  * @author        Keyideas Infotech Pvt. Ltd.
- * @version       2.0.1
+ * @version       2.0.3
  *
  * @wordpress-plugin
  * Plugin Name:          Keyideas Jewelry Configurator
  * Description:          <code><strong>Keyideas Jewelry Configurator</strong></code> A 3D jewelry configurator for WooCommerce: customers design rings, bracelets, and necklaces with a real-time 3D preview, then add the configured piece to the cart.
- * Version:              2.0.2
+ * Version:              2.0.3
  * Author:               Keyideas
  * Author URI:           https://www.keyideasinfotech.com/
  * Text Domain:          keyideas-jewelry-configurator
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) exit;
 define('KIJS_PATH', plugin_dir_path(__FILE__));
 define('KIJS_URL', plugin_dir_url(__FILE__));
 define('KIJS_HOME_FILE', __FILE__);
-define('KIJS_VERSION', '2.0.2');
+define('KIJS_VERSION', '2.0.3');
 
 // Keyideas contact details and links.
 define('KIJS_SUPPORT_EMAIL', 'sales@keyideasinfotech.com');
@@ -38,6 +38,7 @@ define('KIJS_PRO_URL', 'https://www.keyideasinfotech.com/industries/retail-ecomm
 // Set KIJS_API_BASE_URL in wp-config.php to use another one; without it this one is used.
 if (!defined('KIJS_API_BASE_URL')) {
     define('KIJS_API_BASE_URL', 'https://jewelith-central.apps.keyideasglobal.com');
+    // define('KIJS_API_BASE_URL', 'https://jewelith-central-dev-omega.vercel.app');
 }
 
 // Keyideas forms service (Contact Us form). The app key must be registered with the service.

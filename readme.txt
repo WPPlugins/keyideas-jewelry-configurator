@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,25 @@ The plugin creates its Ring Customizer page on activation. To place a configurat
 
 = Plans: Free vs Pro =
 
-Every store starts on **Free**, which never expires. The **Pro** plan is $49/month billed yearly ($590), or $59 monthly.
+Every store starts on **Free**, which never expires:
+
+* Try All Configurators
+* Customize Designs in 3D
+* Access the Full Component Library
+* Multilingual & Multi-Currency Support
+* No Credit Card Required
+
+The **Pro** (Basic) plan is $49/month per configurator billed yearly ($590), or $59 monthly. Every configurator, every feature:
+
+* Ring Configurator (Engagement & Wedding Bands)
+* Necklace & Bracelet Configurator with Charms
+* Bead Bracelet Configurator with Gemstones
+* Pricing Controls & Add to Cart
+* Customize the Appearance
+* Shareable URLs for Customized Jewelry
+* Onboarding & 1:1 Support
+
+Pick 1, 2 or all 3 configurators. Price is per configurator. Get all 3 for $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).
 
 What changes with the plan:
 
@@ -99,23 +117,23 @@ The Poppins font is loaded from Google Fonts on the plugin's admin pages. Google
 
 == Frequently Asked Questions ==
 
-= What is the difference between Free and Pro? =
+= What is the difference between the Free and Pro (Basic) plans? =
 
-Free has the complete ring and jewelry configurators with WooCommerce add to cart, Filter & Pricing, Appearance and Language & Region; its prices follow a fixed 1, 2, 3 pattern. Pro lets you set your own price for every option, import your pricing files and remove the Keyideas logo, and our team sets it up with you.
+Free never expires and needs no credit card. Try all the configurators, customize designs in 3D, use the full component library, and get multilingual and multi-currency support. Its prices follow a fixed 1, 2, 3 pattern.
 
-There is no time-limited free trial: the Free plan never expires, and you can move to Pro whenever you are ready to sell at your own prices.
+Pro (Basic) is $49/month per configurator billed yearly ($590), or $59 monthly. It adds your own prices for every option, pricing file imports, logo removal with the Remove Logo add-on, onboarding and 1:1 support. Pick 1, 2 or all 3 configurators (Ring, Necklace & Bracelet, Bead Bracelet). All 3 cost $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).
 
 = How do I upgrade? Do you offer refunds? =
 
-Contact us (see Support above); our team sets up the Pro plan for your store, and the Plan page in the plugin shows it. Because setup includes server, account and configurator configuration, we do not offer refunds after payment or subscription activation, so please try the Free plan first.
-
-= How often does pricing change? =
-
-We review pricing periodically to reflect new features and improvements. Any pricing change is communicated in advance, and existing subscribers are notified before it takes effect.
+Contact us (see Support above). Our team sets up the Pro plan for your store, usually within 1-2 business days, and the Plan page in the plugin shows it. Setup includes server, account and configurator configuration, so we do not offer refunds after payment or subscription activation. Please try the Free plan first.
 
 = Which jewelry can shoppers design? =
 
-Rings (engagement and wedding), necklaces, bracelets and bead bracelets. Turn the ring and jewelry configurators on in Settings → Manage Configurators & Pricing.
+Engagement and wedding rings, necklaces and bracelets with charms, and bead bracelets with gemstones. Shoppers pick the style, metal, stones, size, charms and initials, and see the piece in real-time 3D before they add it to the cart.
+
+= How do I add the configurator to my site? =
+
+A Ring Customizer page is created when you activate the plugin. To add more, open Settings → Manage Configurators & Pricing and click Create page next to Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. Or add a Shortcode block to any page with `[kijs_engagement]`, `[kijs_wedding]`, `[kijs_necklace]`, `[kijs_bracelet]` or `[kijs_bead_bracelet]`. The older `[kijs_configurator]` and `[kijs_necklace_configurator]` shortcodes still work.
 
 = Can I choose which options shoppers see? =
 
@@ -123,7 +141,7 @@ Yes, on every plan. In App Overview → Filter & Pricing, tick options on or off
 
 = Can I set my own prices? =
 
-With Pro. On the Free plan, prices are shown but follow a fixed 1, 2, 3 pattern. Pro lets you set a price for every option and import your prices from CSV files.
+With Pro. On the Free plan, prices are shown but follow a fixed 1, 2, 3 pattern. Pro lets you set a price for every style, metal, band, carat, shape and stone, a markup for each quality grade, and import your prices from CSV files.
 
 = Can I match the configurator to my brand? =
 
@@ -131,31 +149,15 @@ Yes, in Appearance. Pick one of 10 theme presets or set your own primary, accent
 
 = Can I change the storefront language, text and ring sizes? =
 
-Yes, in Appearance → Language & Region. Turn on your languages and set the default one. To change any text, click Download next to a language, edit the Translation column of the CSV and Upload it. Under Select Ring Size, choose your region (for example United States-Mexico-Canada) and click Edit to add or remove sizes, separated by commas, then save.
+Yes, in Appearance → Language & Region. Turn on any of 7 languages and set the default one. To change any text, click Download next to a language, edit the Translation column of the CSV and Upload it. Under Select Ring Size, choose your region (for example United States-Mexico-Canada) and click Edit to add or remove sizes, separated by commas, then save.
 
 = How are configured products ordered? =
 
-When a shopper adds a configured piece to the cart, the item and the order show every option they selected, with a View Preview link to the design, so you can make it without any back-and-forth.
-
-= What happens when I deactivate the plugin? =
-
-A short, optional feedback form asks why you are deactivating. Submit it to send your answer, or click "Skip and deactivate now" to deactivate without sending anything. Your configurator page, settings and saved choices stay in WordPress, so everything is back when you activate the plugin again.
+The configured piece goes to the WooCommerce cart and your usual checkout, including the block Cart and Checkout. The cart item and the order show every option the shopper selected, with a View Preview link to the design. Every design also has its own shareable link to come back to or send to someone.
 
 = What if I don't have my own 3D models? =
 
 The configurator comes with ready-to-use ring, necklace and bracelet models. To show your own designs, our team can prepare your GLB models (Custom 3D Model Preparation add-on), or you can use the Product Library add-on. Keyideas provides the configurator and digital assets only; product design, manufacturing, inventory and fulfillment stay with you.
-
-= The configurator does not load properly with my theme. What do I do? =
-
-Check that your theme supports WooCommerce, then contact us: our team helps with theme-specific adjustments.
-
-= How do I keep configurator products out of search engines? =
-
-If you use an SEO plugin such as Yoast or Rank Math, set the configurator page or its product categories to noindex and leave them out of the sitemap.
-
-= Where do I report security bugs found in this plugin? =
-
-By email to sales@keyideasinfotech.com with the subject "Security", not in the public support forum. Our team will verify the report and release a fix.
 
 == Screenshots ==
 1. Ring configurator on the storefront: style, metal, stone and size with a real-time 3D preview
@@ -170,14 +172,12 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
-= 2.0.2 =
-* Improvement: Refresh the WordPress.org banner, icon and configurator screenshots with the latest Jewelith artwork.
-
-= 2.0.1 =
-* Fix: Make the ring and necklace configurator iframes full-width and size them responsively inside WordPress themes.
-* Fix: Pass scroll events through the configurator iframe so shoppers can continue scrolling the page at the options-panel edges.
-* Fix: Bust browser caches for changed admin assets after plugin updates.
-* Improvement: Remove the development pricing-service endpoint from the released plugin build.
+= 2.0.3 =
+* New: Store pages and shortcodes for Engagement, Wedding, Necklace, Bracelet and Bead Bracelet catalog configurators
+* New: Settings controls to create each catalog configurator page from wp-admin
+* Improvement: App Overview lists the five catalog shortcodes instead of only the legacy ring and necklace tags
+* Improvement: Catalog shortcodes load the unified 3D jewelry configurator with the correct category tab
+* Improvement: The Plan page lists what the Free and Basic plans include, with per-configurator pricing for Basic
 
 = 2.0.0 =
 * New: Redesigned plugin dashboard with App Overview, Plan, Settings, Appearance, Premium Features and Contact Us pages
@@ -249,11 +249,8 @@ By email to sales@keyideasinfotech.com with the subject "Security", not in the p
 
 == Upgrade Notice ==
 
-= 2.0.2 =
-Updated the WordPress.org listing artwork and screenshots. Plugin functionality is unchanged.
-
-= 2.0.1 =
-Frontend iframe sizing and scroll behavior are improved, and updated admin assets now load immediately after the plugin update.
+= 2.0.3 =
+Adds five catalog configurator store pages and shortcodes (Engagement, Wedding, Necklace, Bracelet, Bead Bracelet). Existing ring-customizer and jewelry pages keep working; open Settings to create any new catalog pages you want.
 
 = 2.0.0 =
 A redesigned dashboard with a setup guide, Filter & Pricing (with Necklace, Bracelet and Beaded catalogs), Appearance, Language & Region, Plan and Premium Features pages. Your configurator page, shortcodes and saved settings stay the same; open Settings and click Connect Store once if the dashboard shows Not connected.

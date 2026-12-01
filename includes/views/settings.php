@@ -4,10 +4,12 @@
  * 1. Manage Configurators & Pricing (configurator page, pricing files, pricing service) with a preview carousel;
  * 2. Addons & Integration (Remove Logo, a Pro add-on).
  *
- * Included from KIJS_Admin::page(), which prepares the variables used here. The two forms post exactly
- * what they did before:
- * - options.php, settings group kijs_settings: kijs_page_slug;
+ * Included from KIJS_Admin::page(), which prepares the variables used here. Forms:
+ * - admin-post.php, action kijs_create_catalog_page (nonce kijs_create_catalog_page): one per configurator page
+ *   that is not created yet (Engagement Ring, Wedding Ring, Necklace, Bracelet, Bead Bracelet);
  * - admin-post.php, action kijs_pricing_action (nonce kijs_pricing_nonce): the connect button.
+ * The old single Ring page (kijs_page_slug) and Jewelry shortcode are no longer offered here; sites that already
+ * use them keep working ([kijs_configurator], [kijs_necklace_configurator] stay registered).
  * The Products / Stone pricing URL fields and their import buttons are on App Overview → Filter & Pricing.
  * Pro-only fields render disabled and are never submitted.
  */
@@ -67,78 +69,48 @@ $kijs_previews = [
 
         <div class="kijs-set-body">
             <div class="kijs-set-main">
-                <!-- Configurator page (form 1, unchanged fields) -->
-                <form method="post" action="options.php" class="kijs-set-box">
-                    <?php settings_fields('kijs_settings'); ?>
-
-                    <h2 class="kijs-set-box-title"><?php esc_html_e('Select Configurators to Enable', 'keyideas-jewelry-configurator'); ?></h2>
-                    <p class="kijs-set-box-desc">
-                        <?php
-                        printf(
-                            /* translators: %s: default page slug */
-                            esc_html__('Use the suggested slug (%s) or enter your own. Saving a free slug creates a new configurator page with the shortcode. If that slug is already taken, the plugin saves that same slug without changing the existing page content.', 'keyideas-jewelry-configurator'),
-                            '<code>' . esc_html(self::DEFAULT_PAGE_SLUG) . '</code>'
-                        );
-                        ?>
-                    </p>
+                <!-- Configurator pages: one per configurator. Each "Create page" is its own form (forms cannot be nested). -->
+                <section class="kijs-set-box" aria-labelledby="kijs-pages-title">
+                    <h2 class="kijs-set-box-title" id="kijs-pages-title"><?php esc_html_e('Configurator pages', 'keyideas-jewelry-configurator'); ?></h2>
+                    <p class="kijs-set-box-desc"><?php esc_html_e('Create a page for each configurator you want in the store. A page that is not created does not show its tab.', 'keyideas-jewelry-configurator'); ?></p>
 
                     <div class="kijs-set-base">
                         <span><?php esc_html_e('Base URL', 'keyideas-jewelry-configurator'); ?></span>
                         <code><?php echo esc_html(trailingslashit(home_url())); ?></code>
                     </div>
 
-                    <div class="kijs-set-config">
-                        <span class="kijs-set-config-check" aria-hidden="true"><i class="ri-check-line"></i></span>
-                        <span class="kijs-set-config-name"><?php esc_html_e('1. Ring', 'keyideas-jewelry-configurator'); ?></span>
-                        <?php if ($page_id > 0) : ?>
-                            <span class="kijs-pill is-done"><?php echo esc_html($page_status); ?></span>
-                        <?php endif; ?>
-                    </div>
-                    <label class="screen-reader-text" for="kijs_page_slug"><?php esc_html_e('Page Slug', 'keyideas-jewelry-configurator'); ?></label>
-                    <div class="kijs-set-slug">
-                        <input type="text"
-                               id="kijs_page_slug"
-                               name="kijs_page_slug"
-                               value="<?php echo esc_attr($page_slug); ?>"
-                               placeholder="<?php echo esc_attr(self::DEFAULT_PAGE_SLUG); ?>">
-                        <?php if ($page_url !== '') : ?>
-                            <a href="<?php echo esc_url($page_url); ?>" target="_blank" rel="noreferrer" aria-label="<?php esc_attr_e('Open Page', 'keyideas-jewelry-configurator'); ?>" title="<?php esc_attr_e('Open Page', 'keyideas-jewelry-configurator'); ?>"><i class="ri-external-link-line" aria-hidden="true"></i></a>
-                        <?php endif; ?>
-                    </div>
-                    <p class="kijs-set-slug-note">
-                        <?php if ($page_id > 0) : ?>
-                            <?php
-                            /* translators: 1: page title, 2: page ID */
-                            echo esc_html(sprintf(__('Active page: %1$s (ID %2$d)', 'keyideas-jewelry-configurator'), $page_title, $page_id));
-                            ?>
-                        <?php else : ?>
-                            <?php esc_html_e('No active configurator page found yet. Saving the slug will create one.', 'keyideas-jewelry-configurator'); ?>
-                        <?php endif; ?>
-                    </p>
-
-                    <div class="kijs-set-config">
-                        <span class="kijs-set-config-check" aria-hidden="true"><i class="ri-check-line"></i></span>
-                        <span class="kijs-set-config-name"><?php esc_html_e('2. Jewelry', 'keyideas-jewelry-configurator'); ?></span>
-                        <span class="kijs-set-free-tag"><?php esc_html_e('Shortcode', 'keyideas-jewelry-configurator'); ?></span>
-                    </div>
-                    <p class="kijs-set-slug-note">
-                        <?php
-                        printf(
-                            /* translators: %s: jewelry configurator shortcode */
-                            esc_html__('Add %s to any page to show the jewelry configurator.', 'keyideas-jewelry-configurator'),
-                            '<code>[kijs_necklace_configurator]</code>'
-                        );
-                        ?>
-                    </p>
+                    <?php foreach ($kijs_catalog_rows as $kijs_row) : ?>
+                        <div class="kijs-set-config">
+                            <span class="kijs-set-config-name"><?php echo esc_html($kijs_row['title']); ?></span>
+                            <code><?php echo esc_html($kijs_row['slug']); ?></code>
+                            <?php if ($kijs_row['exists']) : ?>
+                                <?php // Created = the merchant created it or placed its shortcode (KIJS_Admin::catalog_page_rows()). ?>
+                                <span class="kijs-pill<?php echo $kijs_row['status'] === 'publish' ? ' is-done' : ''; ?>" title="<?php echo esc_attr($kijs_row['page']); ?>">
+                                    <?php echo $kijs_row['status'] === 'publish' ? esc_html__('Created', 'keyideas-jewelry-configurator') : esc_html(ucfirst($kijs_row['status'])); ?>
+                                </span>
+                                <?php // Same Preview button as App Overview → Store pages. ?>
+                                <a class="kijs-btn kijs-btn-outline" href="<?php echo esc_url($kijs_row['url']); ?>" target="_blank" rel="noopener noreferrer"
+                                   aria-label="<?php echo esc_attr(sprintf(/* translators: %s: configurator page, e.g. Engagement Ring */ __('Preview %s page', 'keyideas-jewelry-configurator'), $kijs_row['title'])); ?>">
+                                    <i class="ri-eye-line" aria-hidden="true"></i> <?php esc_html_e('Preview', 'keyideas-jewelry-configurator'); ?>
+                                </a>
+                            <?php else : ?>
+                                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                                    <input type="hidden" name="action" value="kijs_create_catalog_page">
+                                    <input type="hidden" name="catalog_id" value="<?php echo esc_attr($kijs_row['id']); ?>">
+                                    <?php wp_nonce_field('kijs_create_catalog_page'); ?>
+                                    <button type="submit" class="kijs-btn"><?php esc_html_e('Create page', 'keyideas-jewelry-configurator'); ?></button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
 
                     <div class="kijs-set-box-foot">
                         <p class="kijs-set-meta">
                             <?php esc_html_e('Plan:', 'keyideas-jewelry-configurator'); ?> <strong><?php esc_html_e('Free', 'keyideas-jewelry-configurator'); ?></strong>
                             &middot; <a href="https://www.keyideasinfotech.com/contact-us/" target="_blank" rel="noreferrer"><?php esc_html_e('Contact Keyideas', 'keyideas-jewelry-configurator'); ?></a>
                         </p>
-                        <button type="submit" name="submit" class="kijs-btn"><?php esc_html_e('Save General Settings', 'keyideas-jewelry-configurator'); ?></button>
                     </div>
-                </form>
+                </section>
 
                 <!-- Pricing (form 2): the pricing service -->
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="kijs-set-pricing">

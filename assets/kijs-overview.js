@@ -139,6 +139,32 @@
 			}
 		});
 
+		/* Store pages: "Continue" finishes that step on its own (KIJS_Admin::ajax_pages_step_done()). */
+		root.addEventListener('click', function (event) {
+			var button = event.target.closest('[data-kijs-pages-done]');
+			if (!button || !root.contains(button) || button.disabled) {
+				return;
+			}
+			button.disabled = true;
+			var body = new URLSearchParams();
+			body.append('action', 'kijs_pages_step_done');
+			body.append('nonce', button.getAttribute('data-nonce'));
+			fetch(button.getAttribute('data-ajax-url'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				body: body
+			}).then(function (response) {
+				return response.json();
+			}).then(function (json) {
+				if (!json || !json.success) {
+					throw new Error((json && json.data && json.data.message) || 'error');
+				}
+				root.dispatchEvent(new CustomEvent('kijs:step-done', { detail: { key: button.getAttribute('data-key') } }));
+			}).catch(function () {
+				button.disabled = false;
+			});
+		});
+
 		root.addEventListener('click', function (event) {
 			var button = event.target.closest('[data-kijs-goto]');
 			if (button && root.contains(button)) {

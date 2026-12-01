@@ -5,10 +5,39 @@ class KIJS_Shortcode {
     const APP_ORIGIN = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com';
     const RING_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/';
     const NECKLACE_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/Jewelery-customizer';
+    /** RB app with one route per catalog configurator: <url>/engagement, /wedding, /necklace, /bracelet, /beaded-bracelet. Override with KIJS_CATALOG_APP_URL. */
+    const CATALOG_APP_URL = 'https://jewelry-configurator-rb.vercel.app/3d-jewelry-configurator';
+
+    /**
+     * Origin of the Ring / Jewelry RB (Add to cart messages come from it). A site can set KIJS_APP_ORIGIN
+     * (wp-config.php); without it the plugin's own APP_ORIGIN is used, so a missing constant cannot break a page.
+     */
+    private static function app_origin() {
+        $origin = defined('KIJS_APP_ORIGIN') ? (string) KIJS_APP_ORIGIN : self::APP_ORIGIN;
+        return untrailingslashit($origin);
+    }
+
+    /** Base URL of the catalog configurators (no trailing slash). */
+    public static function catalog_app_url() {
+        $url = defined('KIJS_CATALOG_APP_URL') ? (string) KIJS_CATALOG_APP_URL : self::CATALOG_APP_URL;
+        return untrailingslashit($url);
+    }
+
+    /** Origin of the catalog RB, so its Add to cart messages are accepted. */
+    private static function catalog_app_origin() {
+        $parts = wp_parse_url(self::catalog_app_url());
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            return '';
+        }
+        return $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    }
 
     public function __construct() {
         add_shortcode('kijs_configurator', [$this, 'render']);
         add_shortcode('kijs_necklace_configurator', [$this, 'render_necklace']);
+        foreach (KIJS_Admin::catalog_pages() as $config) {
+            add_shortcode($config['shortcode'], [$this, 'render_catalog']);
+        }
         add_action('wp_ajax_kijs_add_to_cart', [$this, 'handle_add_to_cart']);
         add_action('wp_ajax_nopriv_kijs_add_to_cart', [$this, 'handle_add_to_cart']);
         add_filter('woocommerce_get_item_data', [$this, 'render_cart_item_data'], 10, 2);
@@ -70,7 +99,8 @@ class KIJS_Shortcode {
         $config = [
             'ajaxUrl'   => admin_url('admin-ajax.php'),
             'nonce'     => wp_create_nonce('kijs_add_to_cart'),
-            'origin'    => self::APP_ORIGIN,
+            'origin'    => self::app_origin(),
+            'origins'   => array_values(array_unique(array_filter([self::app_origin(), self::catalog_app_origin()]))),
             'parentUrl' => '',
         ];
 
@@ -158,7 +188,7 @@ class KIJS_Shortcode {
                 }
 
                 window.addEventListener("message", function (event) {
-                    if (!event || event.origin !== bridge.origin || !event.data || event.data.type !== "ADD_TO_CART") {
+                    if (!event || (bridge.origins || [bridge.origin]).indexOf(event.origin) === -1 || !event.data || event.data.type !== "ADD_TO_CART") {
                         return;
                     }
 
@@ -487,6 +517,70 @@ class KIJS_Shortcode {
             file_exists($path) ? (string) filemtime($path) : KIJS_VERSION,
             true
         );
+    }
+
+    public function render_catalog($atts, $content, $tag) {
+        $match = null;
+        $match_id = '';
+        foreach (KIJS_Admin::catalog_pages() as $id => $config) {
+            if ($config['shortcode'] === $tag) {
+                $match = $config;
+                $match_id = $id;
+                break;
+            }
+        }
+        if (!$match) {
+            return '';
+        }
+
+        // Each catalog page loads its own route on the catalog RB, e.g. /3d-jewelry-configurator/necklace.
+        $base = self::catalog_app_url() . '/' . $match['path'];
+        $tabs = KIJS_Admin::enabled_catalog_tabs($match_id);
+        if ($tabs) {
+            $base = add_query_arg('tabs', implode(',', $tabs), $base);
+        }
+
+        $this->enqueue_scroll_passthrough();
+
+        return $this->configurator_styles() . $this->get_iframe_markup($base, 'kijs-configurator-frame', $match['title']) . $this->get_bridge_script();
+    }
+
+    private function configurator_styles() {
+        return '<style>
+            .kijs-configurator-shell{
+                position:relative;
+                box-sizing:border-box;
+                width:100vw;
+                max-width:100vw;
+                margin-left:calc(50% - 50vw);
+                margin-right:calc(50% - 50vw);
+                padding-left:24px;
+                padding-right:24px;
+                min-height:0;
+                overflow:hidden;
+                isolation:isolate;
+                z-index:1;
+            }
+            @media (max-width: 767px){
+                .kijs-configurator-shell{ padding-left:16px; padding-right:16px; }
+            }
+            body:has(.kijs-configurator-shell){ overflow-x:hidden; }
+            .kijs-configurator-frame{
+                display:block;
+                height:85vh;
+                min-height:0;
+                width:100%;
+                position:relative;
+                border:0;
+                background:#fff;
+            }
+            @media (max-width: 1024px){
+                .kijs-configurator-frame{ height:90vh; }
+            }
+            @media (max-width: 767px){
+                .kijs-configurator-frame{ height:calc(100vh - 70px); }
+            }
+        </style>';
     }
 
     public function render() {

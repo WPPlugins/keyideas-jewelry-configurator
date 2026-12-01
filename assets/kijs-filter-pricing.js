@@ -1129,6 +1129,19 @@
 		});
 	}
 
+	/* Only configurators on a published page are listed (overview.php): start on the first one shown,
+	   and on the first jewelry catalog in the dropdown. */
+	if (els.catalog && els.catalog.value && CATALOGS.indexOf(els.catalog.value) !== -1) {
+		view.catalog = els.catalog.value;
+		setCatalogUrl();
+	}
+	var firstConfig = Array.prototype.filter.call(root.querySelectorAll('[data-kijs-fp-config]'), function (button) {
+		return !button.hidden;
+	})[0];
+	if (firstConfig && firstConfig.getAttribute('data-kijs-fp-config') !== view.config) {
+		firstConfig.click();
+	}
+
 	root.querySelectorAll('[data-kijs-fp-view], [data-kijs-fp-filter]').forEach(function (button) {
 		button.addEventListener('click', function () {
 			var isView = button.hasAttribute('data-kijs-fp-view');

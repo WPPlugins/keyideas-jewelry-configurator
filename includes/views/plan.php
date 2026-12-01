@@ -11,16 +11,21 @@
 if (!defined('ABSPATH')) exit;
 
 $kijs_free_points = [
-    __('Ring and jewelry configurators: necklace, bracelet and bead bracelet', 'keyideas-jewelry-configurator'),
-    __('Add to cart with WooCommerce', 'keyideas-jewelry-configurator'),
-    __('Explore configurator features freely', 'keyideas-jewelry-configurator'),
-    __('Start free, upgrade or cancel anytime', 'keyideas-jewelry-configurator'),
+    __('Try All Configurators', 'keyideas-jewelry-configurator'),
+    __('Customize Designs in 3D', 'keyideas-jewelry-configurator'),
+    __('Access the Full Component Library', 'keyideas-jewelry-configurator'),
+    __('Multilingual & Multi-Currency Support', 'keyideas-jewelry-configurator'),
+    __('No Credit Card Required', 'keyideas-jewelry-configurator'),
 ];
 
 $kijs_paid_points = [
-    __('Set your own prices for every style, stone and metal', 'keyideas-jewelry-configurator'),
-    __('Start selling in 1-2 business days', 'keyideas-jewelry-configurator'),
-    __('Built for real customer orders', 'keyideas-jewelry-configurator'),
+    __('Ring Configurator (Engagement & Wedding Bands)', 'keyideas-jewelry-configurator'),
+    __('Necklace & Bracelet Configurator with Charms', 'keyideas-jewelry-configurator'),
+    __('Bead Bracelet Configurator with Gemstones', 'keyideas-jewelry-configurator'),
+    __('Pricing Controls & Add to Cart', 'keyideas-jewelry-configurator'),
+    __('Customize the Appearance', 'keyideas-jewelry-configurator'),
+    __('Shareable URLs for Customized Jewelry', 'keyideas-jewelry-configurator'),
+    __('Onboarding & 1:1 Support', 'keyideas-jewelry-configurator'),
 ];
 
 // Same prices as the Shopify app: $590 a year (shown as $49 a month) or $59 a month.
@@ -108,11 +113,13 @@ $kijs_yearly = $kijs_billing['yearly'];
                 <span class="kijs-plan-amount" data-kijs-plan-price><?php echo esc_html($kijs_yearly['price']); ?></span><span class="kijs-plan-per" data-kijs-plan-per><?php echo esc_html($kijs_yearly['per']); ?></span>
                 <span class="kijs-plan-note" data-kijs-plan-note><?php echo esc_html($kijs_yearly['note']); ?></span>
             </p>
+            <h3 class="kijs-plan-points-title"><?php esc_html_e('Every Configurator. Every Feature.', 'keyideas-jewelry-configurator'); ?></h3>
             <ul class="kijs-plan-points">
                 <?php foreach ($kijs_paid_points as $kijs_point) : ?>
                     <li><i class="ri-check-line" aria-hidden="true"></i> <?php echo esc_html($kijs_point); ?></li>
                 <?php endforeach; ?>
             </ul>
+            <p class="kijs-plan-bundle"><?php esc_html_e('Pick 1, 2 or all 3 configurators. Price is per configurator. Get all 3 for $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).', 'keyideas-jewelry-configurator'); ?></p>
             <div class="kijs-plan-foot">
                 <a class="kijs-plan-btn" href="<?php echo esc_url(KIJS_PRO_URL); ?>" target="_blank" rel="noopener noreferrer" data-kijs-plan-button><?php echo esc_html($kijs_yearly['button']); ?></a>
                 <p class="kijs-plan-fine"><?php esc_html_e('Credit card required*', 'keyideas-jewelry-configurator'); ?></p>
