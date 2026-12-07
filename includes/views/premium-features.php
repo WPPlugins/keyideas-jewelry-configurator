@@ -204,7 +204,7 @@ $kijs_gallery = [
 
 // Live stores, as on the App Overview.
 $kijs_stores = [
-    ['name' => 'Elite Jewelers', 'url' => 'https://www.elitejewelers.com/'],
+    ['name' => 'Elite Jewelers', 'url' => 'https://www.elitejewelers.com/pages/keyideas-jewelith'],
     ['name' => 'Diamond Wise', 'url' => 'https://jdemo364.wpenginepowered.com/ring-customizer/'],
 ];
 ?>
@@ -318,11 +318,6 @@ $kijs_stores = [
                     </button>
                 <?php endforeach; ?>
             </div>
-            <div class="kijs-pro-legend">
-                <span><em class="kijs-pro-badge kijs-pro-badge-pro"><?php echo esc_html($kijs_badges['pro']); ?></em> <?php esc_html_e('In the Pro plan', 'keyideas-jewelry-configurator'); ?></span>
-                <span><em class="kijs-pro-badge kijs-pro-badge-addon"><?php echo esc_html($kijs_badges['addon']); ?></em> <?php esc_html_e('Pro add-on, locked in Settings → Addons & Integration', 'keyideas-jewelry-configurator'); ?></span>
-                <span><em class="kijs-pro-badge kijs-pro-badge-free"><?php echo esc_html($kijs_badges['free']); ?></em> <?php esc_html_e('Already in your Free plan', 'keyideas-jewelry-configurator'); ?></span>
-            </div>
 
             <?php foreach ($kijs_groups as $kijs_index => $kijs_group) : ?>
                 <div class="kijs-pro-panel" role="tabpanel" id="kijs-pro-panel-<?php echo esc_attr((string) $kijs_index); ?>" aria-labelledby="kijs-pro-tab-<?php echo esc_attr((string) $kijs_index); ?>"<?php echo 0 === $kijs_index ? '' : ' hidden'; ?>>
@@ -360,6 +355,13 @@ $kijs_stores = [
                     </div>
                 </div>
             <?php endforeach; ?>
+
+            <!-- Badge key, below the cards -->
+            <div class="kijs-pro-legend kijs-pro-legend-bottom">
+                <span><em class="kijs-pro-badge kijs-pro-badge-pro"><?php echo esc_html($kijs_badges['pro']); ?></em> <?php esc_html_e('In the Pro plan', 'keyideas-jewelry-configurator'); ?></span>
+                <span><em class="kijs-pro-badge kijs-pro-badge-addon"><?php echo esc_html($kijs_badges['addon']); ?></em> <?php esc_html_e('Pro add-on, locked in Settings → Addons & Integration', 'keyideas-jewelry-configurator'); ?></span>
+                <span><em class="kijs-pro-badge kijs-pro-badge-free"><?php echo esc_html($kijs_badges['free']); ?></em> <?php esc_html_e('Already in your Free plan', 'keyideas-jewelry-configurator'); ?></span>
+            </div>
         </div>
     </details>
 

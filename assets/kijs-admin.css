@@ -461,6 +461,26 @@
 	white-space: nowrap;
 }
 
+/* Filter & Pricing on the Free plan: name plus the Pro feature crown */
+.kijs-admin .kijs-wizard-tab-name.kijs-wizard-tab-name-pro {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.kijs-admin .kijs-wizard-tab-name-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.kijs-admin .kijs-wizard-tab-pro {
+	flex: 0 0 auto;
+	color: #7041a0;
+	font-size: 14px;
+	line-height: 1;
+}
+
 .kijs-admin .kijs-wizard-tab-state {
 	color: var(--kijs-muted);
 	font-size: 12px;
@@ -517,6 +537,13 @@ body.js .kijs-admin .kijs-wizard-panel + .kijs-wizard-panel {
 	font-weight: 600;
 	letter-spacing: .08em;
 	text-transform: uppercase;
+}
+
+/* Filter & Pricing step on the Free plan: eyebrow plus the Pro feature crown */
+.kijs-admin .kijs-wizard-eyebrow.kijs-wizard-eyebrow-pro {
+	display: flex;
+	align-items: center;
+	gap: 6px;
 }
 
 .kijs-admin .kijs-wizard-panel-title {
@@ -2897,6 +2924,14 @@ body.no-js .kijs-admin .kijs-fp-more {
 	font-size: 12px;
 }
 
+/* Badge key below the feature cards: space above it instead of below */
+.kijs-admin .kijs-pro-legend.kijs-pro-legend-bottom {
+	margin-top: 18px;
+	margin-bottom: 0;
+	padding-top: 14px;
+	border-top: 1px solid var(--kijs-border);
+}
+
 .kijs-admin .kijs-pro-badge {
 	display: inline-block;
 	padding: 1px 7px;
@@ -3511,6 +3546,110 @@ body.no-js .kijs-admin .kijs-fp-more {
 	padding: 10px 14px;
 	border: 1px solid var(--kijs-line);
 	border-radius: 8px;
+}
+
+/* Configurator page rows in Settings: name, editable page address, and the row's buttons */
+.kijs-admin .kijs-set-page {
+	flex-wrap: wrap;
+	align-items: flex-start;
+}
+
+.kijs-admin .kijs-set-page-main {
+	display: flex;
+	flex: 1 1 300px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.kijs-admin .kijs-set-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding-top: 26px;
+}
+
+.kijs-admin .kijs-set-page-actions [hidden],
+.kijs-admin .kijs-set-page-main [hidden] {
+	display: none;
+}
+
+.kijs-admin .kijs-set-pagename {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	width: 100%;
+	max-width: 520px;
+	border: 1px solid var(--kijs-line);
+	border-radius: 8px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.kijs-admin .kijs-set-pagename:focus-within {
+	border-color: var(--kijs-ink);
+	box-shadow: 0 0 0 1px var(--kijs-ink);
+}
+
+.kijs-admin .kijs-set-pagename-action {
+	display: inline-flex;
+	flex: 0 0 30px;
+	align-items: center;
+	justify-content: center;
+	height: 30px;
+	margin-right: 4px;
+	border-radius: 6px;
+	color: var(--kijs-ink);
+	font-size: 16px;
+	text-decoration: none;
+}
+
+.kijs-admin .kijs-set-pagename-action:hover,
+.kijs-admin .kijs-set-pagename-action:focus-visible {
+	background: var(--kijs-panel);
+	color: var(--kijs-ink-strong);
+}
+
+.kijs-admin .kijs-set-pagename input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 0;
+	outline: 0;
+	box-shadow: none;
+	background: transparent;
+	color: var(--kijs-ink-strong);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-set-pagename-hint {
+	color: var(--kijs-muted);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.kijs-admin .kijs-set-pagename-hint.is-ok,
+.kijs-admin .kijs-set-pagename-hint.is-exists {
+	color: #1d4d2f;
+}
+
+.kijs-admin .kijs-set-pagename-hint.is-error {
+	color: #8c2f2f;
+}
+
+.kijs-admin .kijs-set-pagename-warning {
+	max-width: 520px;
+	padding: 8px 10px;
+	border: 1px solid #f1d38b;
+	border-radius: 8px;
+	background: #fff8e6;
+	color: #5c4400;
+	font-size: 12px;
+	line-height: 1.45;
 }
 
 .kijs-admin .kijs-set-config-check {

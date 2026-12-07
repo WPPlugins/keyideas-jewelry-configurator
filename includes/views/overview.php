@@ -219,7 +219,15 @@ $kijs_showcase = [
                         <?php endif; ?>
                     </span>
                     <span class="kijs-wizard-tab-text">
-                        <span class="kijs-wizard-tab-name"><?php echo esc_html($kijs_step['title']); ?></span>
+                        <?php if (!empty($kijs_step['pro_feature'])) : ?>
+                            <span class="kijs-wizard-tab-name kijs-wizard-tab-name-pro">
+                                <span class="kijs-wizard-tab-name-text"><?php echo esc_html($kijs_step['title']); ?></span>
+                                <i class="ri-vip-crown-2-line kijs-wizard-tab-pro" aria-hidden="true" title="<?php esc_attr_e('Pro feature', 'keyideas-jewelry-configurator'); ?>"></i>
+                                <span class="screen-reader-text"><?php esc_html_e('Pro feature', 'keyideas-jewelry-configurator'); ?></span>
+                            </span>
+                        <?php else : ?>
+                            <span class="kijs-wizard-tab-name"><?php echo esc_html($kijs_step['title']); ?></span>
+                        <?php endif; ?>
                         <span class="kijs-wizard-tab-state" data-kijs-tab-state><?php echo esc_html($kijs_step_state($kijs_step, $kijs_is_current)); ?></span>
                     </span>
                     <?php if ($kijs_step['optional']) : ?>
@@ -538,7 +546,13 @@ $kijs_showcase = [
         <div class="kijs-wizard-panel<?php echo $kijs_current === $kijs_at['pricing'] ? ' is-current' : ''; ?>" role="tabpanel" id="kijs-step-pricing" aria-labelledby="kijs-step-tab-pricing" tabindex="-1">
             <div class="kijs-wizard-panel-head">
                 <div>
-                    <p class="kijs-wizard-eyebrow"><?php echo esc_html($kijs_step_eyebrow($kijs_at['pricing'], $kijs_price_step)); ?></p>
+                    <p class="kijs-wizard-eyebrow<?php echo !empty($kijs_price_step['pro_feature']) ? ' kijs-wizard-eyebrow-pro' : ''; ?>">
+                        <?php echo esc_html($kijs_step_eyebrow($kijs_at['pricing'], $kijs_price_step)); ?>
+                        <?php if (!empty($kijs_price_step['pro_feature'])) : ?>
+                            <i class="ri-vip-crown-2-line kijs-wizard-tab-pro" aria-hidden="true" title="<?php esc_attr_e('Pro feature', 'keyideas-jewelry-configurator'); ?>"></i>
+                            <span class="screen-reader-text"><?php esc_html_e('Pro feature', 'keyideas-jewelry-configurator'); ?></span>
+                        <?php endif; ?>
+                    </p>
                     <h3 class="kijs-wizard-panel-title"><?php esc_html_e('Choose what shoppers can pick, and what it costs', 'keyideas-jewelry-configurator'); ?></h3>
                     <p class="kijs-wizard-panel-desc"><?php esc_html_e('Grouped and ordered exactly like your storefront: Setting, Stone, Finish. Untick to hide an option.', 'keyideas-jewelry-configurator'); ?></p>
                 </div>

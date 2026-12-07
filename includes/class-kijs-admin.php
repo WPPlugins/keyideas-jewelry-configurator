@@ -46,6 +46,7 @@ class KIJS_Admin {
         add_action('admin_init', [$this, 'maybe_switch_api_base'], 5);
         add_action('admin_post_kijs_pricing_action', [$this, 'handle_pricing_action']);
         add_action('admin_post_kijs_create_catalog_page', [$this, 'handle_create_catalog_page']);
+        add_action('wp_ajax_kijs_check_page_slug', [$this, 'ajax_check_page_slug']);
         add_action('admin_post_kijs_download_sample_csv', [$this, 'download_sample_csv']);
         add_action('wp_ajax_kijs_fp_load', [$this, 'ajax_fp_load']);
         add_action('wp_ajax_kijs_fp_save', [$this, 'ajax_fp_save']);
@@ -380,7 +381,17 @@ class KIJS_Admin {
         }
 
         if ($current_page === 'settings') {
-            wp_enqueue_script('kijs-settings', KIJS_URL . 'assets/kijs-settings.js', [], KIJS_VERSION, true);
+            wp_enqueue_script('kijs-settings', KIJS_URL . 'assets/kijs-settings.js', [], $this->asset_ver('assets/kijs-settings.js'), true);
+            wp_localize_script('kijs-settings', 'kijsSettings', [
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'nonce'   => wp_create_nonce('kijs_check_page_slug'),
+                'i18n'    => [
+                    'empty'    => __('Enter a page name.', 'keyideas-jewelry-configurator'),
+                    'checking' => __('Checking this page address…', 'keyideas-jewelry-configurator'),
+                    'failed'   => __('Unable to check this page address right now.', 'keyideas-jewelry-configurator'),
+                    'saving'   => __('Saving…', 'keyideas-jewelry-configurator'),
+                ],
+            ]);
             return;
         }
 
@@ -1294,14 +1305,23 @@ class KIJS_Admin {
      */
     public static function catalog_page_rows() {
         $placed = KIJS_Overview::get_placed_pages(KIJS_Overview::get_configurator_pages());
+        $saved  = get_option('kijs_catalog_page_ids', []);
 
         $rows = [];
         foreach (self::catalog_pages() as $id => $config) {
+            $saved_id = is_array($saved) && !empty($saved[$id]) ? (int) $saved[$id] : 0;
             $page = null;
+            $rank = -1;
             foreach ($placed as $candidate) {
-                if (in_array($config['shortcode'], $candidate['shortcodes'], true)
-                    && (!$page || ($candidate['status'] === 'publish' && $page['status'] !== 'publish'))) {
-                    $page = $candidate; // prefer a published page
+                if (!in_array($config['shortcode'], $candidate['shortcodes'], true)) {
+                    continue;
+                }
+                // Prefer a published page, and among those the one saved for this configurator: after a rename
+                // in Settings the old page keeps its shortcode until the merchant deletes it.
+                $candidate_rank = ($candidate['status'] === 'publish' ? 2 : 0) + ((int) $candidate['id'] === $saved_id ? 1 : 0);
+                if ($candidate_rank > $rank) {
+                    $page = $candidate;
+                    $rank = $candidate_rank;
                 }
             }
             $rows[] = [
@@ -1316,6 +1336,137 @@ class KIJS_Admin {
         }
 
         return $rows;
+    }
+
+    /**
+     * Checks a page name for a configurator page, as the Pro app does. A page that already has this name is used
+     * (the shortcode is added to it); a name another configurator uses is refused.
+     *
+     * @return array status ('ok', 'exists' or 'error'), message, and page (the existing WP_Post or null).
+     */
+    public static function check_catalog_page_slug($id, $slug) {
+        $error = function ($message) {
+            return ['status' => 'error', 'message' => $message, 'page' => null];
+        };
+        if ($slug === '') {
+            return $error(__('Enter a page name.', 'keyideas-jewelry-configurator'));
+        }
+
+        $taken = __('Another configurator page uses this address. Choose a different one.', 'keyideas-jewelry-configurator');
+        $pages = self::catalog_pages();
+        foreach ($pages as $other_id => $config) {
+            if ($other_id !== $id && $config['slug'] === $slug) {
+                return $error($taken);
+            }
+        }
+        foreach (self::catalog_page_rows() as $row) {
+            if ($row['id'] !== $id && $row['exists'] && $row['slug'] === $slug) {
+                return $error($taken);
+            }
+        }
+        $ring_page = get_post((int) get_option('kijs_page_id'));
+        if ($ring_page instanceof WP_Post && $ring_page->post_type === 'page' && $ring_page->post_status !== 'trash'
+            && $ring_page->post_name === $slug) {
+            return $error($taken);
+        }
+
+        $page = get_page_by_path($slug, OBJECT, 'page');
+        if (!($page instanceof WP_Post) || $page->post_status === 'trash') {
+            return ['status' => 'ok', 'message' => __('This address is available.', 'keyideas-jewelry-configurator'), 'page' => null];
+        }
+        foreach ($pages as $other_id => $config) {
+            if ($other_id !== $id && has_shortcode($page->post_content, $config['shortcode'])) {
+                return $error($taken);
+            }
+        }
+
+        return [
+            'status'  => 'exists',
+            'message' => has_shortcode($page->post_content, $pages[$id]['shortcode'])
+                ? __('This page already exists in your store with this configurator. It will be used.', 'keyideas-jewelry-configurator')
+                : __('This page already exists in your store. The configurator will be added to it.', 'keyideas-jewelry-configurator'),
+            'page'    => $page,
+        ];
+    }
+
+    /** Settings: checks a page name while the merchant types it. */
+    public function ajax_check_page_slug() {
+        check_ajax_referer('kijs_check_page_slug', 'nonce');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('You cannot create configurator pages.', 'keyideas-jewelry-configurator')], 403);
+        }
+
+        $id = isset($_POST['catalog_id']) ? sanitize_key(wp_unslash($_POST['catalog_id'])) : '';
+        if (!isset(self::catalog_pages()[$id])) {
+            wp_send_json_error(['message' => __('Unsupported configurator page.', 'keyideas-jewelry-configurator')], 400);
+        }
+
+        $slug = isset($_POST['slug']) ? sanitize_title(wp_unslash($_POST['slug'])) : '';
+        $check = self::check_catalog_page_slug($id, $slug);
+        wp_send_json_success(['status' => $check['status'], 'message' => $check['message'], 'slug' => $slug]);
+    }
+
+    /**
+     * Creates the configurator page at the typed name, or adds the configurator to the page that already has it.
+     * A renamed page is a new page: the previous one is left in place for the merchant to delete.
+     */
+    private function create_catalog_page_at($id, $config, $slug, $saved, $renamed) {
+        $check = self::check_catalog_page_slug($id, $slug);
+        if ($check['status'] === 'error') {
+            $this->set_admin_notice('error', $check['message']);
+            $this->redirect_to_settings();
+        }
+
+        $page = $check['page'];
+        if ($page instanceof WP_Post) {
+            $update = ['ID' => $page->ID];
+            if (!has_shortcode($page->post_content, $config['shortcode'])) {
+                $content = trim((string) $page->post_content);
+                $update['post_content'] = wp_slash(($content !== '' ? $content . "\n\n" : '') . '[' . $config['shortcode'] . ']');
+            }
+            if ($page->post_status !== 'publish') {
+                $update['post_status'] = 'publish';
+            }
+            if (count($update) > 1 && is_wp_error(wp_update_post($update, true))) {
+                $this->set_admin_notice('error', __('Could not update that page. Please try again.', 'keyideas-jewelry-configurator'));
+                $this->redirect_to_settings();
+            }
+            $page_id = (int) $page->ID;
+        } else {
+            $page_id = wp_insert_post([
+                'post_title' => $config['title'],
+                'post_name' => $slug,
+                'post_content' => '[' . $config['shortcode'] . ']',
+                'post_status' => 'publish',
+                'post_type' => 'page',
+                'comment_status' => 'closed',
+                'ping_status' => 'closed',
+            ], true);
+            if (is_wp_error($page_id) || (int) $page_id <= 0) {
+                $this->set_admin_notice('error', __('Could not create the configurator page. Please try again.', 'keyideas-jewelry-configurator'));
+                $this->redirect_to_settings();
+            }
+            $page_id = (int) $page_id;
+            update_post_meta($page_id, '_kijs_managed_page', 1);
+        }
+
+        $saved[$id] = $page_id;
+        update_option('kijs_catalog_page_ids', $saved, false);
+        update_post_meta($page_id, '_kijs_merchant_page', 1); // the merchant's button: counts for the Shortcode step
+
+        $message = $renamed
+            ? sprintf(
+                /* translators: %s: page title */
+                __('%s page saved at the new address. The previous page was not deleted: delete it from Pages after checking the new page works.', 'keyideas-jewelry-configurator'),
+                $config['title']
+            )
+            : sprintf(
+                /* translators: %s: page title */
+                __('%s page created.', 'keyideas-jewelry-configurator'),
+                $config['title']
+            );
+        $this->set_admin_notice('success', $message);
+        $this->redirect_to_settings();
     }
 
     public function handle_create_catalog_page() {
@@ -1338,11 +1489,20 @@ class KIJS_Admin {
             $saved = [];
         }
 
+        // The page name typed in Settings (the site address before it is fixed). Older forms send none.
+        $slug = isset($_POST['page_slug']) ? sanitize_title(wp_unslash($_POST['page_slug'])) : '';
+        $existing = null;
         foreach (self::catalog_page_rows() as $row) {
             if ($row['id'] === $id && $row['exists']) {
-                $this->set_admin_notice('success', __('That configurator page already exists.', 'keyideas-jewelry-configurator'));
-                $this->redirect_to_settings();
+                $existing = $row;
             }
+        }
+        if ($existing && ($slug === '' || $slug === $existing['slug'])) {
+            $this->set_admin_notice('success', __('That configurator page already exists.', 'keyideas-jewelry-configurator'));
+            $this->redirect_to_settings();
+        }
+        if ($slug !== '') {
+            $this->create_catalog_page_at($id, $config, $slug, $saved, (bool) $existing);
         }
 
         // A page the plugin made earlier (saved id, or the default slug) that already holds this shortcode:

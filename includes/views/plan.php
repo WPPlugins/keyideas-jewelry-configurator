@@ -35,14 +35,14 @@ $kijs_billing = [
         'price'  => '$49',
         'per'    => __('/month', 'keyideas-jewelry-configurator'),
         'note'   => __('$590 billed annually', 'keyideas-jewelry-configurator'),
-        'button' => __('Start Yearly Plan', 'keyideas-jewelry-configurator'),
+        'button' => __('Contact Us', 'keyideas-jewelry-configurator'),
     ],
     'monthly' => [
         'label'  => __('Monthly', 'keyideas-jewelry-configurator'),
         'price'  => '$59',
         'per'    => '',
         'note'   => __('$59/month billed monthly', 'keyideas-jewelry-configurator'),
-        'button' => __('Start Monthly Plan', 'keyideas-jewelry-configurator'),
+        'button' => __('Contact Us', 'keyideas-jewelry-configurator'),
     ],
 ];
 

@@ -204,6 +204,16 @@ class KIJS_Overview {
     }
 
     /**
+     * Whether the store is on the Free plan. This plugin always runs on the Free plan (its Plan step
+     * and Plan page say so); paid plans come with Jewelith Pro. Filterable for a site moved to a paid plan.
+     *
+     * @return bool
+     */
+    public static function is_free_plan() {
+        return (bool) apply_filters('kijs_is_free_plan', true);
+    }
+
+    /**
      * Pricing service connection.
      */
     public static function get_pricing_status() {
@@ -265,6 +275,8 @@ class KIJS_Overview {
                 'done'     => $code_done && $pricing['connected'] && (bool) get_option(self::PRICING_STEP_OPTION, false),
                 'optional' => true,
                 'pro'      => false,
+                // Paid feature: its tab shows the Pro feature icon while the store is on the Free plan.
+                'pro_feature' => self::is_free_plan(),
             ],
             [
                 'key'      => 'appearance',

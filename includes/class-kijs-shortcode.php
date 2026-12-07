@@ -6,7 +6,7 @@ class KIJS_Shortcode {
     const RING_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/';
     const NECKLACE_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/Jewelery-customizer';
     /** RB app with one route per catalog configurator: <url>/engagement, /wedding, /necklace, /bracelet, /beaded-bracelet. Override with KIJS_CATALOG_APP_URL. */
-    const CATALOG_APP_URL = 'https://jewelry-configurator-rb.vercel.app/3d-jewelry-configurator';
+    const CATALOG_APP_URL = 'https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/3d-jewelry-configurator/';
 
     /**
      * Origin of the Ring / Jewelry RB (Add to cart messages come from it). A site can set KIJS_APP_ORIGIN
