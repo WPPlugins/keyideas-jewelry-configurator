@@ -131,7 +131,7 @@ $kijs_showcase = [
     [
         'name'    => 'Elite Jewelers',
         'country' => __('United States', 'keyideas-jewelry-configurator'),
-        'url'     => 'https://www.elitejewelers.com/',
+        'url'     => 'https://www.elitejewelers.com/pages/keyideas-jewelith',
         'image'   => 'elite-jewelers',
     ],
     [

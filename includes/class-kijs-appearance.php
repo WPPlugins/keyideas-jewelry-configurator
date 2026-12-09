@@ -39,6 +39,7 @@ class KIJS_Appearance {
         'audio'      => 'appearancePageAudio',
         'randomise'  => 'appearancePageRandomise',
         'addToCart'  => 'appearancePageAddToCart',
+        'gridView'   => 'appearancePageGridView',
     ];
 
     /** WordPress option set when the Appearance step of the Overview is marked Done. */
@@ -53,6 +54,8 @@ class KIJS_Appearance {
             'audio'      => __('Audio', 'keyideas-jewelry-configurator'),
             'randomise'  => __('Randomise', 'keyideas-jewelry-configurator'),
             'addToCart'  => __('Add to cart', 'keyideas-jewelry-configurator'),
+            // Grid view button of the preview (the preview still opens in the normal view).
+            'gridView'   => __('Grid view', 'keyideas-jewelry-configurator'),
         ];
     }
 

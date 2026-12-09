@@ -121,7 +121,7 @@ $kijs_yearly = $kijs_billing['yearly'];
             </ul>
             <p class="kijs-plan-bundle"><?php esc_html_e('Pick 1, 2 or all 3 configurators. Price is per configurator. Get all 3 for $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).', 'keyideas-jewelry-configurator'); ?></p>
             <div class="kijs-plan-foot">
-                <a class="kijs-plan-btn" href="<?php echo esc_url(KIJS_PRO_URL); ?>" target="_blank" rel="noopener noreferrer" data-kijs-plan-button><?php echo esc_html($kijs_yearly['button']); ?></a>
+                <a class="kijs-plan-btn" href="<?php echo esc_url(KIJS_PLAN_CONTACT_URL); ?>" target="_blank" rel="noopener noreferrer" data-kijs-plan-button><?php echo esc_html($kijs_yearly['button']); ?></a>
                 <p class="kijs-plan-fine"><?php esc_html_e('Credit card required*', 'keyideas-jewelry-configurator'); ?></p>
             </div>
         </article>

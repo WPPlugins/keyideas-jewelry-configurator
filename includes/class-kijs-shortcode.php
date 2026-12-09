@@ -69,7 +69,9 @@ class KIJS_Shortcode {
                 continue;
             }
 
-            $query_args[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+            // add_query_arg() does not encode values: a "+" in a shared design (Base64) would reach the
+            // configurator as a space and break the design.
+            $query_args[$key] = rawurlencode(sanitize_text_field(wp_unslash($_GET[$key])));
         }
 
         $query_args['kijs_token'] = $token;
@@ -95,13 +97,28 @@ class KIJS_Shortcode {
         </div>';
     }
 
-    private function get_bridge_script() {
+    /**
+     * Published page of each catalog tab (engagement, necklace, ...), so the bridge can show the tab's own page
+     * in the address bar when the shopper switches tabs - as the Shopify app does.
+     */
+    private function catalog_tab_pages() {
+        $pages = [];
+        foreach (KIJS_Admin::catalog_page_rows() as $row) {
+            if (!empty($row['url']) && $row['status'] === 'publish') {
+                $pages[$row['id']] = $row['url'];
+            }
+        }
+        return $pages;
+    }
+
+    private function get_bridge_script($category_pages = []) {
         $config = [
             'ajaxUrl'   => admin_url('admin-ajax.php'),
             'nonce'     => wp_create_nonce('kijs_add_to_cart'),
             'origin'    => self::app_origin(),
             'origins'   => array_values(array_unique(array_filter([self::app_origin(), self::catalog_app_origin()]))),
             'parentUrl' => '',
+            'categoryPages' => (object) $category_pages,
         ];
 
         return '<script>
@@ -187,12 +204,67 @@ class KIJS_Shortcode {
                     }
                 }
 
+                // The configurator reports tab switches ("jewelith:category-change"). Show the page of that tab in
+                // the address bar without reloading, so a reload or a copied address opens the same tab.
+                // The address is not sent to the configurator again: that reloads its settings and resets
+                // the design (a shared link still opens its own tab, the configurator reads the design type).
+                window.addEventListener("message", function (event) {
+                    var frame = getBridgeFrame();
+                    if (!event || !event.data || event.data.type !== "jewelith:category-change" || !frame || event.source !== frame.contentWindow) {
+                        return;
+                    }
+                    var pageUrl = (bridge.categoryPages || {})[event.data.category];
+                    if (!pageUrl) {
+                        return;
+                    }
+                    try {
+                        var path = new URL(pageUrl, window.location.origin).pathname;
+                        if (path && path !== window.location.pathname) {
+                            history.replaceState(history.state, "", path + window.location.search + window.location.hash);
+                        }
+                    } catch (error) {
+                        // an unusable page address: leave the address bar as it is
+                    }
+                });
+
                 window.addEventListener("message", function (event) {
                     if (!event || (bridge.origins || [bridge.origin]).indexOf(event.origin) === -1 || !event.data || event.data.type !== "ADD_TO_CART") {
                         return;
                     }
 
                     handleAddToCart(event.data);
+                });
+
+                // Size the configurator to the screen space left below the site header, so the whole app
+                // (price and Add to cart included) is visible without scrolling. Measured at load and when the
+                // window width changes; the CSS keeps its old vh heights when there is too little room.
+                function fitShells() {
+                    var shells = document.querySelectorAll(".kijs-configurator-shell");
+                    var minHeight = window.innerWidth <= 767 ? 520 : 600;
+                    for (var i = 0; i < shells.length; i++) {
+                        var top = shells[i].getBoundingClientRect().top + window.scrollY;
+                        var available = Math.floor(window.innerHeight - top - 8);
+                        if (available >= minHeight) {
+                            shells[i].style.setProperty("--kijs-fit-h", available + "px");
+                        } else {
+                            shells[i].style.removeProperty("--kijs-fit-h");
+                        }
+                    }
+                }
+
+                var lastWidth = window.innerWidth;
+                var fitTimer = 0;
+                fitShells();
+                document.addEventListener("DOMContentLoaded", fitShells);
+                window.addEventListener("load", fitShells);
+                window.addEventListener("resize", function () {
+                    // Phones fire resize while the address bar slides in and out; only refit on a real width change.
+                    if (window.innerWidth === lastWidth) {
+                        return;
+                    }
+                    lastWidth = window.innerWidth;
+                    window.clearTimeout(fitTimer);
+                    fitTimer = window.setTimeout(fitShells, 150);
                 });
 
                 if (!bindFrameLoad()) {
@@ -542,7 +614,7 @@ class KIJS_Shortcode {
 
         $this->enqueue_scroll_passthrough();
 
-        return $this->configurator_styles() . $this->get_iframe_markup($base, 'kijs-configurator-frame', $match['title']) . $this->get_bridge_script();
+        return $this->configurator_styles() . $this->get_iframe_markup($base, 'kijs-configurator-frame', $match['title']) . $this->get_bridge_script($this->catalog_tab_pages());
     }
 
     private function configurator_styles() {
@@ -567,7 +639,7 @@ class KIJS_Shortcode {
             body:has(.kijs-configurator-shell){ overflow-x:hidden; }
             .kijs-configurator-frame{
                 display:block;
-                height:85vh;
+                height:var(--kijs-fit-h, 85vh);
                 min-height:0;
                 width:100%;
                 position:relative;
@@ -575,10 +647,10 @@ class KIJS_Shortcode {
                 background:#fff;
             }
             @media (max-width: 1024px){
-                .kijs-configurator-frame{ height:90vh; }
+                .kijs-configurator-frame{ height:var(--kijs-fit-h, 90vh); }
             }
             @media (max-width: 767px){
-                .kijs-configurator-frame{ height:calc(100vh - 70px); }
+                .kijs-configurator-frame{ height:var(--kijs-fit-h, calc(100vh - 70px)); }
             }
         </style>';
     }
@@ -615,7 +687,7 @@ class KIJS_Shortcode {
             /* Same sizing as the Shopify embed (kirb-css.css). */
             .kijs-configurator-frame{
                 display:block;
-                height:85vh;
+                height:var(--kijs-fit-h, 85vh);
                 min-height:0;
                 width:100%;
                 position:relative;
@@ -624,12 +696,12 @@ class KIJS_Shortcode {
             }
             @media (max-width: 1024px){
                 .kijs-configurator-frame{
-                    height:90vh;
+                    height:var(--kijs-fit-h, 90vh);
                 }
             }
             @media (max-width: 767px){
                 .kijs-configurator-frame{
-                    height:calc(100vh - 70px);
+                    height:var(--kijs-fit-h, calc(100vh - 70px));
                 }
             }
         </style>' . $this->get_iframe_markup() . $this->get_bridge_script();
@@ -667,7 +739,7 @@ class KIJS_Shortcode {
             /* Same sizing as the Shopify embed (kirb-css.css). */
             .kijs-configurator-frame{
                 display:block;
-                height:85vh;
+                height:var(--kijs-fit-h, 85vh);
                 min-height:0;
                 width:100%;
                 position:relative;
@@ -676,12 +748,12 @@ class KIJS_Shortcode {
             }
             @media (max-width: 1024px){
                 .kijs-configurator-frame{
-                    height:90vh;
+                    height:var(--kijs-fit-h, 90vh);
                 }
             }
             @media (max-width: 767px){
                 .kijs-configurator-frame{
-                    height:calc(100vh - 70px);
+                    height:var(--kijs-fit-h, calc(100vh - 70px));
                 }
             }
         </style>' . $this->get_iframe_markup(self::NECKLACE_APP_URL, 'kijs-necklace-configurator-frame', 'Necklace Configurator') . $this->get_bridge_script();

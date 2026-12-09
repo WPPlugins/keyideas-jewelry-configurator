@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 **[Keyideas Jewelry Configurator](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree) (Jewelith) adds a real-time 3D jewelry configurator to WooCommerce.** Shoppers choose a style, metal, stone and size, rotate and zoom the piece in 3D, and add it to the cart for your usual WooCommerce checkout. Each order shows every option the shopper picked.
 
-Activate it and a Ring Customizer page is created for you. Follow the App Overview setup guide to place the configurator, choose the options you offer and match it to your brand. It works with any WordPress theme, and jewelers such as [Elite Jewelers](https://www.elitejewelers.com/pages/keyideas-jewelith) already use it.
+Activate it, create your configurator pages from Settings and follow the App Overview setup guide to place the configurator, choose the options you offer and match it to your brand. It works with any WordPress theme, and jewelers such as [Elite Jewelers](https://www.elitejewelers.com/pages/keyideas-jewelith) already use it.
 
 [Ring Demo](https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/) | [Bracelet Demo](https://web-design-company.site/apps/jewelry/bracelet/) | [Necklace Demo](https://web-design-company.site/apps/jewelry/necklace-configurator/) | [Video Tutorials](https://www.youtube.com/playlist?list=PLxIkMlb2za2WwQvcRj_2zDxdKms_QFlSV)
 
@@ -38,10 +38,15 @@ Activate it and a Ring Customizer page is created for you. Follow the App Overvi
 
 = Shortcodes =
 
-The plugin creates its Ring Customizer page on activation. To place a configurator yourself, add a Shortcode block to any page:
+Create a page for each configurator in Settings → Configurator pages, or add a Shortcode block to any page:
 
-* `[kijs_configurator]` - the ring configurator
-* `[kijs_necklace_configurator]` - the jewelry configurator (necklaces, bracelets and bead bracelets)
+* `[kijs_engagement]` - the engagement ring configurator
+* `[kijs_wedding]` - the wedding ring configurator
+* `[kijs_necklace]` - the necklace configurator
+* `[kijs_bracelet]` - the bracelet configurator
+* `[kijs_bead_bracelet]` - the bead bracelet configurator
+
+The older `[kijs_configurator]` (ring) and `[kijs_necklace_configurator]` (jewelry) shortcodes still work.
 
 = Plans: Free vs Pro =
 
@@ -133,7 +138,7 @@ Engagement and wedding rings, necklaces and bracelets with charms, and bead brac
 
 = How do I add the configurator to my site? =
 
-A Ring Customizer page is created when you activate the plugin. To add more, open Settings → Manage Configurators & Pricing and click Create page next to Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. Or add a Shortcode block to any page with `[kijs_engagement]`, `[kijs_wedding]`, `[kijs_necklace]`, `[kijs_bracelet]` or `[kijs_bead_bracelet]`. The older `[kijs_configurator]` and `[kijs_necklace_configurator]` shortcodes still work.
+Activating the plugin creates no pages. Open Settings → Configurator pages and click Create page next to Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. Or add a Shortcode block to any page with `[kijs_engagement]`, `[kijs_wedding]`, `[kijs_necklace]`, `[kijs_bracelet]` or `[kijs_bead_bracelet]`. The older `[kijs_configurator]` and `[kijs_necklace_configurator]` shortcodes still work.
 
 = Can I choose which options shoppers see? =
 
@@ -172,6 +177,11 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.5 =
+* Improvement: The Contact Us button on the Plan page's Basic plan opens the Jewelith page on the Keyideas apps site
+* Improvement: The Elite Jewelers Ring Configurator link in the App Overview Trusted by section opens their Keyideas Jewelith page
+* Fix: Shared design links with a "+" in them open the design correctly
+
 = 2.0.4 =
 * Improvement: A Pro badge marks the Filter & Pricing step in the App Overview setup guide while you are on the Free plan
 * Improvement: The Plan page button now reads Contact Us
@@ -256,6 +266,9 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
 
 == Upgrade Notice ==
+
+= 2.0.5 =
+Adds the Add-Ons & Integrations page, editable configurator page names in Settings, a better fitting storefront configurator and updated Plan and App Overview links. Activation no longer creates a page; existing pages and settings stay the same.
 
 = 2.0.4 =
 Share links now open the configurator they were made in (Engagement or Wedding), plus small updates to the App Overview, Plan, Settings and Premium Features pages. No settings change.
