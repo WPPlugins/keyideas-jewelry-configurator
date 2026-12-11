@@ -18,10 +18,15 @@ $kijs_free_points = [
     __('No Credit Card Required', 'keyideas-jewelry-configurator'),
 ];
 
+// Basic is priced per configurator: each one is listed with its own price.
+$kijs_paid_configurators = [
+    ['label' => __('Ring Configurator', 'keyideas-jewelry-configurator'), 'desc' => __('Engagement & Wedding Bands', 'keyideas-jewelry-configurator')],
+    ['label' => __('Necklace & Bracelet Configurator', 'keyideas-jewelry-configurator'), 'desc' => __('Charms', 'keyideas-jewelry-configurator')],
+    ['label' => __('Bead Bracelet Configurator', 'keyideas-jewelry-configurator'), 'desc' => __('Gemstones', 'keyideas-jewelry-configurator')],
+];
+
+// Included with every configurator.
 $kijs_paid_points = [
-    __('Ring Configurator (Engagement & Wedding Bands)', 'keyideas-jewelry-configurator'),
-    __('Necklace & Bracelet Configurator with Charms', 'keyideas-jewelry-configurator'),
-    __('Bead Bracelet Configurator with Gemstones', 'keyideas-jewelry-configurator'),
     __('Pricing Controls & Add to Cart', 'keyideas-jewelry-configurator'),
     __('Customize the Appearance', 'keyideas-jewelry-configurator'),
     __('Shareable URLs for Customized Jewelry', 'keyideas-jewelry-configurator'),
@@ -34,14 +39,14 @@ $kijs_billing = [
         'label'  => __('Yearly', 'keyideas-jewelry-configurator'),
         'price'  => '$49',
         'per'    => __('/month', 'keyideas-jewelry-configurator'),
-        'note'   => __('$590 billed annually', 'keyideas-jewelry-configurator'),
+        'note'   => __('$590 billed annually per configurator', 'keyideas-jewelry-configurator'),
         'button' => __('Contact Us', 'keyideas-jewelry-configurator'),
     ],
     'monthly' => [
         'label'  => __('Monthly', 'keyideas-jewelry-configurator'),
         'price'  => '$59',
         'per'    => '',
-        'note'   => __('$59/month billed monthly', 'keyideas-jewelry-configurator'),
+        'note'   => __('$59/month billed monthly per configurator', 'keyideas-jewelry-configurator'),
         'button' => __('Contact Us', 'keyideas-jewelry-configurator'),
     ],
 ];
@@ -71,11 +76,11 @@ $kijs_yearly = $kijs_billing['yearly'];
     </div>
 
     <section class="kijs-card kijs-plans" aria-label="<?php esc_attr_e('Plans', 'keyideas-jewelry-configurator'); ?>">
-        <!-- Free plan: the one this store is on -->
-        <article class="kijs-plan kijs-plan-free">
+        <!-- Free plan: the one this store is on, outlined with a "Current plan" tag on its border -->
+        <article class="kijs-plan kijs-plan-free kijs-plan-current">
+            <span class="kijs-plan-current-tag"><i class="ri-check-line" aria-hidden="true"></i><?php esc_html_e('Current plan', 'keyideas-jewelry-configurator'); ?></span>
             <div class="kijs-plan-head">
                 <span class="kijs-plan-tag"><?php esc_html_e('Free', 'keyideas-jewelry-configurator'); ?></span>
-                <span class="kijs-plan-active"><?php esc_html_e('Active', 'keyideas-jewelry-configurator'); ?></span>
             </div>
             <p class="kijs-plan-desc"><?php esc_html_e('Ideal for testing features and exploring the platform', 'keyideas-jewelry-configurator'); ?></p>
             <p class="kijs-plan-price"><span class="kijs-plan-amount">$0</span></p>
@@ -113,13 +118,27 @@ $kijs_yearly = $kijs_billing['yearly'];
                 <span class="kijs-plan-amount" data-kijs-plan-price><?php echo esc_html($kijs_yearly['price']); ?></span><span class="kijs-plan-per" data-kijs-plan-per><?php echo esc_html($kijs_yearly['per']); ?></span>
                 <span class="kijs-plan-note" data-kijs-plan-note><?php echo esc_html($kijs_yearly['note']); ?></span>
             </p>
-            <h3 class="kijs-plan-points-title"><?php esc_html_e('Every Configurator. Every Feature.', 'keyideas-jewelry-configurator'); ?></h3>
+            <h3 class="kijs-plan-points-title"><?php esc_html_e('Any Configurator. Every Feature.', 'keyideas-jewelry-configurator'); ?></h3>
+            <ul class="kijs-plan-configurators">
+                <?php foreach ($kijs_paid_configurators as $kijs_configurator) : ?>
+                    <li>
+                        <span class="kijs-plan-configurator-text">
+                            <strong><?php echo esc_html($kijs_configurator['label']); ?></strong>
+                            <small><?php echo esc_html($kijs_configurator['desc']); ?></small>
+                        </span>
+                        <!-- The Yearly / Monthly switch sets data-kijs-billing on the card; CSS shows the matching price. -->
+                        <span class="kijs-plan-configurator-price" data-kijs-price-cycle="yearly"><?php esc_html_e('$590/yr', 'keyideas-jewelry-configurator'); ?></span>
+                        <span class="kijs-plan-configurator-price" data-kijs-price-cycle="monthly"><?php esc_html_e('$59/mo', 'keyideas-jewelry-configurator'); ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <p class="kijs-plan-configurators-note"><?php esc_html_e('Price is per configurator. Choose one, two or all three.', 'keyideas-jewelry-configurator'); ?></p>
+            <h3 class="kijs-plan-points-title"><?php esc_html_e('Included with every configurator', 'keyideas-jewelry-configurator'); ?></h3>
             <ul class="kijs-plan-points">
                 <?php foreach ($kijs_paid_points as $kijs_point) : ?>
                     <li><i class="ri-check-line" aria-hidden="true"></i> <?php echo esc_html($kijs_point); ?></li>
                 <?php endforeach; ?>
             </ul>
-            <p class="kijs-plan-bundle"><?php esc_html_e('Pick 1, 2 or all 3 configurators. Price is per configurator. Get all 3 for $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).', 'keyideas-jewelry-configurator'); ?></p>
             <div class="kijs-plan-foot">
                 <a class="kijs-plan-btn" href="<?php echo esc_url(KIJS_PLAN_CONTACT_URL); ?>" target="_blank" rel="noopener noreferrer" data-kijs-plan-button><?php echo esc_html($kijs_yearly['button']); ?></a>
                 <p class="kijs-plan-fine"><?php esc_html_e('Credit card required*', 'keyideas-jewelry-configurator'); ?></p>

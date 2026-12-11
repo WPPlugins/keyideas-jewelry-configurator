@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -177,6 +177,12 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.6 =
+* Improvement: The Plan page's Basic plan lists the Ring, Necklace & Bracelet and Bead Bracelet configurators each with its own price ($590/yr or $59/mo), under "Any Configurator. Every Feature."
+* Improvement: The features every configurator includes are listed under their own heading, and the Basic price reads "per configurator"
+* Improvement: Your current plan on the Plan page has a dark border and a "Current plan" tag
+* Improvement: The bundle pricing note was removed from the Plan page
+
 = 2.0.5 =
 * Improvement: The Contact Us button on the Plan page's Basic plan opens the Jewelith page on the Keyideas apps site
 * Improvement: The Elite Jewelers Ring Configurator link in the App Overview Trusted by section opens their Keyideas Jewelith page
@@ -266,6 +272,9 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
 
 == Upgrade Notice ==
+
+= 2.0.6 =
+The Plan page shows the Basic plan's price for each configurator and marks your current plan. No settings change.
 
 = 2.0.5 =
 Adds the Add-Ons & Integrations page, editable configurator page names in Settings, a better fitting storefront configurator and updated Plan and App Overview links. Activation no longer creates a page; existing pages and settings stay the same.

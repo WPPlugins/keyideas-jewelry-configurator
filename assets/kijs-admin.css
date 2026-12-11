@@ -2026,8 +2026,32 @@ body.no-js .kijs-admin .kijs-fp-more {
 	background: #f8f8f8;
 }
 
-.kijs-admin .kijs-plan-paid {
+/* Only the plan the store is on is outlined, with a "Current plan" tag on its border */
+.kijs-admin .kijs-plan-current {
 	border: 2px solid #303030;
+}
+
+.kijs-admin .kijs-plan-current-tag {
+	position: absolute;
+	top: -12px;
+	left: 20px;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: #303030;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.kijs-admin .kijs-plan-current-tag i {
+	font-size: 13px;
 }
 
 .kijs-admin .kijs-plan-tag {
@@ -6278,4 +6302,59 @@ body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
 		width: 100%;
 		justify-content: center;
 	}
+}
+
+/* Plan page: Basic is priced per configurator, each listed with its own price. */
+.kijs-admin .kijs-plan-configurators {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 6px;
+    padding: 0;
+    list-style: none;
+}
+
+.kijs-admin .kijs-plan-configurators li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: #fff;
+    color: #303030;
+    font-size: 13px;
+}
+
+.kijs-admin .kijs-plan-configurator-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.kijs-admin .kijs-plan-configurator-text strong {
+    font-weight: 600;
+}
+
+.kijs-admin .kijs-plan-configurator-text small {
+    color: #616161;
+    font-size: 12px;
+}
+
+.kijs-admin .kijs-plan-configurator-price {
+    flex-shrink: 0;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kijs-admin [data-kijs-billing="yearly"] .kijs-plan-configurator-price[data-kijs-price-cycle="monthly"],
+.kijs-admin [data-kijs-billing="monthly"] .kijs-plan-configurator-price[data-kijs-price-cycle="yearly"] {
+    display: none;
+}
+
+.kijs-admin .kijs-plan-configurators-note {
+    margin: 0 0 16px;
+    color: #616161;
+    font-size: 12px;
 }
