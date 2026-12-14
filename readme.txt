@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.7
+Stable tag: 2.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,6 +171,7 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 1. Ring configurator on the storefront: style, metal, stone and size with a real-time 3D preview
 2. Jewelry configurator: necklaces, bracelets and bead bracelets with chains, charms and name pendants
 3. App Overview setup guide: shortcode, plan, store pages, Filter & Pricing and Appearance step by step
+4. 3D diamond detail preview with measurements, diamond specifications and purchase options
 4. Filter & Pricing: turn options on or off and drag them into order on the Ring and Jewelry tabs, with the Necklace, Bracelet and Beaded catalogs
 5. Settings: the configurators you enable, their page slug and shortcode, and add-ons
 6. Appearance: theme presets and your own colors
