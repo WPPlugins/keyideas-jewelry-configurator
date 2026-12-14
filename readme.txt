@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.2
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,7 +48,7 @@ Create a page for each configurator in Settings → Configurator pages, or add a
 
 The older `[kijs_configurator]` (ring) and `[kijs_necklace_configurator]` (jewelry) shortcodes still work.
 
-= Plans: Free vs Pro =
+= Plans: Free vs Basic =
 
 Every store starts on **Free**, which never expires:
 
@@ -58,30 +58,33 @@ Every store starts on **Free**, which never expires:
 * Multilingual & Multi-Currency Support
 * No Credit Card Required
 
-The **Pro** (Basic) plan is $49/month per configurator billed yearly ($590), or $59 monthly. Every configurator, every feature:
+The **Basic** plan is priced **per configurator**: $590/year (shown as $49/month) or $59 monthly for each one. Any configurator, every feature. Choose one, two or all three:
 
-* Ring Configurator (Engagement & Wedding Bands)
-* Necklace & Bracelet Configurator with Charms
-* Bead Bracelet Configurator with Gemstones
+* Ring Configurator (Engagement & Wedding Bands) - $590/yr or $59/mo
+* Necklace & Bracelet Configurator (Charms) - $590/yr or $59/mo
+* Bead Bracelet Configurator (Gemstones) - $590/yr or $59/mo
+
+Included with every configurator:
+
 * Pricing Controls & Add to Cart
 * Customize the Appearance
 * Shareable URLs for Customized Jewelry
 * Onboarding & 1:1 Support
 
-Pick 1, 2 or all 3 configurators. Price is per configurator. Get all 3 for $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).
+Yearly billing saves $118 a year per configurator. Configurators you have not bought stay on Free: their prices are view only and their pricing imports are locked.
 
 What changes with the plan:
 
-* **Your own prices** - Free: prices are shown but fixed at a 1, 2, 3 pattern / Pro: a price for every style, metal, band, carat, shape and stone, and a markup for each quality grade
-* **Pricing file imports** (Products, Stones, Necklace, Bracelet and Bead Bracelet CSVs) - Free: no / Pro: yes
-* **Keyideas logo** - Free: shown / Pro: removable with the Remove Logo add-on
-* **Setup** - Pro: our team sets up your plan and pricing with you, so you can start selling in 1-2 business days
+* **Your own prices** - Free: prices are shown but fixed at a 1, 2, 3 pattern / Basic: a price for every style, metal, band, carat, shape and stone, and a markup for each quality grade
+* **Pricing file imports** (Products, Stones, Necklace, Bracelet and Bead Bracelet CSVs) - Free: no / Basic: yes
+* **Keyideas logo** - Free: shown / Basic: removable with the Remove Logo add-on
+* **Setup** - Basic: our team sets up your plan and pricing with you, so you can start selling in 1-2 business days
 
 Every plan, Free included, has the ring and jewelry configurators with WooCommerce add to cart, Filter & Pricing (show, hide and reorder options), Appearance, Language & Region and shareable design links.
 
-**Pro setup:** a one-time setup fee of $300-$500, based on your website, covers plugin installation and configuration, theme compatibility testing and adjustments, configurator integration with your store, and workflow testing. Payment is by wire transfer.
+**Basic setup:** a one-time setup fee of $300-$500, based on your website, covers plugin installation and configuration, theme compatibility testing and adjustments, configurator integration with your store, and workflow testing. Payment is by wire transfer.
 
-**Add-ons**, on request: Custom 3D Model Preparation (your ring, bracelet or necklace designs prepared for the configurator; GLB format, priced by complexity), the Product Library of ready-to-use 3D models, and Custom Platform Integration for BigCommerce, Magento (Adobe Commerce) or PrestaShop. [See the Pro plan](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree)
+**Add-ons**, on request: Custom 3D Model Preparation (your ring, bracelet or necklace designs prepared for the configurator; GLB format, priced by complexity), the Product Library of ready-to-use 3D models, and Custom Platform Integration for BigCommerce, Magento (Adobe Commerce) or PrestaShop. [See the Basic plan](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree)
 
 = More From Keyideas =
 
@@ -122,15 +125,15 @@ The Poppins font is loaded from Google Fonts on the plugin's admin pages. Google
 
 == Frequently Asked Questions ==
 
-= What is the difference between the Free and Pro (Basic) plans? =
+= What is the difference between the Free and Basic plans? =
 
 Free never expires and needs no credit card. Try all the configurators, customize designs in 3D, use the full component library, and get multilingual and multi-currency support. Its prices follow a fixed 1, 2, 3 pattern.
 
-Pro (Basic) is $49/month per configurator billed yearly ($590), or $59 monthly. It adds your own prices for every option, pricing file imports, logo removal with the Remove Logo add-on, onboarding and 1:1 support. Pick 1, 2 or all 3 configurators (Ring, Necklace & Bracelet, Bead Bracelet). All 3 cost $147/mo billed annually ($1,770/yr) or $177/mo billed monthly, plus free white-label ($230 value).
+Basic is priced per configurator: $590/year (shown as $49/month) or $59 monthly for each of Ring, Necklace & Bracelet and Bead Bracelet. Choose one, two or all three. Each configurator you buy gets your own prices for every option, pricing file imports, logo removal with the Remove Logo add-on, onboarding and 1:1 support.
 
 = How do I upgrade? Do you offer refunds? =
 
-Contact us (see Support above). Our team sets up the Pro plan for your store, usually within 1-2 business days, and the Plan page in the plugin shows it. Setup includes server, account and configurator configuration, so we do not offer refunds after payment or subscription activation. Please try the Free plan first.
+Contact us (see Support above). Our team sets up the Basic plan for your store, usually within 1-2 business days, and the Plan page in the plugin shows it. Setup includes server, account and configurator configuration, so we do not offer refunds after payment or subscription activation. Please try the Free plan first.
 
 = Which jewelry can shoppers design? =
 
@@ -146,7 +149,7 @@ Yes, on every plan. In App Overview → Filter & Pricing, tick options on or off
 
 = Can I set my own prices? =
 
-With Pro. On the Free plan, prices are shown but follow a fixed 1, 2, 3 pattern. Pro lets you set a price for every style, metal, band, carat, shape and stone, a markup for each quality grade, and import your prices from CSV files.
+With Basic, for each configurator you buy. On the Free plan, prices are shown but follow a fixed 1, 2, 3 pattern. Basic lets you set a price for every style, metal, band, carat, shape and stone, a markup for each quality grade, and import your prices from CSV files.
 
 = Can I match the configurator to my brand? =
 
@@ -173,10 +176,13 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 6. Appearance: theme presets and your own colors
 7. Typography: font, size, weight and color for headings, body text, buttons and links
 8. Language & Region: storefront languages, default language and CSV translations, plus ring sizes by region
-9. Plan: the Free and Pro plans side by side with the core features compared
+9. Plan: the Free and Basic plans side by side with the core features compared
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.7 =
+* Improvement: The plugin description and FAQ describe the Basic plan as on the Plan page: $590/yr or $59/mo for each configurator, with no bundle price
+
 = 2.0.6 =
 * Improvement: The Plan page's Basic plan lists the Ring, Necklace & Bracelet and Bead Bracelet configurators each with its own price ($590/yr or $59/mo), under "Any Configurator. Every Feature."
 * Improvement: The features every configurator includes are listed under their own heading, and the Basic price reads "per configurator"
@@ -272,6 +278,9 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
 
 == Upgrade Notice ==
+
+= 2.0.7 =
+The plugin description and FAQ now match the Plan page's per-configurator pricing. No code or settings change.
 
 = 2.0.6 =
 The Plan page shows the Basic plan's price for each configurator and marks your current plan. No settings change.
