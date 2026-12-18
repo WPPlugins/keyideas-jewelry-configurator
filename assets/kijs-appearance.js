@@ -9,6 +9,8 @@
  *    WordPress theme) and Reset;
  * 3. Typography – heading, body, button and link text, Sync typography and Reset;
  * 4. Audio – on or off.
+ * 5. Product schema (SEO) – on or off, and an optional starting / highest price per configurator (a
+ *    WordPress setting: KIJS_Product_Schema; the storefront prints JSON-LD and a price line).
  * Ring sizes, colors, typography and audio save together from the save bar (kijs_ap_save), each section only
  * when it changed.
  */
@@ -22,7 +24,14 @@
 	}
 
 	var t = config.i18n;
-	var SAVE_SECTIONS = ['ringSizes', 'general', 'typography', 'audio'];
+	var SAVE_SECTIONS = ['ringSizes', 'general', 'typography', 'audio', 'productSchema'];
+	var SCHEMA_KINDS = [
+		['engagement', 'Engagement'],
+		['wedding', 'Wedding'],
+		['necklace', 'Necklace'],
+		['bracelet', 'Bracelet'],
+		['bead-bracelet', 'Bead Bracelet']
+	];
 	var CARDS = {
 		heading: ['Heading Text', 'Used for H1, H2, H3 and other headings'],
 		body: ['Body Text', 'Used for paragraph text and general content'],
@@ -681,6 +690,48 @@
 		]));
 	}
 
+	/* ---------- 5. Product schema (SEO) ---------- */
+
+	function renderSeo() {
+		var box = body('seo');
+		if (!box) {
+			return;
+		}
+		box.textContent = '';
+		var on = !!state.productSchema.enabled;
+		var card = el('div', { class: 'kijs-set-box kijs-ap-seo' }, [
+			el('div', { class: 'kijs-ap-seo-row' }, [
+				el('div', { class: 'kijs-ap-seo-text' }, [
+					el('p', { class: 'kijs-set-box-title', text: 'Product schema (SEO)' }),
+					el('p', { class: 'kijs-set-box-desc', text: 'Add Google product schema and a "Prices from X to Y" line to configurator pages.' })
+				]),
+				el('button', { type: 'button', class: 'kijs-fp-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': 'Product schema (SEO)', 'data-seo-toggle': '' })
+			])
+		]);
+		if (on) {
+			var grid = el('div', { class: 'kijs-ap-seo-grid' }, [
+				el('span', { class: 'kijs-ap-seo-head', text: 'Configurator' }),
+				el('span', { class: 'kijs-ap-seo-head', text: 'Starting price' }),
+				el('span', { class: 'kijs-ap-seo-head', text: 'Highest price' })
+			]);
+			SCHEMA_KINDS.forEach(function (kind) {
+				var prices = state.productSchema.prices[kind[0]] || { low: '', high: '' };
+				grid.appendChild(el('span', { class: 'kijs-ap-seo-label', text: kind[1] }));
+				['low', 'high'].forEach(function (field) {
+					grid.appendChild(el('input', {
+						type: 'number', min: '0', step: '0.01', inputmode: 'decimal', placeholder: 'Auto',
+						'aria-label': kind[1] + (field === 'low' ? ' starting price' : ' highest price'),
+						value: prices[field] == null ? '' : String(prices[field]),
+						'data-seo-price': kind[0] + '.' + field
+					}));
+				});
+			});
+			card.appendChild(el('p', { class: 'kijs-set-box-desc', text: 'Prices come from your pricing on the Jewelith service. Enter a starting or highest price to use your own instead (needed when the service has no prices for your site).' }));
+			card.appendChild(grid);
+		}
+		box.appendChild(card);
+	}
+
 	/* ---------- shared editing ---------- */
 
 	function setPath(path, value) {
@@ -717,6 +768,19 @@
 						badge.textContent = current || t.selectedPreset;
 					}
 				}
+				updateBar();
+				return;
+			}
+			var seoKey = target.getAttribute('data-seo-price');
+			if (seoKey) {
+				var parts = seoKey.split('.');
+				var raw = String(target.value).trim();
+				var ok = raw === '' || (isFinite(Number(raw)) && Number(raw) >= 0);
+				target.classList.toggle('is-invalid', !ok);
+				if (!state.productSchema.prices[parts[0]]) {
+					state.productSchema.prices[parts[0]] = { low: null, high: null };
+				}
+				state.productSchema.prices[parts[0]][parts[1]] = raw === '' ? null : raw;
 				updateBar();
 				return;
 			}
@@ -761,6 +825,13 @@
 				syncTheme(sync.getAttribute('data-sync'));
 				return;
 			}
+			var seoToggle = event.target.closest('[data-seo-toggle]');
+			if (seoToggle) {
+				state.productSchema.enabled = !state.productSchema.enabled;
+				renderSeo();
+				updateBar();
+				return;
+			}
 			var audio = event.target.closest('[data-audio]');
 			if (audio) {
 				state.audio.enabled = !state.audio.enabled;
@@ -798,6 +869,20 @@
 		renderGeneral();
 		renderTypography();
 		renderAudio();
+		renderSeo();
+	}
+
+	function schemaState(input) {
+		var source = input && typeof input === 'object' ? input : {};
+		var prices = {};
+		SCHEMA_KINDS.forEach(function (kind) {
+			var row = source.prices && source.prices[kind[0]] ? source.prices[kind[0]] : {};
+			prices[kind[0]] = {
+				low: row.low == null || row.low === '' ? null : String(row.low),
+				high: row.high == null || row.high === '' ? null : String(row.high)
+			};
+		});
+		return { enabled: !!source.enabled, prices: prices };
 	}
 
 	function load() {
@@ -816,7 +901,8 @@
 					hoverSecondaryColor: hex(data.colors.hoverSecondaryColor) || config.defaults.colors.hoverSecondaryColor
 				},
 				typography: {},
-				audio: { enabled: !!data.audio.enabled }
+				audio: { enabled: !!data.audio.enabled },
+				productSchema: schemaState(data.productSchema)
 			};
 			Object.keys(config.fields).forEach(function (card) {
 				state.typography[card] = {};

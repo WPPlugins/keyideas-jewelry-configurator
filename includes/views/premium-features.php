@@ -21,7 +21,7 @@ $kijs_contact_url = admin_url('admin.php?page=kijs-contact-us');
 
 // Same prices as the Plan page (and the Shopify app).
 $kijs_price_from = '$49';
-$kijs_price_note = __('$590 billed annually, or $59 billed monthly', 'keyideas-jewelry-configurator');
+$kijs_price_note = __('$590 billed annually, or $59 billed monthly, per configurator', 'keyideas-jewelry-configurator');
 
 // The paid plan's points, as on the Plan page.
 $kijs_paid_points = [

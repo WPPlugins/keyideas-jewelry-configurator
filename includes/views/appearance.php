@@ -15,6 +15,7 @@ $kijs_sections = [
     'general'    => [__('General Appearance', 'keyideas-jewelry-configurator'), __('Colors should match your theme for a consistent brand experience', 'keyideas-jewelry-configurator')],
     'typography' => [__('Typography', 'keyideas-jewelry-configurator'), __('Manage font families, sizes, and colors across your storefront', 'keyideas-jewelry-configurator')],
     'audio'      => [__('Audio', 'keyideas-jewelry-configurator'), __('Play a short sound when shoppers change an option', 'keyideas-jewelry-configurator')],
+    'seo'        => [__('Product schema (SEO)', 'keyideas-jewelry-configurator'), __('Add Google product schema and a "Prices from X to Y" line to configurator pages.', 'keyideas-jewelry-configurator')],
 ];
 ?>
 <div class="wrap kijs-admin kijs-settings-page kijs-appearance-page" data-kijs-ap>

@@ -2201,7 +2201,7 @@ body.no-js .kijs-admin .kijs-fp-more {
 	font-size: 14px;
 }
 
-/* Basic plan: heading above the points and the per-configurator pricing note below them */
+/* Premium plan: heading above the points and the per-configurator pricing note below them */
 .kijs-admin .kijs-plan-points-title {
 	margin: 18px 0 0;
 	color: #1a1a1a;
@@ -6304,7 +6304,7 @@ body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
 	}
 }
 
-/* Plan page: Basic is priced per configurator, each listed with its own price. */
+/* Plan page: Premium is priced per configurator, each listed with its own price. */
 .kijs-admin .kijs-plan-configurators {
     display: grid;
     gap: 8px;
@@ -6357,4 +6357,59 @@ body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
     margin: 0 0 16px;
     color: #616161;
     font-size: 12px;
+}
+
+/* Appearance → Product schema (SEO): title and one grey line on the left, switch on the right. */
+.kijs-admin .kijs-ap-seo {
+	background: #f7f7f7;
+}
+
+.kijs-admin .kijs-ap-seo-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+.kijs-admin .kijs-ap-seo-text {
+	min-width: 0;
+}
+
+.kijs-admin .kijs-ap-seo > .kijs-set-box-desc {
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--kijs-border);
+}
+
+.kijs-admin .kijs-ap-seo-grid {
+	display: grid;
+	grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(120px, 1fr);
+	gap: 8px 12px;
+	align-items: center;
+	margin-top: 12px;
+	max-width: 560px;
+}
+
+.kijs-admin .kijs-ap-seo-head {
+	color: var(--kijs-ink);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-ap-seo-label {
+	color: var(--kijs-ink-strong);
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ap-seo-grid input[type="number"] {
+	width: 100%;
+	min-height: 34px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+	background: #fff;
+	padding: 4px 10px;
+}
+
+.kijs-admin .kijs-ap-seo-grid input.is-invalid {
+	border-color: #b42318;
 }

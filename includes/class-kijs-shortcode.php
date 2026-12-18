@@ -426,6 +426,8 @@ class KIJS_Shortcode {
         $product->set_description($this->create_product_description($payload));
         $product->set_short_description($payload['Description']);
         $product->set_sku('KIJS-' . time() . '-' . wp_rand(1000, 9999));
+        // Marks it as a configurator product: noindex, out of sitemaps (KIJS_Product_Schema).
+        $product->update_meta_data(KIJS_Product_Schema::PRODUCT_META, '1');
         $product_id = $product->save();
 
         if (!$product_id) {
@@ -614,11 +616,13 @@ class KIJS_Shortcode {
 
         $this->enqueue_scroll_passthrough();
 
-        return $this->configurator_styles() . $this->get_iframe_markup($base, 'kijs-configurator-frame', $match['title']) . $this->get_bridge_script($this->catalog_tab_pages());
+        return KIJS_Product_Schema::markup($match_id) . $this->configurator_styles() . $this->get_iframe_markup($base, 'kijs-configurator-frame', $match['title']) . $this->get_bridge_script($this->catalog_tab_pages());
     }
 
     private function configurator_styles() {
         return '<style>
+            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
             .kijs-configurator-shell{
                 position:relative;
                 box-sizing:border-box;
@@ -658,7 +662,9 @@ class KIJS_Shortcode {
     public function render() {
         $this->enqueue_scroll_passthrough();
 
-        return '<style>
+        return KIJS_Product_Schema::markup('ring') . '<style>
+            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
             /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;
@@ -710,7 +716,9 @@ class KIJS_Shortcode {
     public function render_necklace() {
         $this->enqueue_scroll_passthrough();
 
-        return '<style>
+        return KIJS_Product_Schema::markup('jewelry') . '<style>
+            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
             /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;

@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.3
-Stable tag: 2.0.9
+Stable tag: 2.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,25 +16,138 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-**[Keyideas Jewelry Configurator](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree) (Jewelith) adds a real-time 3D jewelry configurator to WooCommerce.** Shoppers choose a style, metal, stone and size, rotate and zoom the piece in 3D, and add it to the cart for your usual WooCommerce checkout. Each order shows every option the shopper picked.
+https://www.youtube.com/watch?v=sn-ap_ceuZM
 
-Activate it, create your configurator pages from Settings and follow the App Overview setup guide to place the configurator, choose the options you offer and match it to your brand. It works with any WordPress theme, and jewelers such as [Elite Jewelers](https://www.elitejewelers.com/pages/keyideas-jewelith) already use it.
+#### THE 3D JEWELRY CONFIGURATOR FOR WOOCOMMERCE - RINGS, NECKLACES AND BRACELETS DESIGNED BY YOUR SHOPPERS IN REAL-TIME 3D
 
-[Ring Demo](https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com/) | [Bracelet Demo](https://web-design-company.site/apps/jewelry/bracelet-customizer/) | [Necklace Demo](https://web-design-company.site/apps/jewelry/necklace-configurator/) | [Video Tutorials](https://www.youtube.com/playlist?list=PLxIkMlb2za2WwQvcRj_2zDxdKms_QFlSV)
+**[Keyideas Jewelry Configurator](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree) (Jewelith) brings a real-time 3D jewelry configurator to your WooCommerce store.** Shoppers design their own engagement rings, wedding bands, necklaces and bracelets: they select the style, metal, stones and size, then rotate and zoom the finished piece in 3D before adding it to the cart. Orders go through your standard WooCommerce checkout, and each order records every option the shopper selected.
 
-= Features =
+Setup is straightforward. Create your configurator pages from Settings, then follow the guided App Overview to place the configurator, choose the options you offer and match the design to your brand. The plugin works with any WordPress theme and is built for jewelry retailers of every size.
 
-* **Ring configurator** - engagement and wedding rings: head style, shank, metal and purity, center stone shape and carat, quality grade, bands, colored diamonds, gemstones and side stones
-* **Jewelry configurator** - necklaces, bracelets and bead bracelets: chains, chain lengths, metals, birthstones, charms, initials, name pendants and fonts
-* **Real-time 3D preview** - shoppers rotate, zoom and view the piece in 360° before they buy
-* **Add to cart with WooCommerce** - the configured piece goes to the cart, and each order shows the chosen options and a preview link
-* **Filter & Pricing** - turn options on or off, drag them into order and switch whole groups on or off, on the Ring tab (12 groups) and the Jewelry tab, where a Jewelry catalog list switches between Necklace, Bracelet and Beaded; each catalog keeps its own saved options
-* **Appearance** - 10 theme presets, your own primary, accent and hover colors, typography for headings, body text, buttons and links (with 2,000+ Google Fonts), an option sound, and Sync from your theme's colors and fonts
-* **Language & Region** - English (US/UK), French, German, Hebrew, Italian and Spanish storefronts, a default language, CSV translations of the storefront text, and ring sizes for 6 regions
-* **Viewer buttons** - show or hide 360° view, camera view, reset, audio, randomise, add to cart and grid view
-* **Shareable design links** - every design has its own link to come back to or share
-* **Guided setup** - the App Overview walks you through the shortcode, plan, store pages, Filter & Pricing and Appearance
-* **HPOS and Cart/Checkout blocks** - compatible with WooCommerce High-Performance Order Storage and the block checkout
+[Demo](https://apps.keyideasinfotech.com/pages/engagement-ring/) | [Plans](https://apps.keyideasinfotech.com/pages/jewelith#subscription-plans) | [FAQs](https://apps.keyideasinfotech.com/pages/jewelith#about-keyideas-jewelith-studio) | [Contact Us](https://apps.keyideasinfotech.com/pages/jewelith#ki-cta-contact-target)
+
+= Features for Your Shoppers =
+
+* **Ring configurator** - design engagement rings and wedding bands by choosing the head style, shank, metal and purity, center stone shape and carat, quality grade, band, colored diamonds, gemstones and side stones
+* **Jewelry configurator** - create necklaces, bracelets and bead bracelets with a choice of chains, chain lengths, metals, birthstones, charms, initials, name pendants and fonts
+* **Real-time 3D preview** - rotate, zoom and view every piece in 360° as it is designed
+* **Seamless add to cart** - the finished design goes straight to the WooCommerce cart and checkout, with every selected option listed on the cart item and the order
+* **Shareable design links** - each design has its own link that shoppers can revisit or share with others
+* **Multilingual storefront** - English (US and UK), French, German, Hebrew, Italian and Spanish, with ring sizes for 6 regions
+
+= Features for Store Owners =
+
+* **Guided setup** - the App Overview takes you step by step through the shortcode, plan, configurator pages, Filter & Pricing and Appearance
+* **Filter & Pricing** - choose which options shoppers see, arrange them in your preferred order and turn whole option groups on or off, for the ring configurator and for each jewelry catalog (Necklace, Bracelet and Beaded). Configurators appear here once their page is published
+* **Your own pricing** - on the Premium plan, set a price for every option and import your price lists from CSV files
+* **Brand styling** - start from 10 theme presets or set your own colors and typography for headings, body text, buttons and links with Google Fonts, or sync them from your theme
+* **Language & Region** - enable storefront languages, set the default, translate any storefront text with a CSV file and edit the ring sizes offered in each region
+* **Viewer controls** - show or hide the 360° view, camera view, reset, audio, randomise, add to cart and grid view buttons
+* **Order details** - every order shows the shopper's chosen options with a link to preview their design
+* **WooCommerce compatibility** - supports High-Performance Order Storage (HPOS) and the block-based Cart and Checkout
+
+= Plans: Free vs Premium =
+
+**Free plan - $0, no expiry**
+
+Every store starts on the Free plan, with no time limit and no credit card required.
+
+* Try all configurators
+* Customize designs in 3D
+* Access the full component library
+* Multilingual and multi-currency support
+
+**Premium plan - priced per configurator**
+
+Choose the configurators your store needs: one, two or all three. Each is billed separately at $590 per year (equivalent to $49 per month) or $59 per month. Yearly billing saves $118 per configurator each year.
+
+* Ring Configurator - engagement rings and wedding bands
+* Necklace & Bracelet Configurator - with charms
+* Bead Bracelet Configurator - with gemstones
+
+Every configurator on the Premium plan includes:
+
+* Pricing controls and add to cart
+* Appearance customization
+* Shareable links for customized jewelry
+* Onboarding and 1:1 support
+
+**How the plans compare**
+
+* **Pricing** - Free shows sample prices in a fixed 1, 2, 3 pattern. Premium lets you set a price for every style, metal, band, carat, shape and stone, with a markup for each quality grade.
+* **Pricing file imports** - Premium imports your Products, Stones, Necklace, Bracelet and Bead Bracelet CSV files. Not available on Free.
+* **Keyideas logo** - shown on Free. Removable on Premium with the Remove Logo add-on.
+* **Setup** - on Premium, our team sets up your plan and pricing with you, so you can start selling within 1-2 business days.
+
+Both plans include the ring and jewelry configurators, WooCommerce add to cart, Filter & Pricing, Appearance, Language & Region and shareable design links. Configurators that are not on your Premium plan stay on Free, with view-only prices and locked pricing imports.
+
+**One-time setup:** Premium includes a one-time setup fee of $300-$500, depending on your website. It covers plugin installation and configuration, theme compatibility testing and adjustments, integration of the configurator with your store, and workflow testing. Payment is by wire transfer.
+
+**Add-ons (on request):**
+
+* **Add Custom Products** - your own ring, bracelet or necklace designs prepared for the configurator from GLB 3D models, priced by complexity
+* **Remove Logo** - remove the Keyideas logo for a fully white-label storefront
+* **Product Library** - ready-to-use 3D models
+* **Custom Platform Integration** - BigCommerce, Magento (Adobe Commerce) or PrestaShop
+
+[View the Premium plan](https://apps.keyideasinfotech.com/pages/jewelith#ki-pricing-heading-template--23964907995275__keyideas_pricing_heading_QLkcYf)
+
+= More From Keyideas =
+
+* **[Keyideas Jewelry Customizer](https://apps.keyideasinfotech.com/pages/jewelry-customizer)** - the complete diamond Ring Builder for WooCommerce - Diamonds Gemstones, your ring settings and diamond score in 3 simple steps.
+* **[Vizora - Virtual Try-On](https://apps.keyideasinfotech.com/pages/vizora-try-on)** - shoppers try on rings, bracelets and more with augmented reality, building confidence and boosting conversions
+* **[Keyideas Jewelry Filter & Search](https://apps.keyideasinfotech.com/pages/filter-search)** - fast, easy filters and search across every jewellery type in your WooCommerce store
+* **[Timenox - Watch Ecommerce](https://apps.keyideasinfotech.com/pages/timenox)** - website design and development for luxury and pre-owned watch stores, with marketplace integrations
+* **[Ring Sizer](https://apps.keyideasinfotech.com/pages/ring-sizer)** - a free ring sizer that lets shoppers measure their ring size online on mobile or desktop, so they pick the right fit and you get fewer returns
+
+= Support =
+
+Need help or have a question? Our team is happy to assist:
+
+* **Contact Us** - send us a message from **Keyideas Jewelry Configurator → Contact Us** in your WordPress admin
+* **Free consultation** - [book a 30-minute call](https://calendly.com/keyideas/30min) with our team
+* **Translations** - help translate the plugin into your language at [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/keyideas-jewelry-configurator/)
+
+**Keyideas Jewelith pricing service**
+Stores your configurator options, prices and appearance settings and supplies them to the storefront configurator. All requests are made from your WordPress server, not from the shopper's browser.
+* **Connect Store:** the site domain is sent; a store token and pricing API key are returned and stored securely in WordPress.
+* **Filter & Pricing, Appearance and Language & Region:** the site domain, the store token or API key, and the options, prices, styling, languages, ring sizes and translations you save.
+* **Product schema (SEO), if enabled:** the site domain, to fetch your price range.
+* **Sample catalogs and the font list** are requested without sending any store data.
+
+**Keyideas Jewelith configurator**
+The 3D configurator that loads in a frame on your configurator pages. The site URL and a short-lived access token are sent to load it. Shoppers' browsers load it from this host, so it receives their IP address and browser information. When a shopper adds a piece to the cart, the configuration is sent from the configurator to your site.
+
+**Keyideas forms service**
+Renders the Contact Us form in the plugin dashboard (prefilled with the administrator's name and email address), and the optional feedback form shown when the plugin is deactivated on the Plugins screen (it is loaded only when that dialog opens). The details the administrator enters, the site URL and, for deactivation feedback, the administrator's email address are sent only when they submit a form; "Skip and deactivate now" sends nothing.
+
+**Keyideas support service**
+Shows the "Need help?" button on the plugin's dashboard pages, for administrators. The button's script is loaded from this host, so it receives the administrator's IP address and browser information. When the administrator submits a support ticket, the ticket details and any images they attach are sent, together with the administrator's name, email address and user ID, the site URL and name, the dashboard page, and the plugin, WordPress and WooCommerce versions. Nothing else is sent until a ticket is submitted.
+
+**Google Fonts**
+The Poppins font is loaded from Google Fonts on the plugin's admin pages, and the fonts you choose are loaded for the App Overview's Appearance preview. Google receives the administrator's IP address and browser information.
+
+== Installation ==
+
+= Requirements =
+
+* WordPress 5.8 or higher
+* PHP 7.4 or higher
+* WooCommerce 9.0 or higher, installed and active
+
+= Install the plugin =
+
+1. In your WordPress admin, go to **Plugins → Add New**, search for "Keyideas Jewelry Configurator", then click **Install Now** and **Activate**.
+1. Or upload the `keyideas-jewelry-configurator` folder to `/wp-content/plugins/` and activate the plugin from the **Plugins** menu.
+1. Open **Keyideas Jewelry Configurator** in the admin menu, right below Dashboard. Activation does not create any pages, so you stay in control of what appears in your store.
+
+= Set up your configurator =
+
+1. **Settings** - under **Configurator pages**, click **Create page** for each configurator you want to offer: Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. If the pricing service shows Not connected, click **Connect Store**.
+1. **App Overview** - follow the setup guide to confirm your shortcode, plan and store pages.
+1. **Filter & Pricing** - choose the options shoppers can select and the order they appear in.
+1. **Appearance** - match the configurator to your brand with a theme preset or your own colors and fonts, and set your storefront languages and ring sizes in **Language & Region**.
+1. Add your configurator pages to your store's menu. Your configurator is now live.
 
 = Shortcodes =
 
@@ -48,124 +161,7 @@ Create a page for each configurator in Settings → Configurator pages, with the
 
 The older `[kijs_configurator]` (ring) and `[kijs_necklace_configurator]` (jewelry) shortcodes still work.
 
-= Plans: Free vs Basic =
-
-Every store starts on **Free**, which never expires:
-
-* Try All Configurators
-* Customize Designs in 3D
-* Access the Full Component Library
-* Multilingual & Multi-Currency Support
-* No Credit Card Required
-
-The **Basic** plan is priced **per configurator**: $590/year (shown as $49/month) or $59 monthly for each one. Any configurator, every feature. Choose one, two or all three:
-
-* Ring Configurator (Engagement & Wedding Bands) - $590/yr or $59/mo
-* Necklace & Bracelet Configurator (Charms) - $590/yr or $59/mo
-* Bead Bracelet Configurator (Gemstones) - $590/yr or $59/mo
-
-Included with every configurator:
-
-* Pricing Controls & Add to Cart
-* Customize the Appearance
-* Shareable URLs for Customized Jewelry
-* Onboarding & 1:1 Support
-
-Yearly billing saves $118 a year per configurator. Configurators you have not bought stay on Free: their prices are view only and their pricing imports are locked.
-
-What changes with the plan:
-
-* **Your own prices** - Free: prices are shown but fixed at a 1, 2, 3 pattern / Basic: a price for every style, metal, band, carat, shape and stone, and a markup for each quality grade
-* **Pricing file imports** (Products, Stones, Necklace, Bracelet and Bead Bracelet CSVs) - Free: no / Basic: yes
-* **Keyideas logo** - Free: shown / Basic: removable with the Remove Logo add-on
-* **Setup** - Basic: our team sets up your plan and pricing with you, so you can start selling in 1-2 business days
-
-Every plan, Free included, has the ring and jewelry configurators with WooCommerce add to cart, Filter & Pricing (show, hide and reorder options), Appearance, Language & Region and shareable design links.
-
-**Basic setup:** a one-time setup fee of $300-$500, based on your website, covers plugin installation and configuration, theme compatibility testing and adjustments, configurator integration with your store, and workflow testing. Payment is by wire transfer.
-
-**Add-ons**, on request: Custom 3D Model Preparation (your ring, bracelet or necklace designs prepared for the configurator; GLB format, priced by complexity), the Product Library of ready-to-use 3D models, and Custom Platform Integration for BigCommerce, Magento (Adobe Commerce) or PrestaShop. The Add-Ons & Integrations page in the plugin shows Add Custom Products and Remove Logo. [See the Basic plan](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-configurator-design-studio/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree)
-
-= More From Keyideas =
-
-[Keyideas Jewelry Customizer](https://wordpress.org/plugins/diamond-ring-builder-jewelry/) for a diamond ring builder, [Keyideas Jewelry Filter and Search](https://wordpress.org/plugins/keyideas-jewelry-ring-filter-search/) for fast filters across every jewellery type, [Vizora - 3D Try-On](https://www.keyideasinfotech.com/industries/retail-ecommerce/jewelry/3d-ar-virtual-try-on-vto-jewellery/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree) for trying on jewellery with augmented reality, and [Timenox](https://www.keyideasinfotech.com/industries/retail-ecommerce/luxury-watch-store-website-design-services/?utm_source=wp.org&utm_medium=jc-description-page&utm_campaign=JewelithFree) for luxury watches.
-
-= Support =
-
-Use Contact Us in the plugin, [book a free consultation](https://calendly.com/keyideas/30min) or email [sales@keyideasinfotech.com](mailto:sales@keyideasinfotech.com).
-
-= External services =
-
-The plugin connects to the following services. Each one is used only for the feature described with it.
-
-**Keyideas Jewelith pricing service** (https://jewelith-central.apps.keyideasglobal.com)
-Stores the configurator's options, prices and appearance for your store, and gives the storefront configurator its settings. All requests are made from your WordPress server, never from the browser. Data sent:
-* Connecting the store (Settings → Connect Store, or automatically when the service address changes): the site domain. A store token and a pricing API key are returned and saved in WordPress; neither is shown on the site.
-* Filter & Pricing, Ring tab: the site domain, the store token and the ring options, ring types and prices you save.
-* Filter & Pricing, Jewelry tab: the site domain, the pricing API key and the Necklace, Bracelet and Beaded options and prices you save. Your choices are also kept in WordPress, so they stay available if the service cannot be reached.
-* Default catalogs: the sample ring and jewelry catalogs are requested (no store data is sent).
-* Appearance and Language & Region: the site domain and the colors, typography, viewer buttons, audio, languages, ring sizes and translation CSVs you save.
-* Typography: the list of available fonts is requested (no store data is sent).
-
-**Keyideas Jewelith configurator** (https://keyideas-ring-configurator-rb.projects.apps.keyideasglobal.com)
-The 3D configurator that loads in a frame on your configurator pages. The site URL and a short-lived access token are sent to load it. Shoppers' browsers load it from this host, so it receives their IP address and browser information. When a shopper adds a piece to the cart, the configuration is sent from the configurator to your site.
-
-**Keyideas forms service** (https://apps-manager.apps.keyideasglobal.com)
-Renders the Contact Us form in the plugin dashboard (prefilled with the administrator's name and email address), and the optional feedback form shown when the plugin is deactivated on the Plugins screen (it is loaded only when that dialog opens). The details the administrator enters, the site URL and, for deactivation feedback, the administrator's email address are sent only when they submit a form; "Skip and deactivate now" sends nothing.
-
-**Google Fonts** (https://fonts.googleapis.com)
-The Poppins font is loaded from Google Fonts on the plugin's admin pages, and the fonts you choose are loaded for the App Overview's Appearance preview. Google receives the administrator's IP address and browser information.
-[Terms of Service](https://developers.google.com/fonts/terms), [Privacy Policy](https://policies.google.com/privacy).
-
-== Installation ==
-
-1. Install and activate WooCommerce 9.0 or higher, then upload the keyideas-jewelry-configurator folder to the '/wp-content/plugins/' directory (or install it from Plugins → Add New)
-1. Activate the plugin through the 'Plugins' menu in WordPress
-1. Open Keyideas Jewelry Configurator in the admin menu (right below Dashboard) and follow the App Overview setup guide: create your configurator pages in Settings → Configurator pages (or place a shortcode on a page), check your plan and store pages, choose your options in Filter & Pricing, and set your colors and languages in Appearance. Add the configurator pages to your menu and you're done!
-
-== Frequently Asked Questions ==
-
-= What is the difference between the Free and Basic plans? =
-
-Free never expires and needs no credit card. Try all the configurators, customize designs in 3D, use the full component library, and get multilingual and multi-currency support. Its prices follow a fixed 1, 2, 3 pattern.
-
-Basic is priced per configurator: $590/year (shown as $49/month) or $59 monthly for each of Ring, Necklace & Bracelet and Bead Bracelet. Choose one, two or all three. Each configurator you buy gets your own prices for every option, pricing file imports, logo removal with the Remove Logo add-on, onboarding and 1:1 support.
-
-= How do I upgrade? Do you offer refunds? =
-
-Contact us (see Support above). Our team sets up the Basic plan for your store, usually within 1-2 business days, and the Plan page in the plugin shows it. Setup includes server, account and configurator configuration, so we do not offer refunds after payment or subscription activation. Please try the Free plan first.
-
-= Which jewelry can shoppers design? =
-
-Engagement and wedding rings, necklaces and bracelets with charms, and bead bracelets with gemstones. Shoppers pick the style, metal, stones, size, charms and initials, and see the piece in real-time 3D before they add it to the cart.
-
-= How do I add the configurator to my site? =
-
-Activating the plugin creates no pages. Open Settings → Configurator pages and click Create page next to Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. You can change the page name there at any time; the previous page is kept until you delete it. Or add a Shortcode block to any page with `[kijs_engagement]`, `[kijs_wedding]`, `[kijs_necklace]`, `[kijs_bracelet]` or `[kijs_bead_bracelet]`. The older `[kijs_configurator]` and `[kijs_necklace_configurator]` shortcodes still work.
-
-= Can I choose which options shoppers see? =
-
-Yes, on every plan. In App Overview → Filter & Pricing, tick options on or off, drag them into order, and switch whole groups on or off, on the Ring and Jewelry tabs. On the Jewelry tab, pick Necklace, Bracelet or Beaded in the Jewelry catalog list; each catalog keeps its own saved options. Click Save to update the storefront.
-
-= Can I set my own prices? =
-
-With Basic, for each configurator you buy. On the Free plan, prices are shown but follow a fixed 1, 2, 3 pattern. Basic lets you set a price for every style, metal, band, carat, shape and stone, a markup for each quality grade, and import your prices from CSV files.
-
-= Can I match the configurator to my brand? =
-
-Yes, in Appearance. Pick one of 10 theme presets or set your own primary, accent and hover colors, set the font, size, weight and color of headings, body text, buttons and links, and turn the option sound on or off. Sync colors and Sync typography copy them from your theme when it defines them. Click Preview in New Tab to see the storefront. The Remove Logo add-on (paid plan) removes the Keyideas logo.
-
-= Can I change the storefront language, text and ring sizes? =
-
-Yes, in Appearance → Language & Region. Turn on any of 7 languages and set the default one. To change any text, click Download next to a language, edit the Translation column of the CSV and Upload it. Under Select Ring Size, choose your region (for example United States-Mexico-Canada) and click Edit to add or remove sizes, separated by commas, then save.
-
-= How are configured products ordered? =
-
-The configured piece goes to the WooCommerce cart and your usual checkout, including the block Cart and Checkout. The cart item and the order show every option the shopper selected, with a View Preview link to the design. Every design also has its own shareable link to come back to or send to someone.
-
-= What if I don't have my own 3D models? =
-
-The configurator comes with ready-to-use ring, necklace and bracelet models. To show your own designs, our team can prepare your GLB models (Custom 3D Model Preparation add-on), or you can use the Product Library add-on. Keyideas provides the configurator and digital assets only; product design, manufacturing, inventory and fulfillment stay with you.
+For answers to common questions, please visit the [Keyideas Jewelry Configurator FAQs](https://apps.keyideasinfotech.com/pages/jewelith#about-keyideas-jewelith-studio) on our website.
 
 == Screenshots ==
 1. Ring configurator on the storefront: style, metal, stone and size with a real-time 3D preview
@@ -176,10 +172,13 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 6. Appearance: theme presets and your own colors
 7. Typography: font, size, weight and color for headings, body text, buttons and links
 8. Language & Region: storefront languages, default language and CSV translations, plus ring sizes by region
-9. Plan: the Free and Basic plans side by side with the core features compared
+9. Plan: the Free and Premium plans side by side with the core features compared
 10. Premium Features: Free vs Pro and what the Pro plan adds
 
 == Changelog ==
+= 2.0.10 =
+* Improvement: The Premium Features page shows that the plan price is per configurator
+
 = 2.0.9 =
 * Improvement: Tested up to WordPress 7.2 and WooCommerce 11.3
 * Improvement: The installation steps, FAQ and External services section of the plugin description match the current plugin
@@ -191,11 +190,11 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * Enhancement: The storefront shows tabs only for the configurators that have a published page
 
 = 2.0.7 =
-* Improvement: The plugin description and FAQ describe the Basic plan as on the Plan page: $590/yr or $59/mo for each configurator, with no bundle price
+* Improvement: The plugin description and FAQ describe the Premium plan as on the Plan page: $590/yr or $59/mo for each configurator, with no bundle price
 
 = 2.0.6 =
-* Improvement: The Plan page's Basic plan lists the Ring, Necklace & Bracelet and Bead Bracelet configurators each with its own price ($590/yr or $59/mo), under "Any Configurator. Every Feature."
-* Improvement: The features every configurator includes are listed under their own heading, and the Basic price reads "per configurator"
+* Improvement: The Plan page's Premium plan lists the Ring, Necklace & Bracelet and Bead Bracelet configurators each with its own price ($590/yr or $59/mo), under "Any Configurator. Every Feature."
+* Improvement: The features every configurator includes are listed under their own heading, and the Premium price reads "per configurator"
 * Improvement: Your current plan on the Plan page has a dark border and a "Current plan" tag
 * Improvement: The bundle pricing note was removed from the Plan page
 
@@ -204,7 +203,7 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * New: Editable page names for the configurator pages in Settings
 * Improvement: The storefront configurator fits the screen space below the site header
 * Improvement: Activating the plugin no longer creates a page; existing pages stay as they are
-* Improvement: The Contact Us button on the Plan page's Basic plan opens the Jewelith page on the Keyideas apps site
+* Improvement: The Contact Us button on the Plan page's Premium plan opens the Jewelith page on the Keyideas apps site
 * Improvement: The Elite Jewelers Ring Configurator link in the App Overview Trusted by section opens their Keyideas Jewelith page
 * Fix: Shared design links with a "+" in them open the design correctly
 
@@ -221,7 +220,7 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 * New: Settings controls to create each catalog configurator page from wp-admin
 * Improvement: App Overview lists the five catalog shortcodes instead of only the legacy ring and necklace tags
 * Improvement: Catalog shortcodes load the unified 3D jewelry configurator with the correct category tab
-* Improvement: The Plan page lists what the Free and Basic plans include, with per-configurator pricing for Basic
+* Improvement: The Plan page lists what the Free and Premium plans include, with per-configurator pricing for Premium
 
 = 2.0.0 =
 * New: Redesigned plugin dashboard with App Overview, Plan, Settings, Appearance, Premium Features and Contact Us pages
@@ -290,29 +289,3 @@ The configurator comes with ready-to-use ring, necklace and bracelet models. To 
 = 1.0.0 - 1.0.5 =
 * Initial release (1.0.0)
 * Branding, plugin icon, WordPress.org listing content and tutorial playlist (1.0.1 - 1.0.5)
-
-== Upgrade Notice ==
-
-= 2.0.9 =
-Tested up to WordPress 7.2 and WooCommerce 11.3, and the dashboard loads its current scripts after an update. No settings change.
-
-= 2.0.8 =
-Adds a Grid view button setting, and configurator tabs that follow your published pages and update the page address. No settings change.
-
-= 2.0.7 =
-The plugin description and FAQ now match the Plan page's per-configurator pricing. No code or settings change.
-
-= 2.0.6 =
-The Plan page shows the Basic plan's price for each configurator and marks your current plan. No settings change.
-
-= 2.0.5 =
-Adds the Add-Ons & Integrations page, editable configurator page names in Settings, a better fitting storefront configurator and updated Plan and App Overview links. Activation no longer creates a page; existing pages and settings stay the same.
-
-= 2.0.4 =
-Share links now open the configurator they were made in (Engagement or Wedding), plus small updates to the App Overview, Plan, Settings and Premium Features pages. No settings change.
-
-= 2.0.3 =
-Adds five catalog configurator store pages and shortcodes (Engagement, Wedding, Necklace, Bracelet, Bead Bracelet). Existing ring-customizer and jewelry pages keep working; open Settings to create any new catalog pages you want.
-
-= 2.0.0 =
-Redesigned dashboard with a setup guide, Filter & Pricing, Appearance, Language & Region and Plan pages. Your pages, shortcodes and settings stay the same; if the dashboard shows Not connected, click Connect Store in Settings.

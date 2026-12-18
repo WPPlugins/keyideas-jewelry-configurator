@@ -206,6 +206,8 @@ class KIJS_Admin {
             return;
         }
 
+        $this->enqueue_support_widget($current_page);
+
         wp_enqueue_style('kijs-remixicon', KIJS_URL . 'assets/libs/remixicon.min.css', [], '4.3.0');
 
         // Toast messages (saved / error notices) on every dashboard page; loaded before the page scripts.
@@ -461,6 +463,61 @@ class KIJS_Admin {
                 printf('<script type="module" src="%s"></script>', esc_url(KIJS_FORMS_LOADER_URL)); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
             });
         }
+    }
+
+    /**
+     * Apps Manager support ticket widget ("Need help?") on the plugin's dashboard pages, for admins.
+     * Mounted from code with diagnostic context about the site; no secrets are sent.
+     *
+     * @param string $current_page The plugin page slug.
+     */
+    private function enqueue_support_widget($current_page) {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
+        $user    = wp_get_current_user();
+        $prefill = [];
+        $context = [
+            'platform'         => 'wordpress',
+            'store'            => [
+                'url'  => home_url('/'),
+                'name' => get_bloginfo('name'),
+            ],
+            'page'             => $current_page,
+            'pluginVersion'    => KIJS_VERSION,
+            'wordpressVersion' => get_bloginfo('version'),
+        ];
+        if (defined('WC_VERSION')) {
+            $context['woocommerceVersion'] = WC_VERSION;
+        }
+        if ($user->exists()) {
+            $context['user'] = ['id' => $user->ID];
+            $name  = trim($user->display_name);
+            $email = trim($user->user_email);
+            if ($name !== '') {
+                $prefill['name'] = $name;
+            }
+            if (is_email($email)) {
+                $prefill['email'] = $email;
+            }
+        }
+
+        $options = wp_json_encode(
+            [
+                'appId'   => KIJS_SUPPORT_APP_ID,
+                'key'     => KIJS_SUPPORT_WIDGET_KEY,
+                'context' => $context,
+                'prefill' => (object) $prefill,
+            ],
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
+        if ($options === false) {
+            return;
+        }
+
+        wp_enqueue_script('kijs-support-widget', KIJS_SUPPORT_WIDGET_URL, [], null, true); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- hosted by Apps Manager, versioned there
+        wp_add_inline_script('kijs-support-widget', 'window.AppsManagerSupport && window.AppsManagerSupport.mount(' . $options . ');', 'after');
     }
 
     /**
@@ -969,6 +1026,8 @@ class KIJS_Admin {
             'defaultLanguage'  => isset($translations['defaultLanguage']) ? $translations['defaultLanguage'] : 'en-US',
             'selectedLanguages' => isset($translations['selectedLanguages']) ? array_values($translations['selectedLanguages']) : ['en-US'],
             'uploads'          => isset($translations['uploads']) && is_array($translations['uploads']) ? array_keys($translations['uploads']) : [],
+            // Kept in WordPress, not on the pricing service (KIJS_Product_Schema).
+            'productSchema'    => KIJS_Product_Schema::settings(),
         ]);
     }
 
@@ -984,6 +1043,20 @@ class KIJS_Admin {
             wp_send_json_error(['message' => __('There is nothing to save.', 'keyideas-jewelry-configurator')], 400);
         }
 
+        // Product schema (SEO) is a WordPress setting: saved here, never sent to the pricing service.
+        $saved_local = [];
+        if (array_key_exists('productSchema', $changes)) {
+            $result = KIJS_Product_Schema::save(is_array($changes['productSchema']) ? $changes['productSchema'] : []);
+            if (is_wp_error($result)) {
+                wp_send_json_error(['message' => $result->get_error_message(), 'saved' => []], 400);
+            }
+            unset($changes['productSchema']);
+            $saved_local[] = 'productSchema';
+            if (!$changes) {
+                wp_send_json_success(['saved' => $saved_local]);
+            }
+        }
+
         $store = $this->get_store_key();
         $requests = [];
         foreach ($changes as $section => $value) {
@@ -994,7 +1067,7 @@ class KIJS_Admin {
             $requests[$section] = $request;
         }
 
-        $saved = [];
+        $saved = $saved_local;
         try {
             foreach ($requests as $section => $request) {
                 $this->remote_post_json('/api/common-admin/settings', $request);

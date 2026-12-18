@@ -18,7 +18,7 @@ $kijs_free_points = [
     __('No Credit Card Required', 'keyideas-jewelry-configurator'),
 ];
 
-// Basic is priced per configurator: each one is listed with its own price.
+// Premium is priced per configurator: each one is listed with its own price.
 $kijs_paid_configurators = [
     ['label' => __('Ring Configurator', 'keyideas-jewelry-configurator'), 'desc' => __('Engagement & Wedding Bands', 'keyideas-jewelry-configurator')],
     ['label' => __('Necklace & Bracelet Configurator', 'keyideas-jewelry-configurator'), 'desc' => __('Charms', 'keyideas-jewelry-configurator')],
@@ -99,7 +99,7 @@ $kijs_yearly = $kijs_billing['yearly'];
         <article class="kijs-plan kijs-plan-paid" data-kijs-plan data-kijs-billing="yearly">
             <span class="kijs-plan-badge" data-kijs-plan-badge><?php esc_html_e('Best Value – Save $118/year', 'keyideas-jewelry-configurator'); ?></span>
             <div class="kijs-plan-head">
-                <span class="kijs-plan-tag"><?php esc_html_e('Basic', 'keyideas-jewelry-configurator'); ?></span>
+                <span class="kijs-plan-tag"><?php esc_html_e('Premium', 'keyideas-jewelry-configurator'); ?></span>
             </div>
             <div class="kijs-plan-switch" role="radiogroup" aria-label="<?php esc_attr_e('Billing', 'keyideas-jewelry-configurator'); ?>">
                 <?php foreach ($kijs_billing as $kijs_cycle => $kijs_option) : ?>

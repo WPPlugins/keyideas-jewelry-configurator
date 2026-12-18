@@ -140,6 +140,12 @@ $kijs_showcase = [
         'url'     => 'https://jdemo364.wpenginepowered.com/ring-customizer/',
         'image'   => 'diamond-wise',
     ],
+    [
+        'name'    => 'Raquel Rosalie',
+        'country' => __('Canada', 'keyideas-jewelry-configurator'),
+        'url'     => 'https://raquelrosalie.com/pages/ring-customizer',
+        'image'   => 'raquel-rosalie',
+    ],
 ];
 
 ?>
