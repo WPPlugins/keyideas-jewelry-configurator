@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 class KIJS_Admin {
 
     const MENU_SLUG = 'kijs-overview';
-    const DEFAULT_API_BASE_URL = 'https://jewelry-configurator-app-44j3g.kinsta.app';
+    const DEFAULT_API_BASE_URL = 'https://jewelith-central.apps.keyideasglobal.com';
     const DEFAULT_PAGE_SLUG = 'ring-customizer';
     const DEFAULT_PAGE_TITLE = 'Ring Customizer';
     const NOTICE_TRANSIENT_PREFIX = 'kijs_admin_notice_';
@@ -414,6 +414,14 @@ class KIJS_Admin {
                 'defaults'    => KIJS_Appearance::defaults(),
                 'fields'      => KIJS_Appearance::typography_fields(),
                 'maxCsv'      => KIJS_Appearance::MAX_CSV,
+                'layouts'     => KIJS_Appearance::layouts(),
+                'limits'      => [
+                    'shippingText' => KIJS_Appearance::SHIPPING_TEXT_MAX,
+                    'faqItems'     => KIJS_Appearance::FAQ_MAX_ITEMS,
+                    'faqTitle'     => KIJS_Appearance::FAQ_TITLE_MAX,
+                    'faqQuestion'  => KIJS_Appearance::FAQ_QUESTION_MAX,
+                    'faqAnswer'    => KIJS_Appearance::FAQ_ANSWER_MAX,
+                ],
                 'i18n'        => [
                     'loading'      => __('Loading your appearance settings…', 'keyideas-jewelry-configurator'),
                     'loadFailed'   => __('The appearance settings could not be loaded.', 'keyideas-jewelry-configurator'),
@@ -1028,6 +1036,8 @@ class KIJS_Admin {
             'uploads'          => isset($translations['uploads']) && is_array($translations['uploads']) ? array_keys($translations['uploads']) : [],
             // Kept in WordPress, not on the pricing service (KIJS_Product_Schema).
             'productSchema'    => KIJS_Product_Schema::settings(),
+            // Configurator Layout, shipping details and FAQ; null when the pricing service has no such settings yet.
+            'layoutSettings'   => KIJS_Appearance::layout_settings($page),
         ]);
     }
 

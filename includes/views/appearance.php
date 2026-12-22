@@ -1,7 +1,7 @@
 <?php
 /**
  * Appearance page, laid out like the Appearance page of the Pro app: Language & Region, General
- * Appearance, Typography and Audio, with Preview in New Tab and a save bar.
+ * Appearance, Typography, Audio, Configurator Layout, FAQ and Product schema, with Preview in New Tab and a save bar.
  *
  * The controls are drawn by assets/kijs-appearance.js from the store's settings (KIJS_Admin::ajax_ap_load)
  * and saved section by section (KIJS_Admin::ajax_ap_save); languages and translation uploads save at once,
@@ -15,6 +15,8 @@ $kijs_sections = [
     'general'    => [__('General Appearance', 'keyideas-jewelry-configurator'), __('Colors should match your theme for a consistent brand experience', 'keyideas-jewelry-configurator')],
     'typography' => [__('Typography', 'keyideas-jewelry-configurator'), __('Manage font families, sizes, and colors across your storefront', 'keyideas-jewelry-configurator')],
     'audio'      => [__('Audio', 'keyideas-jewelry-configurator'), __('Play a short sound when shoppers change an option', 'keyideas-jewelry-configurator')],
+    'layout'     => [__('Configurator Layout', 'keyideas-jewelry-configurator'), __("Choose a layout style for the configurator to match your store's theme", 'keyideas-jewelry-configurator')],
+    'faq'        => [__('FAQ Section', 'keyideas-jewelry-configurator'), __('Show questions and answers below the configurator (Style 5.1 and Style 5.2)', 'keyideas-jewelry-configurator')],
     'seo'        => [__('Product schema (SEO)', 'keyideas-jewelry-configurator'), __('Add Google product schema and a "Prices from X to Y" line to configurator pages.', 'keyideas-jewelry-configurator')],
 ];
 ?>

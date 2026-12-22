@@ -621,8 +621,8 @@ class KIJS_Shortcode {
 
     private function configurator_styles() {
         return '<style>
-            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
-            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
+            .kijs-price-range{ margin:10px auto 16px; padding:0 24px; font-size:12px; line-height:1.4; text-align:center; color:transparent; -webkit-text-fill-color:transparent; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; } }
             .kijs-configurator-shell{
                 position:relative;
                 box-sizing:border-box;
@@ -663,8 +663,8 @@ class KIJS_Shortcode {
         $this->enqueue_scroll_passthrough();
 
         return KIJS_Product_Schema::markup('ring') . '<style>
-            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
-            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
+            .kijs-price-range{ margin:10px auto 16px; padding:0 24px; font-size:12px; line-height:1.4; text-align:center; color:transparent; -webkit-text-fill-color:transparent; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; } }
             /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;
@@ -717,8 +717,8 @@ class KIJS_Shortcode {
         $this->enqueue_scroll_passthrough();
 
         return KIJS_Product_Schema::markup('jewelry') . '<style>
-            .kijs-price-range{ margin:12px auto 8px; padding:0 24px; font-size:15px; line-height:1.4; text-align:center; }
-            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; font-size:14px; } }
+            .kijs-price-range{ margin:10px auto 16px; padding:0 24px; font-size:12px; line-height:1.4; text-align:center; color:transparent; -webkit-text-fill-color:transparent; }
+            @media (max-width: 767px){ .kijs-price-range{ padding:0 16px; } }
             /* Full width, as in the Pro plugin: a narrow theme content column clips the option rows (Metal, Collection). */
             .kijs-configurator-shell{
                 position:relative;

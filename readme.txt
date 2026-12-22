@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.3
-Stable tag: 2.0.10
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,7 +42,9 @@ Setup is straightforward. Create your configurator pages from Settings, then fol
 * **Your own pricing** - on the Premium plan, set a price for every option and import your price lists from CSV files
 * **Brand styling** - start from 10 theme presets or set your own colors and typography for headings, body text, buttons and links with Google Fonts, or sync them from your theme
 * **Language & Region** - enable storefront languages, set the default, translate any storefront text with a CSV file and edit the ring sizes offered in each region
+* **Configurator layout (New)** - choose Style 5.1 or Style 5.2 for the configurator page, show delivery time and shipping cost under the price (Style 5.2), and add your own FAQ below the configurator
 * **Viewer controls** - show or hide the 360° view, camera view, reset, audio, randomise, add to cart and grid view buttons
+* **Search-ready pages (New)** - product schema and page meta tags (description and social sharing) on your configurator pages
 * **Order details** - every order shows the shopper's chosen options with a link to preview their design
 * **WooCommerce compatibility** - supports High-Performance Order Storage (HPOS) and the block-based Cart and Checkout
 
@@ -146,7 +148,7 @@ The Poppins font is loaded from Google Fonts on the plugin's admin pages, and th
 1. **Settings** - under **Configurator pages**, click **Create page** for each configurator you want to offer: Engagement Ring, Wedding Ring, Necklace, Bracelet or Bead Bracelet. If the pricing service shows Not connected, click **Connect Store**.
 1. **App Overview** - follow the setup guide to confirm your shortcode, plan and store pages.
 1. **Filter & Pricing** - choose the options shoppers can select and the order they appear in.
-1. **Appearance** - match the configurator to your brand with a theme preset or your own colors and fonts, and set your storefront languages and ring sizes in **Language & Region**.
+1. **Appearance** - match the configurator to your brand with a theme preset or your own colors and fonts, choose the configurator layout, and set your storefront languages and ring sizes in **Language & Region**.
 1. Add your configurator pages to your store's menu. Your configurator is now live.
 
 = Shortcodes =
@@ -164,18 +166,24 @@ The older `[kijs_configurator]` (ring) and `[kijs_necklace_configurator]` (jewel
 For answers to common questions, please visit the [Keyideas Jewelry Configurator FAQs](https://apps.keyideasinfotech.com/pages/jewelith#about-keyideas-jewelith-studio) on our website.
 
 == Screenshots ==
-1. Ring configurator on the storefront: style, metal, stone and size with a real-time 3D preview
-2. Jewelry configurator: necklaces, bracelets and bead bracelets with chains, charms and name pendants
-3. App Overview setup guide: shortcode, plan, store pages, Filter & Pricing and Appearance step by step
-4. Filter & Pricing: turn options on or off and drag them into order on the Ring and Jewelry tabs, with the Necklace, Bracelet and Beaded catalogs
-5. Settings: a page for each configurator with its page name, the pricing service connection and add-ons
-6. Appearance: theme presets and your own colors
-7. Typography: font, size, weight and color for headings, body text, buttons and links
-8. Language & Region: storefront languages, default language and CSV translations, plus ring sizes by region
-9. Plan: the Free and Premium plans side by side with the core features compared
-10. Premium Features: Free vs Pro and what the Pro plan adds
+1. Customize wedding bands in 3D: band style, metal, purity and ring size with a real-time 3D preview
+2. Customize Appearance: colors, heading text, storefront languages and ring sizes by region
+3. Build an engagement ring in 3D: ring style, band and stone shape, with top, front and perspective views
+4. Build personalized jewelry: name necklaces with your choice of style, metal and birthstones
+5. Design necklaces with charms: chain style, metal and birthstone charms
+6. Design bracelets with charms: charms or text, metal and birthstones, on desktop and mobile
+7. Build a bead bracelet with charms and stones: beads, charms and spacers
+8. New layout option (Style 5.2): the configurator options in a side panel with price, ring size and Add to Cart
+9. Add FAQs to your page: your own questions and answers shown below the configurator
+10. Ready-to-go theme colors: 10 theme presets, or your own primary, accent and hover colors
 
 == Changelog ==
+= 2.1.0 =
+* New: Configurator Layout on the Appearance page - choose Style 5.1 or Style 5.2, with desktop and mobile previews
+* New: Shipping details - show delivery time and shipping cost under the price (Style 5.2)
+* New: FAQ section - add your own questions and answers below the configurator (off by default)
+* New: Page meta tags for configurator pages - description and social sharing tags from the pricing service, with local defaults
+
 = 2.0.10 =
 * Improvement: The Premium Features page shows that the plan price is per configurator
 

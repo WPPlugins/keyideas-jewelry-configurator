@@ -9,7 +9,10 @@
  *    WordPress theme) and Reset;
  * 3. Typography – heading, body, button and link text, Sync typography and Reset;
  * 4. Audio – on or off.
- * 5. Product schema (SEO) – on or off, and an optional starting / highest price per configurator (a
+ * 5. Configurator Layout – Style 5.1 or 5.2, and the shipping details (Style 5.2 only);
+ * 6. FAQ Section – questions and answers below the configurator, in both styles.
+ *    5 and 6 stay hidden when the pricing service does not have these settings yet.
+ * 7. Product schema (SEO) – on or off, and an optional starting / highest price per configurator (a
  *    WordPress setting: KIJS_Product_Schema; the storefront prints JSON-LD and a price line).
  * Ring sizes, colors, typography and audio save together from the save bar (kijs_ap_save), each section only
  * when it changed.
@@ -24,7 +27,8 @@
 	}
 
 	var t = config.i18n;
-	var SAVE_SECTIONS = ['ringSizes', 'general', 'typography', 'audio', 'productSchema'];
+	var SAVE_SECTIONS = ['ringSizes', 'general', 'typography', 'audio', 'productSchema', 'layout', 'shipping', 'faq'];
+	var DEFAULT_FAQ_TITLE = 'Frequently asked questions';
 	var SCHEMA_KINDS = [
 		['engagement', 'Engagement'],
 		['wedding', 'Wedding'],
@@ -177,8 +181,30 @@
 
 	function dirtySections() {
 		return SAVE_SECTIONS.filter(function (section) {
-			return state && JSON.stringify(state[section]) !== saved[section];
+			// Shipping details belong to Style 5.2: with Style 5.1 selected they are hidden and not saved.
+			if (section === 'shipping' && !shippingShown()) {
+				return false;
+			}
+			return state && JSON.stringify(sectionValue(section)) !== saved[section];
 		});
+	}
+
+	/* What a section saves. The FAQ is trimmed, without questions left completely empty. */
+	function sectionValue(section) {
+		if (section !== 'faq' || !state.faq) {
+			return state[section];
+		}
+		return {
+			enabled: state.faq.enabled,
+			title: state.faq.title.trim() || DEFAULT_FAQ_TITLE,
+			items: state.faq.items.map(function (item) {
+				return { question: item.question.trim(), answer: item.answer.trim() };
+			}).filter(function (item) { return item.question || item.answer; })
+		};
+	}
+
+	function shippingShown() {
+		return !!(state && state.layout && state.layout.style === 'style2');
 	}
 
 	function updateBar(message, kind) {
@@ -690,7 +716,7 @@
 		]));
 	}
 
-	/* ---------- 5. Product schema (SEO) ---------- */
+	/* ---------- 7. Product schema (SEO) ---------- */
 
 	function renderSeo() {
 		var box = body('seo');
@@ -708,28 +734,191 @@
 				el('button', { type: 'button', class: 'kijs-fp-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': 'Product schema (SEO)', 'data-seo-toggle': '' })
 			])
 		]);
-		if (on) {
-			var grid = el('div', { class: 'kijs-ap-seo-grid' }, [
-				el('span', { class: 'kijs-ap-seo-head', text: 'Configurator' }),
-				el('span', { class: 'kijs-ap-seo-head', text: 'Starting price' }),
-				el('span', { class: 'kijs-ap-seo-head', text: 'Highest price' })
-			]);
-			SCHEMA_KINDS.forEach(function (kind) {
-				var prices = state.productSchema.prices[kind[0]] || { low: '', high: '' };
-				grid.appendChild(el('span', { class: 'kijs-ap-seo-label', text: kind[1] }));
-				['low', 'high'].forEach(function (field) {
-					grid.appendChild(el('input', {
-						type: 'number', min: '0', step: '0.01', inputmode: 'decimal', placeholder: 'Auto',
-						'aria-label': kind[1] + (field === 'low' ? ' starting price' : ' highest price'),
-						value: prices[field] == null ? '' : String(prices[field]),
-						'data-seo-price': kind[0] + '.' + field
-					}));
-				});
-			});
-			card.appendChild(el('p', { class: 'kijs-set-box-desc', text: 'Prices come from your pricing on the Jewelith service. Enter a starting or highest price to use your own instead (needed when the service has no prices for your site).' }));
-			card.appendChild(grid);
-		}
 		box.appendChild(card);
+	}
+
+	/* ---------- 5. Configurator Layout ---------- */
+
+	function toggle(on, label, name) {
+		return el('button', { type: 'button', class: 'kijs-fp-toggle' + (on ? ' is-on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label, 'data-lf': name });
+	}
+
+	function validCost(value) {
+		var text = String(value).trim();
+		return text === '' || (isFinite(Number(text)) && Number(text) >= 0);
+	}
+
+	function shippingField(key, label, attrs) {
+		var valid = key !== 'cost' || validCost(state.shipping.cost);
+		attrs.class = 'kijs-ap-input' + (valid ? '' : ' is-invalid');
+		attrs.type = 'text';
+		attrs.value = state.shipping[key];
+		attrs['data-shipping'] = key;
+		return el('label', { class: 'kijs-ap-field' }, [el('span', { class: 'kijs-ap-label', text: label }), el('input', attrs)]);
+	}
+
+	function renderLayout() {
+		var box = body('layout');
+		box.textContent = '';
+		if (!state.layout) {
+			return;
+		}
+
+		box.appendChild(el('div', { class: 'kijs-ap-layouts', role: 'radiogroup', 'aria-label': 'Configurator layout' }, config.layouts.map(function (option) {
+			var on = option[0] === state.layout.style;
+			return el('label', { class: 'kijs-ap-layout' + (on ? ' is-on' : '') }, [
+				el('span', { class: 'kijs-ap-layout-head' }, [
+					el('span', { class: 'kijs-ap-layout-choice' }, [
+						el('input', { type: 'radio', name: 'kijs-ap-layout', value: option[0], checked: on, 'data-layout': '' }),
+						el('strong', { text: option[1] })
+					]),
+					el('span', { class: 'kijs-ap-layout-devices', 'aria-hidden': 'true' }, [el('i', { class: 'ri-computer-line' }), el('i', { class: 'ri-smartphone-line' })])
+				]),
+				el('span', { class: 'kijs-ap-layout-previews', 'aria-hidden': 'true' }, [
+					el('img', { src: option[2], alt: '', width: '1800', height: '1125' }),
+					el('img', { class: 'is-phone', src: option[3], alt: '', width: '488', height: '1055' })
+				])
+			]);
+		})));
+
+		if (!shippingShown()) {
+			return;
+		}
+		box.appendChild(el('div', { class: 'kijs-set-box' }, [
+			el('div', { class: 'kijs-ap-seo-row' }, [
+				el('div', { class: 'kijs-ap-seo-text' }, [
+					el('h2', { class: 'kijs-set-box-title', text: 'Shipping details' }),
+					el('p', { class: 'kijs-set-box-desc', text: 'Delivery time and shipping cost shown under the price.' })
+				]),
+				toggle(state.shipping.enabled, 'Show shipping details', 'shipping')
+			]),
+			el('div', { class: 'kijs-ap-shipping' }, [
+				shippingField('deliveryTime', 'Delivery time', { maxlength: config.limits.shippingText, placeholder: 'e.g. Ships in 3-4 weeks' }),
+				shippingField('cost', 'Shipping cost', { inputmode: 'decimal', placeholder: '0 = Free shipping' }),
+				shippingField('costText', 'Cost note (optional)', { maxlength: config.limits.shippingText, placeholder: 'e.g. Calculated at checkout' })
+			]),
+			el('p', { class: 'kijs-set-box-desc', text: 'Leave the cost empty to show only the delivery time. A cost note replaces the cost.' })
+		]));
+	}
+
+	/* ---------- 6. FAQ Section ---------- */
+
+	function faqButton(action, index, label, icon, disabled) {
+		return el('button', { type: 'button', class: 'kijs-btn kijs-btn-outline kijs-btn-sm', 'data-lf': action, 'data-index': index, 'aria-label': label, disabled: disabled }, [el('i', { class: icon, 'aria-hidden': 'true' })]);
+	}
+
+	function renderFaq() {
+		var box = body('faq');
+		box.textContent = '';
+		if (!state.faq) {
+			return;
+		}
+		var items = state.faq.items;
+		var list = el('ol', { class: 'kijs-ap-faq-list' }, items.map(function (item, i) {
+			var answer = el('textarea', { class: 'kijs-ap-input', rows: '3', maxlength: config.limits.faqAnswer, placeholder: 'Answer', 'aria-label': 'Answer ' + (i + 1), 'data-faq': 'answer', 'data-index': i });
+			answer.value = item.answer;
+			return el('li', { class: 'kijs-ap-faq-item' }, [
+				el('div', { class: 'kijs-ap-faq-head' }, [
+					el('span', { class: 'kijs-ap-label', text: 'Question ' + (i + 1) }),
+					el('span', { class: 'kijs-ap-faq-actions' }, [
+						faqButton('up', i, 'Move question ' + (i + 1) + ' up', 'ri-arrow-up-s-line', i === 0),
+						faqButton('down', i, 'Move question ' + (i + 1) + ' down', 'ri-arrow-down-s-line', i === items.length - 1),
+						faqButton('delete', i, 'Delete question ' + (i + 1), 'ri-delete-bin-line', false)
+					])
+				]),
+				el('input', { type: 'text', class: 'kijs-ap-input', value: item.question, maxlength: config.limits.faqQuestion, placeholder: 'e.g. How long does my order take?', 'aria-label': 'Question ' + (i + 1), 'data-faq': 'question', 'data-index': i }),
+				answer
+			]);
+		}));
+
+		box.appendChild(el('div', { class: 'kijs-set-box' }, [
+			el('div', { class: 'kijs-ap-faq-toggle' }, [toggle(state.faq.enabled, 'Show the FAQ section', 'faq'), el('span', { text: 'Show FAQ section' })]),
+			el('label', { class: 'kijs-ap-field' }, [
+				el('span', { class: 'kijs-ap-label', text: 'Section heading' }),
+				el('input', { type: 'text', class: 'kijs-ap-input', value: state.faq.title, maxlength: config.limits.faqTitle, placeholder: DEFAULT_FAQ_TITLE, 'data-faq': 'title' })
+			]),
+			list,
+			el('p', { class: 'kijs-ap-faq-error', role: 'alert', hidden: true, 'data-faq-error': '', text: 'Every question needs an answer, and every answer needs a question.' }),
+			el('button', { type: 'button', class: 'kijs-btn kijs-btn-outline', 'data-lf': 'add', disabled: items.length >= config.limits.faqItems }, [el('i', { class: 'ri-add-line', 'aria-hidden': 'true' }), ' Add question']),
+			el('p', { class: 'kijs-set-box-desc', text: 'Up to ' + config.limits.faqItems + ' questions, plain text. The section shows only when it is on and has at least one question.' })
+		]));
+		checkFaq();
+	}
+
+	/* Marks the missing half of a question without an answer, or an answer without a question. */
+	function checkFaq() {
+		var box = body('faq');
+		var incomplete = false;
+		box.querySelectorAll('[data-faq][data-index]').forEach(function (field) {
+			var item = state.faq.items[field.getAttribute('data-index')];
+			var missing = !item[field.getAttribute('data-faq')].trim() && !!(item.question.trim() || item.answer.trim());
+			field.classList.toggle('is-invalid', missing);
+			incomplete = incomplete || missing;
+		});
+		box.querySelector('[data-faq-error]').hidden = !incomplete;
+	}
+
+	function bindLayoutAndFaq() {
+		[body('layout'), body('faq')].forEach(function (box) {
+			box.addEventListener('change', function (event) {
+				if (event.target.matches('[data-layout]')) {
+					state.layout.style = event.target.value;
+					renderLayout();
+					box.querySelector('[data-layout]:checked').focus();
+					updateBar();
+				}
+			});
+
+			box.addEventListener('input', function (event) {
+				var target = event.target;
+				var shipping = target.getAttribute('data-shipping');
+				var faq = target.getAttribute('data-faq');
+				if (shipping) {
+					state.shipping[shipping] = target.value;
+					target.classList.toggle('is-invalid', shipping === 'cost' && !validCost(target.value));
+				} else if (faq === 'title') {
+					state.faq.title = target.value;
+				} else if (faq) {
+					state.faq.items[target.getAttribute('data-index')][faq] = target.value;
+					checkFaq();
+				} else {
+					return;
+				}
+				updateBar();
+			});
+
+			box.addEventListener('click', function (event) {
+				var button = event.target.closest('[data-lf]');
+				if (!button) {
+					return;
+				}
+				var action = button.getAttribute('data-lf');
+				if (action === 'shipping' || action === 'faq') {
+					var on = !state[action].enabled;
+					state[action].enabled = on;
+					button.classList.toggle('is-on', on);
+					button.setAttribute('aria-checked', on ? 'true' : 'false');
+					updateBar();
+					return;
+				}
+
+				var items = state.faq.items;
+				var index = Number(button.getAttribute('data-index'));
+				if (action === 'add') {
+					index = items.push({ question: '', answer: '' }) - 1;
+				} else if (action === 'delete') {
+					items.splice(index, 1);
+					index = Math.min(index, items.length - 1);
+				} else {
+					var to = index + (action === 'up' ? -1 : 1);
+					items.splice(to, 0, items.splice(index, 1)[0]);
+					index = to;
+				}
+				renderFaq();
+				(box.querySelector('[data-faq="question"][data-index="' + index + '"]') || box.querySelector('[data-lf="add"]')).focus();
+				updateBar();
+			});
+		});
 	}
 
 	/* ---------- shared editing ---------- */
@@ -768,19 +957,6 @@
 						badge.textContent = current || t.selectedPreset;
 					}
 				}
-				updateBar();
-				return;
-			}
-			var seoKey = target.getAttribute('data-seo-price');
-			if (seoKey) {
-				var parts = seoKey.split('.');
-				var raw = String(target.value).trim();
-				var ok = raw === '' || (isFinite(Number(raw)) && Number(raw) >= 0);
-				target.classList.toggle('is-invalid', !ok);
-				if (!state.productSchema.prices[parts[0]]) {
-					state.productSchema.prices[parts[0]] = { low: null, high: null };
-				}
-				state.productSchema.prices[parts[0]][parts[1]] = raw === '' ? null : raw;
 				updateBar();
 				return;
 			}
@@ -870,6 +1046,8 @@
 		renderTypography();
 		renderAudio();
 		renderSeo();
+		renderLayout();
+		renderFaq();
 	}
 
 	function schemaState(input) {
@@ -902,7 +1080,10 @@
 				},
 				typography: {},
 				audio: { enabled: !!data.audio.enabled },
-				productSchema: schemaState(data.productSchema)
+				productSchema: schemaState(data.productSchema),
+				layout: data.layoutSettings ? data.layoutSettings.layout : null,
+				shipping: data.layoutSettings ? data.layoutSettings.shipping : null,
+				faq: data.layoutSettings ? data.layoutSettings.faq : null
 			};
 			Object.keys(config.fields).forEach(function (card) {
 				state.typography[card] = {};
@@ -912,10 +1093,18 @@
 				});
 			});
 			langs = { defaultLanguage: data.defaultLanguage, selectedLanguages: data.selectedLanguages, uploads: data.uploads };
-			SAVE_SECTIONS.forEach(function (section) { saved[section] = JSON.stringify(state[section]); });
+			SAVE_SECTIONS.forEach(function (section) { saved[section] = JSON.stringify(sectionValue(section)); });
 
 			els.state.hidden = true;
-			root.querySelectorAll('[data-kijs-ap-section]').forEach(function (s) { s.hidden = false; });
+			var number = 0; // counts the shown sections only
+			root.querySelectorAll('[data-kijs-ap-section]').forEach(function (s) {
+				var key = s.getAttribute('data-kijs-ap-section');
+				s.hidden = (key === 'layout' || key === 'faq') && !state[key];
+				if (!s.hidden) {
+					number++;
+					s.querySelector('.kijs-set-num').textContent = String(number);
+				}
+			});
 			if (config.previewUrl) {
 				els.preview.href = config.previewUrl;
 				els.preview.hidden = false;
@@ -939,17 +1128,17 @@
 			return;
 		}
 		if (root.querySelector('.is-invalid')) {
-			updateBar(t.saveFailed + ' ' + 'Check the highlighted color.', 'error');
+			updateBar(t.saveFailed + ' ' + 'Check the highlighted fields.', 'error');
 			return;
 		}
 		var changes = {};
-		sections.forEach(function (section) { changes[section] = state[section]; });
+		sections.forEach(function (section) { changes[section] = sectionValue(section); });
 
 		busy = true;
 		updateBar(t.saving, 'busy');
 		post('kijs_ap_save', { changes: JSON.stringify(changes) }).then(function () {
 			busy = false;
-			sections.forEach(function (section) { saved[section] = JSON.stringify(state[section]); });
+			sections.forEach(function (section) { saved[section] = JSON.stringify(changes[section]); });
 			editingSizes = false;
 			renderLanguage();
 			updateBar(t.saved, 'success');
@@ -960,7 +1149,7 @@
 			}
 		}).catch(function (error) {
 			busy = false;
-			(error.data && error.data.saved || []).forEach(function (section) { saved[section] = JSON.stringify(state[section]); });
+			(error.data && error.data.saved || []).forEach(function (section) { saved[section] = JSON.stringify(changes[section]); });
 			updateBar(t.saveFailed + ' ' + error.message, 'error');
 			if (window.kijsToast) {
 				window.kijsToast('error', t.saveFailed + ' ' + error.message);
@@ -985,5 +1174,6 @@
 
 	bindLanguage();
 	bindEditing();
+	bindLayoutAndFaq();
 	load();
 })();

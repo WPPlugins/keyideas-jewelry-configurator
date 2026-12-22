@@ -6413,3 +6413,190 @@ body:not(.js) .kijs-admin .kijs-wizard-complete:not(.is-current) {
 .kijs-admin .kijs-ap-seo-grid input.is-invalid {
 	border-color: #b42318;
 }
+
+/* Appearance → Configurator Layout, shipping details and FAQ Section */
+.kijs-admin .kijs-ap-layouts {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* One card per layout with its desktop and phone picture, as in the Pro app. The whole card is the choice. */
+.kijs-admin .kijs-ap-layout {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 12px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kijs-admin .kijs-ap-layout:hover {
+	border-color: #b5b5b5;
+}
+
+.kijs-admin .kijs-ap-layout.is-on {
+	border-color: #d0d0d0;
+	background: #f6f6f7;
+}
+
+.kijs-admin .kijs-ap-layout:has(input:focus-visible) {
+	outline: 2px solid var(--kijs-ink);
+	outline-offset: 2px;
+}
+
+.kijs-admin .kijs-ap-layout-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kijs-admin .kijs-ap-layout-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.kijs-admin .kijs-ap-layout strong {
+	color: var(--kijs-ink-strong);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.kijs-admin .kijs-ap-layout input[type="radio"] {
+	appearance: none;
+	flex: none;
+	box-sizing: border-box;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	margin: 0;
+	border: 1.5px solid #8a8a8a;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: none;
+	outline: none;
+	cursor: pointer;
+}
+
+.kijs-admin .kijs-ap-layout input[type="radio"]::before {
+	content: none;
+}
+
+.kijs-admin .kijs-ap-layout input[type="radio"]:checked {
+	border-color: var(--kijs-ink-strong);
+	box-shadow: inset 0 0 0 4px var(--kijs-ink-strong);
+}
+
+.kijs-admin .kijs-ap-layout-devices {
+	display: inline-flex;
+	gap: 10px;
+	color: #616161;
+	font-size: 16px;
+	line-height: 1;
+}
+
+.kijs-admin .kijs-ap-layout-previews {
+	display: grid;
+	grid-template-columns: minmax(0, 3.46fr) minmax(120px, 1fr);
+	gap: 12px;
+	align-items: start;
+}
+
+.kijs-admin .kijs-ap-layout-previews img {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	border: 1px solid var(--kijs-border);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.kijs-admin .kijs-ap-shipping {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.kijs-admin .kijs-ap-faq-toggle {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
+	color: var(--kijs-ink);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.kijs-admin .kijs-ap-faq-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 16px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kijs-admin .kijs-ap-faq-item {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var(--kijs-border);
+	border-radius: 8px;
+}
+
+.kijs-admin .kijs-ap-faq-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.kijs-admin .kijs-ap-faq-head .kijs-ap-label {
+	margin: 0;
+}
+
+.kijs-admin .kijs-ap-faq-actions {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.kijs-admin .kijs-ap-faq-item textarea.kijs-ap-input {
+	padding: 10px 12px;
+	resize: vertical;
+}
+
+.kijs-admin .kijs-ap-input.is-invalid {
+	border-color: #b42318;
+}
+
+.kijs-admin .kijs-ap-faq-error {
+	margin: 0 0 12px;
+	color: #b42318;
+	font-size: 13px;
+}
+
+.kijs-admin .kijs-ap-faq-error[hidden] {
+	display: none;
+}
+
+@media (max-width: 782px) {
+	.kijs-admin .kijs-ap-layout-previews,
+	.kijs-admin .kijs-ap-shipping {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.kijs-admin .kijs-ap-layout-previews .is-phone {
+		max-width: 220px;
+	}
+}

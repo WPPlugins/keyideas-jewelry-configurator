@@ -125,18 +125,26 @@ class KIJS_Product_Schema {
         return trim((string) get_option('kijs_pricing_api_key', ''));
     }
 
-    /** The pricing service's schema for a page kind (null when it has none). Cached 12 hours. */
-    public static function remote_schema($page_kind) {
+    /**
+     * Pricing service answer for a page kind (schema + pageMeta). Cached 12 hours.
+     *
+     * @return array{schema: ?array, pageMeta: ?array, centralEnabled: bool}
+     */
+    public static function remote_seo($page_kind) {
         $key = self::TRANSIENT . md5(self::api_base() . '|' . self::store_key() . '|' . $page_kind);
         $cached = get_transient($key);
         if (is_array($cached)) {
-            return isset($cached['schema']) && is_array($cached['schema']) ? $cached['schema'] : null;
+            return [
+                'schema' => isset($cached['schema']) && is_array($cached['schema']) ? $cached['schema'] : null,
+                'pageMeta' => isset($cached['pageMeta']) && is_array($cached['pageMeta']) ? $cached['pageMeta'] : null,
+                'centralEnabled' => !empty($cached['centralEnabled']),
+            ];
         }
 
         $api_key = self::api_key();
         if ($api_key === '') {
-            set_transient($key, ['schema' => null], 10 * MINUTE_IN_SECONDS);
-            return null;
+            set_transient($key, ['schema' => null, 'pageMeta' => null, 'centralEnabled' => false], 10 * MINUTE_IN_SECONDS);
+            return ['schema' => null, 'pageMeta' => null, 'centralEnabled' => false];
         }
 
         $response = wp_remote_get(
@@ -148,14 +156,215 @@ class KIJS_Product_Schema {
         );
         $status = is_wp_error($response) ? 0 : (int) wp_remote_retrieve_response_code($response);
         if ($status !== 200) {
-            set_transient($key, ['schema' => null], 10 * MINUTE_IN_SECONDS);
-            return null;
+            set_transient($key, ['schema' => null, 'pageMeta' => null, 'centralEnabled' => false], 10 * MINUTE_IN_SECONDS);
+            return ['schema' => null, 'pageMeta' => null, 'centralEnabled' => false];
         }
 
         $payload = json_decode((string) wp_remote_retrieve_body($response), true);
         $schema = is_array($payload) && isset($payload['schema']) && is_array($payload['schema']) ? $payload['schema'] : null;
-        set_transient($key, ['schema' => $schema], 12 * HOUR_IN_SECONDS);
-        return $schema;
+        $page_meta = is_array($payload) ? self::sanitize_page_meta($payload['pageMeta'] ?? null) : null;
+        $central_enabled = is_array($payload) && !empty($payload['centralEnabled']);
+        set_transient(
+            $key,
+            ['schema' => $schema, 'pageMeta' => $page_meta, 'centralEnabled' => $central_enabled],
+            12 * HOUR_IN_SECONDS
+        );
+        return ['schema' => $schema, 'pageMeta' => $page_meta, 'centralEnabled' => $central_enabled];
+    }
+
+    /** @deprecated Use remote_seo(). */
+    public static function remote_schema($page_kind) {
+        return self::remote_seo($page_kind)['schema'];
+    }
+
+    /** @param mixed $page_meta */
+    public static function sanitize_page_meta($page_meta) {
+        if (!is_array($page_meta)) {
+            return null;
+        }
+        $title = sanitize_text_field(isset($page_meta['title']) ? (string) $page_meta['title'] : '');
+        if ($title === '') {
+            return null;
+        }
+        $image_width = isset($page_meta['imageWidth']) && is_numeric($page_meta['imageWidth']) ? (int) $page_meta['imageWidth'] : 1200;
+        $image_height = isset($page_meta['imageHeight']) && is_numeric($page_meta['imageHeight']) ? (int) $page_meta['imageHeight'] : 630;
+
+        return [
+            'title' => $title,
+            'metaDescription' => sanitize_text_field(isset($page_meta['metaDescription']) ? (string) $page_meta['metaDescription'] : ''),
+            'ogTitle' => sanitize_text_field(isset($page_meta['ogTitle']) ? (string) $page_meta['ogTitle'] : $title),
+            'ogDescription' => sanitize_text_field(isset($page_meta['ogDescription']) ? (string) $page_meta['ogDescription'] : ''),
+            'image' => isset($page_meta['image']) ? esc_url_raw((string) $page_meta['image'], ['https']) : '',
+            'imageWidth' => $image_width > 0 ? $image_width : 1200,
+            'imageHeight' => $image_height > 0 ? $image_height : 630,
+            'imageType' => sanitize_text_field(isset($page_meta['imageType']) ? (string) $page_meta['imageType'] : 'image/jpeg'),
+            'imageAlt' => sanitize_text_field(isset($page_meta['imageAlt']) ? (string) $page_meta['imageAlt'] : $title),
+            'ogType' => sanitize_text_field(isset($page_meta['ogType']) ? (string) $page_meta['ogType'] : 'website'),
+        ];
+    }
+
+    /** Default og:image from the Jewelith central host (same assets as Shopify SEO). */
+    public static function default_share_image($page_kind) {
+        $jewelry_kinds = ['necklace', 'bracelet', 'bead-bracelet', 'jewelry'];
+        $path = in_array($page_kind, $jewelry_kinds, true) ? '/seo/preview-jewelry.webp' : '/seo/preview-ring.webp';
+        return esc_url_raw(untrailingslashit(self::api_base()) . $path, ['https']);
+    }
+
+    /** Local defaults when central has not sent pageMeta (Appearance SEO off on central). */
+    public static function default_page_meta($page_kind) {
+        $defaults = [
+            'engagement' => ['title' => 'Diamond Engagement Rings', 'metaDescription' => 'Explore our exclusive collection of diamond engagement rings.', 'ogTitle' => 'Diamond Engagement Rings', 'ogDescription' => 'Discover and customize your perfect diamond engagement ring.', 'imageAlt' => 'Diamond Engagement Ring'],
+            'wedding' => ['title' => 'Wedding Rings & Bands', 'metaDescription' => 'Explore our collection of custom wedding rings and bands.', 'ogTitle' => 'Wedding Rings & Bands', 'ogDescription' => 'Design and customize your perfect wedding ring in 3D.', 'imageAlt' => 'Wedding Ring'],
+            'necklace' => ['title' => 'Custom Necklaces', 'metaDescription' => 'Design a custom necklace with charms and metals in 3D.', 'ogTitle' => 'Custom Necklaces', 'ogDescription' => 'Create your perfect necklace with our 3D jewelry configurator.', 'imageAlt' => 'Custom Necklace'],
+            'bracelet' => ['title' => 'Custom Bracelets', 'metaDescription' => 'Design a custom bracelet with charms in 3D.', 'ogTitle' => 'Custom Bracelets', 'ogDescription' => 'Customize your bracelet with our interactive 3D builder.', 'imageAlt' => 'Custom Bracelet'],
+            'bead-bracelet' => ['title' => 'Bead Bracelet Customizer', 'metaDescription' => 'Design a custom bead bracelet with gemstones in 3D.', 'ogTitle' => 'Bead Bracelet Customizer', 'ogDescription' => 'Build your bead bracelet with our 3D configurator.', 'imageAlt' => 'Bead Bracelet'],
+            'ring' => ['title' => 'Custom Rings', 'metaDescription' => 'Design engagement and wedding rings in 3D.', 'ogTitle' => 'Custom Rings', 'ogDescription' => 'Customize your ring with our 3D jewelry studio.', 'imageAlt' => 'Custom Ring'],
+            'jewelry' => ['title' => 'Custom Jewelry', 'metaDescription' => 'Design necklaces and bracelets in 3D.', 'ogTitle' => 'Custom Jewelry', 'ogDescription' => 'Create custom jewelry with our 3D configurator.', 'imageAlt' => 'Custom Jewelry'],
+        ];
+        $row = isset($defaults[$page_kind]) ? $defaults[$page_kind] : $defaults['engagement'];
+        return self::sanitize_page_meta(array_merge($row, ['ogType' => 'website', 'image' => '', 'imageWidth' => 1200, 'imageHeight' => 630, 'imageType' => 'image/jpeg']));
+    }
+
+    /** @param array $meta sanitize_page_meta() shape */
+    public static function render_page_meta_tags($meta, $canonical, $brand) {
+        if (class_exists('Jewelith_Storefront')) {
+            return Jewelith_Storefront::render_page_meta_tags($meta, $canonical, $brand);
+        }
+        $brand = sanitize_text_field((string) $brand);
+        $title_base = $meta['title'];
+        $document_title = $brand ? $title_base . ' | ' . $brand : $title_base;
+        $canonical = esc_url($canonical);
+        $og_title = $meta['ogTitle'] ?: $title_base;
+        $og_description = $meta['ogDescription'] ?: $meta['metaDescription'];
+        $tags = ['<title>' . esc_html($document_title) . '</title>'];
+        if ($meta['metaDescription'] !== '') {
+            $tags[] = '<meta name="description" content="' . esc_attr($meta['metaDescription']) . '">';
+        }
+        if ($canonical) {
+            $tags[] = '<link rel="canonical" href="' . esc_attr($canonical) . '">';
+            $tags[] = '<meta property="og:url" content="' . esc_attr($canonical) . '">';
+        }
+        if ($brand !== '') {
+            $tags[] = '<meta property="og:site_name" content="' . esc_attr($brand) . '">';
+        }
+        $tags[] = '<meta property="og:type" content="' . esc_attr($meta['ogType'] ?: 'website') . '">';
+        $tags[] = '<meta property="og:title" content="' . esc_attr($og_title) . '">';
+        if ($og_description !== '') {
+            $tags[] = '<meta property="og:description" content="' . esc_attr($og_description) . '">';
+        }
+        if ($meta['image'] !== '') {
+            $tags[] = '<meta property="og:image" content="' . esc_attr($meta['image']) . '">';
+            $tags[] = '<meta property="og:image:width" content="' . esc_attr((string) $meta['imageWidth']) . '">';
+            $tags[] = '<meta property="og:image:height" content="' . esc_attr((string) $meta['imageHeight']) . '">';
+            $tags[] = '<meta property="og:image:type" content="' . esc_attr($meta['imageType'] ?: 'image/webp') . '">';
+            $tags[] = '<meta property="og:image:alt" content="' . esc_attr($meta['imageAlt'] ?: $meta['title']) . '">';
+        }
+        $tags[] = '<meta name="twitter:card" content="summary_large_image">';
+        $tags[] = '<meta name="twitter:title" content="' . esc_attr($og_title) . '">';
+        if ($og_description !== '') {
+            $tags[] = '<meta name="twitter:description" content="' . esc_attr($og_description) . '">';
+        }
+        if ($meta['image'] !== '') {
+            $tags[] = '<meta name="twitter:image" content="' . esc_attr($meta['image']) . '">';
+        }
+        return implode("\n", $tags) . "\n";
+    }
+
+    /** Map a page slug to a configurator kind (custom slugs like engagement-configurator). */
+    public static function page_kind_from_slug($slug) {
+        $slug = sanitize_title((string) $slug);
+        if ($slug === '') {
+            return '';
+        }
+        if (class_exists('KIJS_Admin')) {
+            foreach (KIJS_Admin::catalog_pages() as $kind => $config) {
+                $catalog_slug = isset($config['slug']) ? sanitize_title((string) $config['slug']) : '';
+                if ($catalog_slug !== '' && ($slug === $catalog_slug || $slug === $catalog_slug . '-configurator')) {
+                    return (string) $kind;
+                }
+            }
+        }
+        $hints = [
+            'engagement' => 'engagement',
+            'wedding' => 'wedding',
+            'necklace' => 'necklace',
+            'bracelet' => 'bracelet',
+            'bead-bracelet' => 'bead-bracelet',
+            'beaded-bracelet' => 'bead-bracelet',
+        ];
+        foreach ($hints as $needle => $kind) {
+            if (strpos($slug, $needle) !== false) {
+                return $kind;
+            }
+        }
+        return '';
+    }
+
+    public static function page_kind_for_post($post) {
+        if (!($post instanceof WP_Post)) {
+            return '';
+        }
+        $shortcodes = [
+            'kijs_engagement' => 'engagement',
+            'kijs_wedding' => 'wedding',
+            'kijs_necklace' => 'necklace',
+            'kijs_bracelet' => 'bracelet',
+            'kijs_bead_bracelet' => 'bead-bracelet',
+            'kijs_configurator' => 'ring',
+            'kijs_necklace_configurator' => 'jewelry',
+        ];
+        $content = (string) $post->post_content;
+        foreach ($shortcodes as $tag => $kind) {
+            if (has_shortcode($content, $tag) || strpos($content, '[' . $tag) !== false) {
+                return $kind;
+            }
+        }
+        return self::page_kind_from_slug($post->post_name);
+    }
+
+    public function wp_head_page_meta() {
+        if (!is_page()) {
+            return;
+        }
+        $settings = self::settings();
+        if (!$settings['enabled']) {
+            return;
+        }
+        $post = get_queried_object();
+        if (!($post instanceof WP_Post)) {
+            return;
+        }
+        $page_kind = self::page_kind_for_post($post);
+        if ($page_kind === '') {
+            return;
+        }
+        static $printed = false;
+        if ($printed) {
+            return;
+        }
+        $remote = self::remote_seo($page_kind);
+        $page_meta = $remote['pageMeta'];
+        if (!$page_meta) {
+            $page_meta = self::default_page_meta($page_kind);
+        }
+        if (!$page_meta) {
+            return;
+        }
+        if (empty($page_meta['image']) && !empty($remote['schema']['image'])) {
+            $page_meta['image'] = esc_url_raw((string) $remote['schema']['image'], ['https']);
+        }
+        if (empty($page_meta['image'])) {
+            $page_meta['image'] = self::default_share_image($page_kind);
+        }
+        if (empty($page_meta['image'])) {
+            return;
+        }
+        if (empty($page_meta['imageType'])) {
+            $page_meta['imageType'] = 'image/webp';
+        }
+        $printed = true;
+        $url = get_permalink($post);
+        echo self::render_page_meta_tags($page_meta, $url, get_bloginfo('name')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     /**
@@ -256,7 +465,7 @@ class KIJS_Product_Schema {
         if (!$settings['enabled']) {
             return '';
         }
-        $schema = self::resolve($page_kind, self::remote_schema($page_kind), $settings);
+        $schema = self::resolve($page_kind, self::remote_seo($page_kind)['schema'], $settings);
         if (!$schema) {
             return '';
         }
@@ -273,6 +482,7 @@ class KIJS_Product_Schema {
     /* ---------- keep the configurator's products out of search ---------- */
 
     public function __construct() {
+        add_action('wp_head', [$this, 'wp_head_page_meta'], 1);
         add_filter('wp_robots', [$this, 'noindex_configurator_products']);
         add_filter('wpseo_exclude_from_sitemap_by_post_ids', [$this, 'exclude_from_yoast']);
         add_filter('rank_math/sitemap/exclude_post', [$this, 'exclude_from_rank_math'], 10, 2);

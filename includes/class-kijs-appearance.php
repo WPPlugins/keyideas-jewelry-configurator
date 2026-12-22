@@ -9,7 +9,10 @@
  * - appearancePageRingSizes:   ring size region and the sizes of every region;
  * - appearancePageGeneral:     primary, accent and hover colors;
  * - appearancePageTypography:  heading, body, button and link text;
- * - appearancePageAudio:       sound when shoppers change an option.
+ * - appearancePageAudio:       sound when shoppers change an option;
+ * - appearancePageConfiguratorLayout: Style 5.1 or Style 5.2;
+ * - appearancePageShipping:    delivery time and shipping cost under the price (Style 5.2);
+ * - appearancePageFaq:         questions and answers below the configurator (both styles, off by default).
  *
  * The values below (languages, regions, presets, weights, defaults) are the Pro app's.
  */
@@ -29,7 +32,17 @@ class KIJS_Appearance {
         'typography' => 'appearancePageTypography',
         'audio'      => 'appearancePageAudio',
         'ringSizes'  => 'appearancePageRingSizes',
+        'layout'     => 'appearancePageConfiguratorLayout',
+        'shipping'   => 'appearancePageShipping',
+        'faq'        => 'appearancePageFaq',
     ];
+
+    /** Limits of the shipping and FAQ texts, as on the pricing service. */
+    const SHIPPING_TEXT_MAX = 80;
+    const FAQ_MAX_ITEMS = 20;
+    const FAQ_TITLE_MAX = 80;
+    const FAQ_QUESTION_MAX = 200;
+    const FAQ_ANSWER_MAX = 1000;
 
     /** Viewer buttons of the storefront and the store-setting action of each (Overview → Appearance → Theme). */
     const VIEWER = [
@@ -104,6 +117,53 @@ class KIJS_Appearance {
 
     public static function underline_styles() {
         return ['Underline on hover', 'Always underline', 'No underline'];
+    }
+
+    /** Configurator layouts: value, name, preview pictures. Which one a site starts on is decided by the pricing service. */
+    public static function layouts() {
+        $images = KIJS_URL . 'assets/images/configurator-layout/';
+
+        return [
+            ['style1', __('Style 5.1', 'keyideas-jewelry-configurator'), $images . 'style-5.1-desktop.webp', $images . 'style-5.1-mobile.webp'],
+            ['style2', __('Style 5.2', 'keyideas-jewelry-configurator'), $images . 'style-5.2-desktop.webp', $images . 'style-5.2-mobile.webp'],
+        ];
+    }
+
+    /**
+     * Layout, shipping and FAQ settings for the Appearance page, or null for a pricing service that does
+     * not have them yet (the page then hides the two sections).
+     */
+    public static function layout_settings($page) {
+        if (!isset($page['configuratorLayout']['style'], $page['shipping'], $page['faq'])) {
+            return null;
+        }
+        $shipping = $page['shipping'];
+        $faq = $page['faq'];
+
+        return [
+            'layout'   => ['style' => $page['configuratorLayout']['style'] === 'style2' ? 'style2' : 'style1'],
+            'shipping' => [
+                'enabled'      => !empty($shipping['enabled']),
+                'deliveryTime' => self::plain_text($shipping, 'deliveryTime', self::SHIPPING_TEXT_MAX),
+                'cost'         => isset($shipping['cost']) && is_numeric($shipping['cost']) ? (string) $shipping['cost'] : '',
+                'costText'     => self::plain_text($shipping, 'costText', self::SHIPPING_TEXT_MAX),
+            ],
+            'faq'      => [
+                'enabled' => !empty($faq['enabled']),
+                'title'   => self::plain_text($faq, 'title', self::FAQ_TITLE_MAX),
+                'items'   => isset($faq['items']) && is_array($faq['items']) ? array_values($faq['items']) : [],
+            ],
+        ];
+    }
+
+    /**
+     * A text field as plain text: trimmed, valid UTF-8 and not longer than the limit. Characters such as "<"
+     * are kept as typed: the configurator and the Appearance page print these texts as text, never as HTML.
+     */
+    private static function plain_text($source, $key, $max) {
+        $text = is_array($source) && isset($source[$key]) && is_scalar($source[$key]) ? (string) $source[$key] : '';
+        $text = str_replace(["\r\n", "\r"], "\n", wp_check_invalid_utf8($text));
+        return trim(mb_substr(trim($text), 0, $max));
     }
 
     /** System fonts listed before the Google Fonts, as in the Pro app. */
@@ -225,6 +285,48 @@ class KIJS_Appearance {
 
             case 'audio':
                 return ['store' => $store, 'action' => self::ACTIONS['audio'], 'enabled' => !empty($value['enabled'])];
+
+            case 'layout':
+                $style = isset($value['style']) ? (string) $value['style'] : '';
+                if (!in_array($style, array_column(self::layouts(), 0), true)) {
+                    return new WP_Error('kijs_ap_layout', __('Choose a configurator layout.', 'keyideas-jewelry-configurator'));
+                }
+                return ['store' => $store, 'action' => self::ACTIONS['layout'], 'style' => $style];
+
+            case 'shipping':
+                $cost = isset($value['cost']) && is_scalar($value['cost']) ? trim((string) $value['cost']) : '';
+                if ($cost !== '' && (!is_numeric($cost) || (float) $cost < 0)) {
+                    return new WP_Error('kijs_ap_shipping', __('Shipping cost must be 0 or more.', 'keyideas-jewelry-configurator'));
+                }
+                return [
+                    'store'        => $store,
+                    'action'       => self::ACTIONS['shipping'],
+                    'enabled'      => !empty($value['enabled']),
+                    'deliveryTime' => self::plain_text($value, 'deliveryTime', self::SHIPPING_TEXT_MAX),
+                    'cost'         => $cost === '' ? null : (float) $cost,
+                    'costText'     => self::plain_text($value, 'costText', self::SHIPPING_TEXT_MAX),
+                ];
+
+            case 'faq':
+                $items = [];
+                foreach (isset($value['items']) && is_array($value['items']) ? $value['items'] : [] as $item) {
+                    $question = self::plain_text($item, 'question', self::FAQ_QUESTION_MAX);
+                    $answer = self::plain_text($item, 'answer', self::FAQ_ANSWER_MAX);
+                    if ($question === '' && $answer === '') {
+                        continue;
+                    }
+                    if ($question === '' || $answer === '') {
+                        return new WP_Error('kijs_ap_faq', __('Every question needs an answer, and every answer needs a question.', 'keyideas-jewelry-configurator'));
+                    }
+                    $items[] = ['question' => $question, 'answer' => $answer];
+                }
+                return [
+                    'store'   => $store,
+                    'action'  => self::ACTIONS['faq'],
+                    'enabled' => !empty($value['enabled']),
+                    'title'   => self::plain_text($value, 'title', self::FAQ_TITLE_MAX),
+                    'items'   => array_slice($items, 0, self::FAQ_MAX_ITEMS),
+                ];
 
             case 'ringSizes':
                 $regions = self::regions();
