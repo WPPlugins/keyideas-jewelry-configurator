@@ -114,7 +114,7 @@ class KIJS_Product_Schema {
     private static function api_base() {
         $base = defined('KIJS_API_BASE_URL') && is_string(KIJS_API_BASE_URL) && trim(KIJS_API_BASE_URL) !== ''
             ? KIJS_API_BASE_URL
-            : 'https://jewelith-central.apps.keyideasglobal.com';
+            : 'https://jewelith-central.apps2.keyideasglobal.com';
         return untrailingslashit(trim($base));
     }
 

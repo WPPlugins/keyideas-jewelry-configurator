@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 class KIJS_Admin {
 
     const MENU_SLUG = 'kijs-overview';
-    const DEFAULT_API_BASE_URL = 'https://jewelith-central.apps.keyideasglobal.com';
+    const DEFAULT_API_BASE_URL = 'https://jewelith-central.apps2.keyideasglobal.com';
     const DEFAULT_PAGE_SLUG = 'ring-customizer';
     const DEFAULT_PAGE_TITLE = 'Ring Customizer';
     const NOTICE_TRANSIENT_PREFIX = 'kijs_admin_notice_';

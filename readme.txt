@@ -8,7 +8,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 9.0
 WC tested up to: 11.3
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ https://www.youtube.com/watch?v=sn-ap_ceuZM
 
 Setup is straightforward. Create your configurator pages from Settings, then follow the guided App Overview to place the configurator, choose the options you offer and match the design to your brand. The plugin works with any WordPress theme and is built for jewelry retailers of every size.
 
-[Demo](https://apps.keyideasinfotech.com/pages/engagement-ring/) | [Plans](https://apps.keyideasinfotech.com/pages/jewelith#subscription-plans) | [FAQs](https://apps.keyideasinfotech.com/pages/jewelith#about-keyideas-jewelith-studio) | [Contact Us](https://apps.keyideasinfotech.com/pages/jewelith#ki-cta-contact-target)
+[Demo](https://apps.keyideasinfotech.com/pages/engagement-ring/) | [Plans](https://apps.keyideasinfotech.com/pages/jewelith#ki-pricing-heading-template--23964907995275__keyideas_pricing_heading_QLkcYf) | [FAQs](https://apps.keyideasinfotech.com/pages/jewelith#keyideas-faq-template--23964907995275__keyideas_faq_qxxERi) | [Contact Us](https://apps.keyideasinfotech.com/pages/jewelith#ki-cta-contact-target)
 
 = Features for Your Shoppers =
 
@@ -178,6 +178,9 @@ For answers to common questions, please visit the [Keyideas Jewelry Configurator
 10. Ready-to-go theme colors: 10 theme presets, or your own primary, accent and hover colors
 
 == Changelog ==
+= 2.1.1 =
+* Improvement: The pricing service, configurators, contact forms and support widget now load from the new apps2.keyideasglobal.com domain
+
 = 2.1.0 =
 * New: Configurator Layout on the Appearance page - choose Style 5.1 or Style 5.2, with desktop and mobile previews
 * New: Shipping details - show delivery time and shipping cost under the price (Style 5.2)

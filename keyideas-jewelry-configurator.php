@@ -4,12 +4,12 @@
  *
  * @package       KeyideasJewelryConfigurator
  * @author        Keyideas Infotech Pvt. Ltd.
- * @version       2.1.0
+ * @version       2.1.1
  *
  * @wordpress-plugin
  * Plugin Name:          Keyideas Jewelry Configurator
  * Description:          <code><strong>Keyideas Jewelry Configurator</strong></code> A 3D jewelry configurator for WooCommerce: customers design rings, bracelets, and necklaces with a real-time 3D preview, then add the configured piece to the cart.
- * Version:              2.1.0
+ * Version:              2.1.1
  * Author:               Keyideas
  * Author URI:           https://www.keyideasinfotech.com/
  * Text Domain:          keyideas-jewelry-configurator
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) exit;
 define('KIJS_PATH', plugin_dir_path(__FILE__));
 define('KIJS_URL', plugin_dir_url(__FILE__));
 define('KIJS_HOME_FILE', __FILE__);
-define('KIJS_VERSION', '2.1.0');
+define('KIJS_VERSION', '2.1.1');
 
 // Keyideas contact details and links.
 define('KIJS_SUPPORT_EMAIL', 'sales@keyideasinfotech.com');
@@ -39,16 +39,16 @@ define('KIJS_PLAN_CONTACT_URL', 'https://apps.keyideasinfotech.com/pages/jewelit
 // Central Jewelith app (pricing service) the plugin connects to: Connect Store, pricing, appearance.
 // Set KIJS_API_BASE_URL in wp-config.php to override (e.g. central-dev for local testing).
 if (!defined('KIJS_API_BASE_URL')) {
-    define('KIJS_API_BASE_URL', 'https://jewelith-central.apps.keyideasglobal.com');
+    define('KIJS_API_BASE_URL', 'https://jewelith-central.apps2.keyideasglobal.com');
 }
 
 // Keyideas forms service (Contact Us form). The app key must be registered with the service.
-define('KIJS_FORMS_LOADER_URL', 'https://apps-manager.apps.keyideasglobal.com/forms/loader.js');
+define('KIJS_FORMS_LOADER_URL', 'https://apps-manager.apps2.keyideasglobal.com/forms/loader.js');
 define('KIJS_FORMS_APP_KEY', 'app_ring_builder');
 
 // Apps Manager support ticket widget ("Need help?" button) on the plugin's admin pages.
 // The widget key is a public embed key; it is the Jewelith app's key, shared with the Shopify app.
-define('KIJS_SUPPORT_WIDGET_URL', 'https://apps-manager.apps.keyideasglobal.com/support/widget.js');
+define('KIJS_SUPPORT_WIDGET_URL', 'https://apps-manager.apps2.keyideasglobal.com/support/widget.js');
 define('KIJS_SUPPORT_APP_ID', 'app_5bf2929f9c304c569d2808ddebbd9f6b');
 define('KIJS_SUPPORT_WIDGET_KEY', 'am_support_embed_K8ZRFG47sAIBb1d7wyQYaSzjH75YU33Ewm8XsKUfQBk');
 
